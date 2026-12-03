@@ -477,3 +477,12 @@ html.tablet-app #dc-btn-top{
   right:18px!important;
   bottom:calc(18px + env(safe-area-inset-bottom))!important;
 }
+
+/* Tablet content stays readable without scroll-triggered entrance states. */
+html.tablet-app #page-discourse .dc-rv,
+html.tablet-app #page-discourse .dc-chart-card{
+  opacity:1!important;
+  transform:none!important;
+  filter:none!important;
+  transition:none!important;
+}

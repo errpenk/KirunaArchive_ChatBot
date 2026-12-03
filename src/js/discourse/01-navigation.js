@@ -349,6 +349,19 @@ function initDiscourse(){
       window.KirunaRoutes.update('discourse',{panel:key});
       moveIndicator(tab, true);
 
+      if(document.documentElement.classList.contains('tablet-app')){
+        oldPanel?.classList.remove('on');
+        newPanel.classList.add('on');
+        observeDcPanel(newPanel);
+        buildDcToc(key);
+        requestAnimationFrame(()=>{
+          window._resizeDiscourseCharts?.();
+          const top=page.scrollTop+overview.getBoundingClientRect().top-page.getBoundingClientRect().top-navH;
+          page.scrollTo({top:Math.max(0,top),behavior:'smooth'});
+        });
+        return;
+      }
+
       /* ── 3. Exit old panel with fade+slide (transition on inline style so it fires from current state) ── */
       if(oldPanel){
         const exitX = goingForward ? '-24px' : '24px';

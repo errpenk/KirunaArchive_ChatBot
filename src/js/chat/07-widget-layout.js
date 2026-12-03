@@ -40,6 +40,19 @@
     }
     const viewport=getVisualViewportMetrics();
     const contentRect=content.getBoundingClientRect();
+    if(document.documentElement.classList.contains('tablet-app')){
+      // Safari can keep the textarea focused after dismissing the keyboard.
+      const keyboardOpen=window.innerHeight-viewport.height>120;
+      if(!keyboardOpen){
+        page.style.removeProperty('--chat-page-visible-height');
+        page.style.removeProperty('height');
+        return;
+      }
+      const visibleHeight=Math.max(260,viewport.bottom-contentRect.top);
+      page.style.setProperty('--chat-page-visible-height',visibleHeight+'px');
+      page.style.height=visibleHeight+'px';
+      return;
+    }
     const visibleHeight=clamp(viewport.bottom-contentRect.top, 260, Math.max(260, contentRect.height));
     page.style.setProperty('--chat-page-visible-height', visibleHeight+'px');
     page.style.height=visibleHeight+'px';

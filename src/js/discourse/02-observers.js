@@ -59,7 +59,7 @@
     });
 
     const rvEls=panel.querySelectorAll('.dc-rv');
-    const forceStaticReveal=document.documentElement.classList.contains('phone-app');
+    const forceStaticReveal=document.documentElement.matches('.phone-app,.tablet-app');
 
     if(forceStaticReveal){
       rvEls.forEach(el=>{

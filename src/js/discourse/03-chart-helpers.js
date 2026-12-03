@@ -40,10 +40,14 @@
       return {duration:750, easing:'easeOutQuart'};
     }
 
+    /* Keep tablet charts drawn even when Safari delays scroll observers. */
+    const staticChart=document.documentElement.classList.contains('tablet-app');
+
     /* Observe for viewport entry — animate on enter, reset on exit */
     let _visible = false;
     const chartObs = new IntersectionObserver(entries=>{
       entries.forEach(e=>{
+        if(staticChart) return;
         if(e.isIntersecting && !_visible){
           _visible = true;
           chart.options.animation = getAnimCfg();

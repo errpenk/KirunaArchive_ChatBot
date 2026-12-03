@@ -118,3 +118,62 @@ test("split archive data is available to chat", async () => {
     server.kill();
   }
 });
+
+test("tablet chat releases keyboard height even while the textarea stays focused", async()=>{
+  const properties=new Map();
+  const page={style:{
+    setProperty:(key,value)=>properties.set(key,value),
+    removeProperty(key){ properties.delete(key); delete this[key]; }
+  }};
+  const content={getBoundingClientRect:()=>({top:80,height:420})};
+  let device='tablet-app';
+  const context={
+    MutationObserver:class{},
+    window:{innerHeight:1000,innerWidth:1024,visualViewport:{width:1024,height:500,offsetTop:0}},
+    document:{
+      documentElement:{classList:{contains:name=>name===device}},
+      getElementById:id=>id==='page-chat'?page:content,
+      activeElement:{}
+    }
+  };
+  vm.runInNewContext(await readFile(new URL('../src/js/chat/07-widget-layout.js',import.meta.url),'utf8'),context);
+  context.syncPageChatViewport();
+  assert.equal(properties.get('--chat-page-visible-height'),'420px');
+  // The old container size must not cap the expanding viewport during dismissal.
+  context.window.visualViewport.height=800;
+  context.syncPageChatViewport();
+  assert.equal(properties.get('--chat-page-visible-height'),'720px');
+  context.window.visualViewport.height=1000;
+  context.syncPageChatViewport();
+  assert.equal(properties.has('--chat-page-visible-height'),false);
+  assert.equal(page.style.height,undefined);
+  // Phone sizing retains its existing container clamp.
+  device='phone-app';
+  context.syncPageChatViewport();
+  assert.equal(properties.get('--chat-page-visible-height'),'420px');
+});
+
+test("tablet charts stay drawn when scroll observers report an exit", async()=>{
+  const observers=[];
+  const calls=[];
+  const context={
+    window:{addEventListener(){}},
+    document:{documentElement:{classList:{contains:name=>name==='tablet-app'}},
+      getElementById:()=>({closest:()=>({})})},
+    IntersectionObserver:class{
+      constructor(callback){observers.push(callback);}
+      observe(){}
+    },
+    Chart:class{
+      constructor(el,cfg){this.options=cfg.options;}
+      reset(){calls.push('reset');}
+      update(){calls.push('update');}
+    }
+  };
+  vm.runInNewContext(await readFile(new URL('../src/js/discourse/03-chart-helpers.js',import.meta.url),'utf8'),context);
+  const chart=context.mkChart('chart',{type:'bar'});
+  assert.equal(chart.options.animation,false);
+  observers[0]([{isIntersecting:true}]);
+  observers[0]([{isIntersecting:false}]);
+  assert.deepEqual(calls,[]);
+});
