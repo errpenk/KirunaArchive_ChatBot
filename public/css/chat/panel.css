@@ -195,7 +195,6 @@ html.phone-app:not(.chat-compose-active):not(.chat-compose-expanding) #page-chat
 @media(max-width:560px){
   .chat-page-scroll-shell{gap:6px}
   .chat-source-rail{flex-basis:82px;padding-right:5px}
-  .chat-source-rail-heading{font-size:7px;letter-spacing:0}
   .chat-source-rail-link{gap:4px;padding:7px 2px}
   .chat-source-rail-number{font-size:8px}
   .chat-source-rail-text{font-size:9px}

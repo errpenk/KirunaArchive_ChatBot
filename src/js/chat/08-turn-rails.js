@@ -13,15 +13,14 @@
             source&&!sourceIsExternalResource(source)?[{turnId:turn.id,index,source}]:[])
         : []
     );
-    rail.innerHTML='<div class="chat-source-rail-heading">IN THE ARCHIVE <span>'+links.length+'</span></div>'+
-      (links.length
-        ? '<div class="chat-source-rail-list">'+links.map(({turnId,index,source},position)=>
-            '<button class="chat-source-rail-link" type="button" data-turn-id="'+escapeHtml(turnId)+'" data-source-index="'+index+'" title="'+escapeHtml(source.title||'Archive source')+'">'+
-              '<span class="chat-source-rail-number">'+String(position+1).padStart(2,'0')+'</span>'+
-              '<span class="chat-source-rail-text">'+escapeHtml(source.title||'Archive source')+'</span>'+
-            '</button>'
-          ).join('')+'</div>'
-        : '<p class="chat-source-rail-empty">Archive links appear here when a reply finds a match.</p>');
+    rail.innerHTML=links.length
+      ? '<div class="chat-source-rail-list">'+links.map(({turnId,index,source},position)=>
+          '<button class="chat-source-rail-link" type="button" data-turn-id="'+escapeHtml(turnId)+'" data-source-index="'+index+'" title="'+escapeHtml(source.title||'Archive source')+'">'+
+            '<span class="chat-source-rail-number">'+String(position+1).padStart(2,'0')+'</span>'+
+            '<span class="chat-source-rail-text">'+escapeHtml(source.title||'Archive source')+'</span>'+
+          '</button>'
+        ).join('')+'</div>'
+      : '<p class="chat-source-rail-empty">Archive links appear here when a reply finds a match.</p>';
   }
 
   function findTurnEl(thread, turnId){

@@ -156,7 +156,7 @@ function initDiscourse(){
       ? sections.find(item=>{
           const rect=item.getBoundingClientRect();
           return rect.top<=focusY&&rect.bottom>focusY;
-        })||sections.filter(item=>item.getBoundingClientRect().top<=focusY).at(-1)
+        })||sections.filter(item=>item.getBoundingClientRect().top<=focusY).slice(-1)[0]
       : null;
     const isHero=!section&&navRect.top>focusY-80;
     if(!section&&!isHero){
@@ -186,7 +186,8 @@ function initDiscourse(){
     }else{
       const label=section.querySelector('.dc-label')?.textContent.trim()||'Overview';
       const prose=section.querySelector('.dc-p')?.textContent.trim()||'';
-      const sentences=prose.split(/(?<=[.!?])\s+(?=[A-Z])/).filter(Boolean);
+      // A lookbehind literal prevents older iPad Safari from parsing this entire script.
+      const sentences=prose.replace(/([.!?])\s+(?=[A-Z])/g,'$1\n').split('\n').filter(Boolean);
       const summaries=sentences.map(sentence=>({title:label,copy:sentence}));
       const charts=[...section.querySelectorAll('.dc-chart-card')]
         .map(card=>({title:card.querySelector('.dc-chart-title')?.textContent?.trim(),

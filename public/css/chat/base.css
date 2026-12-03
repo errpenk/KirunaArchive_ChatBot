@@ -157,11 +157,6 @@
   overflow-y:auto;padding:8px 16px 24px 0;border-right:1px solid #e7e9ec;
   scrollbar-width:thin;scrollbar-color:#c8ced4 transparent;
 }
-.chat-source-rail-heading{
-  display:flex;justify-content:space-between;gap:8px;
-  font-family:var(--chat-mono);font-size:9px;font-weight:700;letter-spacing:.12em;
-  color:#59728a;margin-bottom:16px;
-}
 .chat-source-rail-list{display:flex;flex-direction:column;gap:4px}
 .chat-source-rail-link{
   display:flex;align-items:flex-start;gap:9px;width:100%;padding:9px 7px;

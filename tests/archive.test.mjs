@@ -177,3 +177,28 @@ test("tablet charts stay drawn when scroll observers report an exit", async()=>{
   observers[0]([{isIntersecting:false}]);
   assert.deepEqual(calls,[]);
 });
+
+test("discourse entrypoint avoids regex syntax unsupported by older iPad Safari", async()=>{
+  const code=await readFile(new URL('../public/js/generated/discourse.js',import.meta.url),'utf8');
+  // Unsupported regex literals abort parsing even inside functions that never run on tablets.
+  assert.doesNotMatch(code,/\(\?<[=!]/);
+  const context={};
+  vm.runInNewContext(code,context);
+  assert.equal(typeof context.initDiscourse,'function');
+});
+
+test("chat source rail omits the archive heading and keeps source links", async()=>{
+  const rail={innerHTML:''};
+  const context={
+    els:{pageSourceRail:rail},state:{turns:[]},MAX_SOURCE_CARDS:3,
+    sourceIsExternalResource:()=>false,escapeHtml:value=>value
+  };
+  vm.runInNewContext(await readFile(new URL('../src/js/chat/08-turn-rails.js',import.meta.url),'utf8'),context);
+  context.renderPageSourceRail();
+  assert.doesNotMatch(rail.innerHTML,/IN THE ARCHIVE|chat-source-rail-heading/);
+  context.state.turns=[{id:'answer-1',role:'assistant',sources:[{title:'Vision 2099'}]}];
+  context.renderPageSourceRail();
+  assert.doesNotMatch(rail.innerHTML,/IN THE ARCHIVE|chat-source-rail-heading/);
+  assert.match(rail.innerHTML,/class="chat-source-rail-link"/);
+  assert.match(rail.innerHTML,/Vision 2099/);
+});
