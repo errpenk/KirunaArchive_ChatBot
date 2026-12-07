@@ -165,6 +165,9 @@ test("static chat indexes every shared record and retrieves page statistics and 
   assert.ok(yearHits.every(hit => !hit.year || hit.year === 2023));
   assert.equal(searchArchiveIndex('What is quantum banana teleportation?', index).length, 0);
   assert.equal(searchArchiveIndex('天气怎么样？', index).length, 0);
+  assert.equal(searchArchiveIndex('Kiruna 明天的天气怎么样？', index).length, 0);
+  assert.equal(searchArchiveIndex('Kiruna附近有哪些餐厅？', index).length, 0);
+  assert.equal(searchArchiveIndex('什么是基律纳？', index)[0].sectionId,'home-hero');
   const sharedCode = await readFile(new URL('../public/js/archive-search.js', import.meta.url), 'utf8');
   assert.doesNotMatch(sharedCode, /\(\?<[=!]/);
   assert.equal(selectArchiveExcerpt('budget', 'Unrelated introduction. '.repeat(30) + 'The relocation budget is 22.5B kr.'), 'The relocation budget is 22.5B kr.');

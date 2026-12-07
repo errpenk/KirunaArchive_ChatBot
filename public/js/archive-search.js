@@ -56,6 +56,9 @@ export function searchArchiveIndex(question, index, limit = 6, options = {}) {
   const years = extractQuestionYears(question);
   const tokens = [...new Set(tokenize(question))].filter(token => !/^\d{4}$/.test(token));
   const specific = tokens.filter(token => !CONTEXT_TOKENS.has(token));
+  // Unmapped Chinese topics must not collapse into a generic match for "Kiruna".
+  const unknownChinese = String(question).replace(/基律纳|基鲁纳|基律納|瑞典|请问|请|介绍|一下|什么|哪里|在哪|位于|关于|告诉我|我想了解|是/g, '');
+  if (!specific.length && !years.length && /[\u3400-\u9fff]/.test(unknownChinese)) return [];
   const query = specific.length ? specific : tokens;
   if (!query.length && !years.length) return [];
   const weights = new Map(query.map(token => [token,
