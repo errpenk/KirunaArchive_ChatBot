@@ -30,10 +30,11 @@ for (const name of ["archive", "chat", "discourse", "timeline", "outside-map", "
   if (check.status !== 0) throw new Error(check.stderr || `Invalid JavaScript bundle: ${name}`);
 }
 
-// Keep legacy data URLs usable for already-open/cached pages; JSON remains the only source.
-await writeFile(new URL("../public/js/archive-data.js", import.meta.url), `// Generated compatibility asset. Edit data/inside.json.\nwindow.KirunaArchiveData=${JSON.stringify(data.inside)};\n`);
+// Either legacy URL must bootstrap current bundles when older HTML is still cached.
+const textUtilities = await readFile(new URL("../public/js/text.js", import.meta.url), "utf8");
 const legacyOutside = {...data.outside, RAW:data.outside.DOCS.map(doc => [doc.rawDate,doc.title,doc.actor,doc.field,doc.label,doc.desc,doc.hasImg,doc.id])};
-await writeFile(new URL("../public/js/outside-data.js", import.meta.url), `// Generated compatibility asset. Edit data/outside.json.\nwindow.KirunaOutsideData=${JSON.stringify(legacyOutside)};\n`);
+const legacyBootstrap = `// Generated compatibility asset. Edit data/*.json.\n${textUtilities}\nwindow.KirunaArchiveData=${JSON.stringify(data.inside)};\nwindow.KirunaOutsideData=${JSON.stringify(legacyOutside)};\nwindow.KirunaDiscourseData=${JSON.stringify(data.discourse)};\n`;
+for (const name of ["archive-data.js", "outside-data.js"]) await writeFile(new URL("../public/js/" + name, import.meta.url), legacyBootstrap);
 
 const entries = (await loadArchiveChunks()).map(({headingTokens, bodyTokens, ...entry}) => entry);
 await writeFile(new URL("archive-index.js", output), `window.KirunaArchiveIndex=${JSON.stringify(entries)};\n`);

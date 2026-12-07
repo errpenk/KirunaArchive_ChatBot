@@ -43,6 +43,7 @@ No dependency was added. Existing dependencies all have active callers. Producti
 - Migration comparison verified every original Inside/Outside record ID, title, description, date, location, and coordinate against the pre-migration data.
 - Chromium and WebKit checks cover direct-entry routes for Map, Time, Gallery, Discourse, and Chat; computed Discourse values; source-card navigation; and existing external-search consent behavior.
 - Browser tests with markup-like titles, descriptions, tags, and keywords check that these remain inert text, including embedded views.
+- A browser replay of pre-migration cached HTML checks that current bundles still initialize Chat and Discourse through the generated legacy data URLs.
 - The GitHub Pages build generates direct-entry pages with the project base path. The Netlify static/proxy build paths remain tested.
 
 ## Limits and retained decisions

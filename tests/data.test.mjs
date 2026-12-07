@@ -129,3 +129,15 @@ test('editable map text is escaped at title, description, tag, stakeholder and r
   assert.equal($('.popup-stakeholder-pill').text(),value);
   assert.equal($('.popup-related-link small').text(),value+' →');
 });
+
+test('each legacy data URL supplies globals required when cached HTML loads current bundles',async()=>{
+  for(const file of ['outside-data.js','archive-data.js']) {
+    const context={window:{}};
+    vm.runInNewContext(await readFile(new URL('../public/js/'+file,import.meta.url),'utf8'),context);
+    assert.equal(context.window.KirunaText.escape('<title>'),'&lt;title&gt;');
+    assert.ok(context.window.KirunaArchiveData.RANGE);
+    assert.ok(context.window.KirunaOutsideData.RAW.length);
+    assert.ok(context.window.KirunaOutsideData.DOCS.length);
+    assert.ok(context.window.KirunaDiscourseData.charts['rr-sent-donut']);
+  }
+});
