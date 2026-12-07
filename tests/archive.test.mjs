@@ -373,3 +373,31 @@ test("chat source rail omits the archive heading and keeps source links", async(
   assert.match(rail.innerHTML,/class="chat-source-rail-link"/);
   assert.match(rail.innerHTML,/Vision 2099/);
 });
+
+test("question rail synchronization preserves a smooth jump and still follows manual rail scrolling", async()=>{
+  const railEvents={};
+  const rail={
+    scrollTop:0,clientHeight:300,style:{removeProperty(){}},
+    classList:{toggle(){}},getBoundingClientRect:()=>({top:0}),
+    querySelector:()=>null,querySelectorAll:()=>[],
+    addEventListener:(name,handler)=>{railEvents[name]=handler;}
+  };
+  const thread={
+    scrollTop:1000,scrollHeight:2000,clientHeight:300,
+    getBoundingClientRect:()=>({top:0}),querySelectorAll:()=>[],addEventListener(){}
+  };
+  const context={
+    els:{pageRail:rail},state:{turns:[{id:'q1',role:'user',text:'Question'}]},
+    escapeHtml:value=>value
+  };
+  vm.runInNewContext(await readFile(new URL('../src/js/chat/08-turn-rails.js',import.meta.url),'utf8'),context);
+  context.attachRail(rail,thread);
+  assert.equal(rail.scrollTop,1000);
+  // The animation advances before the mirrored rail scroll event is delivered.
+  thread.scrollTop=900;
+  railEvents.scroll();
+  assert.equal(thread.scrollTop,900);
+  rail.scrollTop=700;
+  railEvents.scroll();
+  assert.equal(thread.scrollTop,700);
+});

@@ -80,7 +80,10 @@
       const track=rail.querySelector('.chat-node-track');
       const trackHeight=Math.max(thread.scrollHeight,rail.clientHeight)+'px';
       if(track&&track.style.height!==trackHeight) track.style.height=trackHeight;
-      if(Math.abs(rail.scrollTop-thread.scrollTop)>1) rail.scrollTop=thread.scrollTop;
+      if(Math.abs(rail.scrollTop-thread.scrollTop)>1){
+        rail.scrollTop=thread.scrollTop;
+        rail._chatSyncedScrollTop=rail.scrollTop;
+      }
       syncRailActive(thread,rail);
     }else{
       rail.style.height=thread.clientHeight+'px';
@@ -165,6 +168,8 @@
     if(rail===els.pageRail&&!rail._chatScrollBound){
       rail._chatScrollBound=true;
       rail.addEventListener('scroll',()=>{
+        // Mirrored scroll events must not interrupt the thread's smooth question jump.
+        if(rail.scrollTop===rail._chatSyncedScrollTop) return;
         if(Math.abs(thread.scrollTop-rail.scrollTop)>1) thread.scrollTop=rail.scrollTop;
       },{passive:true});
     }
