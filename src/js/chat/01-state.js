@@ -16,6 +16,7 @@ import { tokenize, extractQuestionYears as getArchiveQuestionYears, createArchiv
     activeTurnId:null,
     pendingWeakSuggestion:null,
     pendingExternalSuggestion:null,
+    pendingEngineSearch:null,
     fabPos:loadFabPos(),
     drag:null,
     suppressFabClick:false,

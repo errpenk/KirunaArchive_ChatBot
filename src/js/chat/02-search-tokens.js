@@ -98,11 +98,11 @@
   }
 
   function isAffirmativeReply(value){
-    return /^(yes|y|yeah|yep|sure|ok|okay|please do|go ahead|si|sì|certo|va bene|mostra|procedi|是|对|好|好的|可以|行|要|想)$/i.test(normalizeSearchText(value));
+    return /^(yes|y|yeah|yep|sure|ok|okay|please do|go ahead|si|sì|certo|va bene|mostra|procedi|是|对|好|好的|可以|行|要|想|同意|确认|確認)$/i.test(normalizeSearchText(value));
   }
 
   function isNegativeReply(value){
-    return /^(no|n|nope|nah|not now|non ora|no grazie|不是|否|不要|不用|不想|不对|不是这个)$/i.test(normalizeSearchText(value));
+    return /^(no|n|nope|nah|not now|non ora|no grazie|不是|否|不要|不用|不想|不对|不是这个|不同意|拒绝|拒絕)$/i.test(normalizeSearchText(value));
   }
 
   function jumpToArchiveEvent(eventId){

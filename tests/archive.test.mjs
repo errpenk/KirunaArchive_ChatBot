@@ -10,6 +10,58 @@ import vm from "node:vm";
 import { loadArchiveChunks } from "../server/archive.js";
 import { createArchiveIndex, searchArchiveIndex, archiveSourceFromHit, archiveExcerpts, extractQuestionYears, selectArchiveExcerpt } from "../public/js/archive-search.js";
 
+test("external engine search opens only after consent and keeps the original query", async () => {
+  const opened=[];
+  let apiChecks=0;
+  const context={
+    URL,
+    state:{turns:[],requestInFlight:false}, els:{}, CHAT_MAX_TURNS:48, MAX_SOURCE_CARDS:6,
+    window:{open:(...args)=>opened.push(args)},
+    document:{documentElement:{classList:{contains:()=>false}}},
+    clearChatActiveTurn(){},markChatThinking(){},startLoadingTimer(){},stopLoadingTimer(){},
+    markChatResponseReady(){},saveTurns(){},scrollThreadToBottom(){},buildRequestHistory:()=>[],
+    hasLiveChatApi:async()=>{apiChecks++;return false;}
+  };
+  for(const file of ['02-search-tokens.js','03-local-search.js','10-rendering.js']){
+    vm.runInNewContext(await readFile(new URL('../src/js/chat/'+file,import.meta.url),'utf8'),context);
+  }
+  context.renderChatViews=()=>{};
+  context.searchLocalArchive=()=>[];
+  await context.submitQuestion('kiruna 2000');
+  const prompt=context.state.turns.at(-1);
+  assert.match(prompt.text,/Search Google for "kiruna 2000"/);
+  assert.equal(prompt.actions[0].kind,'engine-search-choice');
+  assert.equal(opened.length,0);
+  await context.submitQuestion('No');
+  assert.equal(opened.length,0);
+  assert.equal(context.state.pendingEngineSearch,null);
+  assert.equal(prompt.id,context.state.turns.at(-3).id);
+  assert.equal(context.state.turns.at(-3).actions.length,0);
+
+  await context.submitQuestion('kiruna 2000');
+  const checksBeforeConsent=apiChecks;
+  await context.submitQuestion('Yes');
+  assert.equal(opened.length,1);
+  assert.equal(new URL(opened[0][0]).origin,'https://www.google.com');
+  assert.equal(new URL(opened[0][0]).searchParams.get('q'),'kiruna 2000');
+  assert.equal(opened[0][1],'_blank');
+  assert.equal(opened[0][2],'noopener,noreferrer');
+  assert.equal(apiChecks,checksBeforeConsent);
+  assert.equal(context.state.pendingEngineSearch,null);
+
+  const encoded=new URL(context.getExternalSearchUrl('2000年 教堂 & "旧城" #档案'));
+  assert.equal(encoded.searchParams.get('q'),'Kiruna 2000年 教堂 & "旧城" #档案');
+  assert.equal(encoded.hash,'');
+  assert.equal([...encoded.searchParams].length,1);
+  await context.submitQuestion('kiruna 2000');
+  const stalePrompt=context.state.turns.at(-1);
+  await context.submitQuestion('kiruna 2001');
+  assert.equal(opened.length,1);
+  assert.equal(context.state.turns.find(turn=>turn.id===stalePrompt.id).actions.length,0);
+  await context.submitQuestion('同意');
+  assert.equal(new URL(opened[1][0]).searchParams.get('q'),'kiruna 2001');
+});
+
 test("static chat indexes every shared record and retrieves page statistics and chart values without an API", async () => {
   const context = {window: {}};
   for (const file of ['archive-data.js', 'outside-data.js', 'generated/archive-index.js']) {

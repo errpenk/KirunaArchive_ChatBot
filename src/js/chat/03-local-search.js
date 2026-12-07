@@ -11,11 +11,45 @@
     })+'\n\n'+archiveExcerpts(question,sources);
   }
 
-  function buildApiUnavailableMessage(question){
+  function getExternalSearchQuery(question){
+    const query=normalizeSearchText(question);
+    return /\bkiruna\b|基律纳|基鲁纳|基律納/i.test(query)?query:'Kiruna '+query;
+  }
+
+  function getExternalSearchUrl(question){
+    const url=new URL('https://www.google.com/search');
+    url.searchParams.set('q',getExternalSearchQuery(question));
+    return url.href;
+  }
+
+  function offerEngineSearch(question,turnId){
+    const query=getExternalSearchQuery(question);
+    setPendingEngineSearch({question,turnId});
+    updateTurn(turnId,{
+      pending:false,
+      text:localizeForQuestion(question,{
+        zh:'未找到可靠的站内匹配。是否在新标签页用 Google 搜索“'+query+'”？同意后才会将这些关键词发送给 Google。可点击下方按钮，或输入 Yes / No。',
+        it:'Non ho trovato una corrispondenza affidabile nell\'archivio. Vuoi cercare "'+query+'" su Google in una nuova scheda? Le parole saranno inviate a Google solo se accetti. Scegli qui sotto o scrivi Yes / No.',
+        en:'I could not find a reliable archive match. Search Google for "'+query+'" in a new tab? These keywords will be sent to Google only if you agree. Choose below or type Yes / No.'
+      }),
+      sources:[],
+      actions:[
+        {kind:'engine-search-choice',value:'Yes',style:'primary',label:localizeForQuestion(question,{zh:'是，使用 Google 搜索 ↗',it:'Sì, cerca su Google ↗',en:'Yes, search Google ↗'})},
+        {kind:'engine-search-choice',value:'No',label:localizeForQuestion(question,{zh:'不用了',it:'No, grazie',en:'No, thanks'})}
+      ]
+    });
+  }
+
+  function buildEngineSearchReply(question,accepted){
+    if(accepted) return localizeForQuestion(question,{
+      zh:'已在新标签页打开 Google 搜索：“'+getExternalSearchQuery(question)+'”。',
+      it:'Ricerca Google aperta in una nuova scheda: "'+getExternalSearchQuery(question)+'".',
+      en:'Opened Google search in a new tab: "'+getExternalSearchQuery(question)+'".'
+    });
     return localizeForQuestion(question,{
-      zh:'我目前没有找到足够可靠的直接匹配。请换一个关键词或时间范围再试。',
-      it:'Non ho trovato una corrispondenza diretta abbastanza affidabile. Prova con un altro termine o intervallo di date.',
-      en:'I could not find a reliable direct match. Try a different keyword or date range.'
+      zh:'好的，不进行外部搜索。你可以换一个关键词或年份继续查站内资料。',
+      it:'Va bene, nessuna ricerca esterna. Prova un altro termine o anno nell\'archivio.',
+      en:'Okay, no external search. Try another keyword or year in the archive.'
     });
   }
 

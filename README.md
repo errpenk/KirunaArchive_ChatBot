@@ -19,7 +19,9 @@ The build produces `public/js/generated/archive-index.js`; the browser and serve
 
 Chat matches keywords, common English word forms, years, and a small set of Chinese/Italian topic mappings. Examples: `为什么基律纳要搬迁？`, `搬迁预算是多少？`, `How many negative Reddit replies are there?`, and `What is Vision 2099?`. Excerpts retain the archive's original language; this mode does not translate or infer facts absent from the archive. Images, external linked pages and raw social posts that are not stored in the repository are not indexed.
 
-Without an available, configured AI backend, chat does not call the answer APIs or fall back to external web search. It briefly checks the same-origin `/api/health` once per page load; if the check fails, local chat continues. Refresh after changing API configuration. A page that has already loaded can answer with the network disconnected; cold loading the whole website offline, map tiles and CDN assets are outside this feature.
+Without an available, configured AI backend, chat does not call the answer APIs or automatically search the web. If no reliable archive match is found, it asks whether to search Google in a new tab and displays the query. Only clicking Yes or submitting an affirmative reply opens the search page; No stays in the archive. The original question and year are preserved, with `Kiruna` added when absent. Results are viewed on Google, not read back into chat. External search requires an internet connection.
+
+Chat briefly checks the same-origin `/api/health` once per page load; if the check fails, local chat continues. Refresh after changing API configuration. A page that has already loaded can answer with the network disconnected; cold loading the whole website offline, map tiles and CDN assets are outside this feature.
 
 ## Frontend files
 

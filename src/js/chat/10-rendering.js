@@ -18,6 +18,11 @@
     state.pendingExternalSuggestion=nextSuggestion||null;
   }
 
+  function setPendingEngineSearch(nextSearch){
+    if(state.pendingEngineSearch?.turnId) updateTurn(state.pendingEngineSearch.turnId,{actions:[]});
+    state.pendingEngineSearch=nextSearch||null;
+  }
+
   function emptyStateMarkup(thread){
     const description=thread===els.pageThread
       ? 'Searches site text, archive records and chart data, even without an AI connection. Answers quote the original material. Open a source to locate the matching content, <span class="chat-lead-highlight">highlighted in yellow</span>, then return to the conversation.'
@@ -160,6 +165,10 @@
     startLoadingTimer();
     const pendingWeakSuggestion=state.pendingWeakSuggestion;
     const pendingExternalSuggestion=state.pendingExternalSuggestion;
+    const pendingEngineSearch=state.pendingEngineSearch;
+    if(pendingEngineSearch&&!isAffirmativeReply(question)&&!isNegativeReply(question)){
+      setPendingEngineSearch(null);
+    }
     if(pendingWeakSuggestion&&!isAffirmativeReply(question)&&!isNegativeReply(question)){
       setPendingWeakSuggestion(null);
     }
@@ -189,6 +198,16 @@
     }
 
     try{
+      if(pendingEngineSearch&&(isAffirmativeReply(question)||isNegativeReply(question))){
+        const accepted=isAffirmativeReply(question);
+        // Keep navigation in the submit/click gesture so browsers allow the new tab.
+        if(accepted) window.open(getExternalSearchUrl(pendingEngineSearch.question),'_blank','noopener,noreferrer');
+        setPendingEngineSearch(null);
+        updateTurn(pendingTurn.id,{
+          pending:false,text:buildEngineSearchReply(pendingEngineSearch.question,accepted),sources:[]
+        });
+        return;
+      }
       if(pendingExternalSuggestion&&isAffirmativeReply(question)){
         setPendingExternalSuggestion(null);
         updateTurn(pendingTurn.id,{
@@ -251,7 +270,7 @@
         return;
       }
       if(!liveApiAvailable){
-        updateTurn(pendingTurn.id,{pending:false,text:buildApiUnavailableMessage(question),sources:[]});
+        offerEngineSearch(question,pendingTurn.id);
         return;
       }
       let apiError=null;
@@ -325,19 +344,11 @@
       }
 
       if(apiError){
-        updateTurn(pendingTurn.id,{
-          pending:false,
-          text:buildApiUnavailableMessage(question),
-          sources:[]
-        });
+        offerEngineSearch(question,pendingTurn.id);
         return;
       }
 
-      updateTurn(pendingTurn.id,{
-        pending:false,
-        text:buildNotFoundMessage(question),
-        sources:[]
-      });
+      offerEngineSearch(question,pendingTurn.id);
     }catch(error){
       setPendingWeakSuggestion(null);
       updateTurn(pendingTurn.id,{

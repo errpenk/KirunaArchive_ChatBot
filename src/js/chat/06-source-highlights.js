@@ -326,6 +326,12 @@
         const targetTurn=findTurnById(actionBtn.getAttribute('data-turn-id'));
         const action=targetTurn?.actions?.[actionIndex];
         if(
+          action?.kind==='engine-search-choice'&&
+          state.pendingEngineSearch?.turnId===targetTurn?.id
+        ){
+          submitQuestion(action.value);
+        }
+        if(
           action?.kind==='weak-web-choice'&&
           state.pendingWeakSuggestion&&
           state.pendingWeakSuggestion.turnId===targetTurn?.id
