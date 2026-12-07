@@ -7,7 +7,6 @@ import { createArchiveIndex, searchArchiveIndex, archiveSourceFromHit, archiveEx
   const MAX_SOURCE_CARDS=6;
   const AI_SOURCE_CARD_LIMIT=3;
   const CHAT_API_ENDPOINT=new URL('api/chat',document.baseURI).pathname;
-  const CHAT_ARCHIVE_ANSWER_ENDPOINT=new URL('api/archive-answer',document.baseURI).pathname;
   const CHAT_WEAK_WEB_ENDPOINT=new URL('api/weak-web-search',document.baseURI).pathname;
   const state={
     turns:loadTurns(),

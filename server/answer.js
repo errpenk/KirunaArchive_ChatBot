@@ -4,7 +4,7 @@ import {
   normalizeWhitespace, safeDomain, isBlockedWebDomain, uniqueBy, getSourceTargetKey, needsFreshWebContext
 } from "./shared.js";
 import {
-  buildArchiveContext, sanitizeClientArchiveSource, stripSourceAnswerText, buildClientArchiveContext
+  buildArchiveContext, sanitizeClientArchiveSource, stripSourceAnswerText
 } from "./archive.js";
 function buildConversationContext(history) {
   if (!Array.isArray(history) || !history.length) return "No previous conversation.";
@@ -52,26 +52,6 @@ function buildResponseStyleRules(question) {
     "- Answer directly; do not start with meta phrases like 'Based solely on' or 'According to the archive'.",
     "- Keep the answer short, ideally 1-3 sentences unless the question clearly needs more detail."
   ];
-}
-
-function buildArchiveEnhancementInput(question, history, sources) {
-  return [
-    "Conversation so far:",
-    buildConversationContext(history),
-    "",
-    "Direct local archive sources selected by the client:",
-    buildClientArchiveContext(sources),
-    "",
-    "User question:",
-    question,
-    "",
-    "Answer requirements:",
-    "- Answer only from the provided local archive sources.",
-    "- Do not use outside knowledge or web facts.",
-    "- If the provided sources only partially answer the question, say so briefly instead of guessing.",
-    "- Keep the answer concise, accurate, and easy to verify against the supplied archive sources.",
-    ...buildResponseStyleRules(question)
-  ].join("\n");
 }
 
 const toArchiveSource = archiveSourceFromHit;
@@ -283,12 +263,11 @@ function buildModelInput(question, history, archiveHits) {
 
 
 
-async function generateArchiveHitAnswer(question, history, archiveHits) {
-  const result = await generateArchiveEnhancedAnswer(question, history, archiveHits.map(toArchiveSource));
-  return {...result, mode: result.mode === "archive-enhanced" ? "archive" : result.mode};
+function generateArchiveHitAnswer(question, archiveHits) {
+  return generateProvidedArchiveAnswer(question, archiveHits.map(toArchiveSource));
 }
 
-async function generateArchiveEnhancedAnswer(question, history, providedSources) {
+function generateProvidedArchiveAnswer(question, providedSources) {
   const archiveSources = uniqueBy((Array.isArray(providedSources) ? providedSources : [])
     .map((source, index) => sanitizeClientArchiveSource(source, index))
     .filter(Boolean)
@@ -303,46 +282,16 @@ async function generateArchiveEnhancedAnswer(question, history, providedSources)
     };
   }
 
-  if (!client || !MODEL) {
-    return {
-      answer: buildProvidedArchiveAnswer(
-        question,
-        archiveSources),
-      sources: archiveSources.map(stripSourceAnswerText),
-      mode: "archive-only",
-      used_ai: false
-    };
-  }
-
-  const response = await client.createResponses(
-    buildResponsesRequest(MODEL, {
-      instructions:
-        "You are the Kiruna Archive assistant. Answer only from the provided archive excerpts. Do not use web search or outside facts. If the local evidence is partial, say so clearly and avoid guessing. Reply in the user's language and answer directly without meta framing.",
-      input: buildResponsesUserInput(
-        buildArchiveEnhancementInput(question, history, archiveSources)
-      )
-    })
-  );
-
-  if (response?.error?.message) {
-    throw new Error(response.error.message);
-  }
-
-  const answerText = extractResponseText(response);
-
   return {
-    answer:
-      answerText ||
-      buildProvidedArchiveAnswer(
-        question,
-        archiveSources),
+    answer: buildProvidedArchiveAnswer(question, archiveSources),
     sources: archiveSources.map(stripSourceAnswerText),
-    mode: "archive-enhanced",
-    used_ai: Boolean(answerText)
+    mode: "archive-only",
+    used_ai: false
   };
 }
 
 async function generateAnswer(question, history, archiveHits) {
+  if (archiveHits.length) return generateArchiveHitAnswer(question, archiveHits);
   if (!client || !MODEL) {
     return {
       answer: buildArchiveOnlyAnswer(
@@ -377,14 +326,6 @@ async function generateAnswer(question, history, archiveHits) {
     );
   } catch (error) {
     if (isWebSearchUnavailableError(error)) {
-      if (archiveHits.length) {
-        const archiveResult = await generateArchiveHitAnswer(question, history, archiveHits);
-        return {
-          ...archiveResult,
-          error_detail: getErrorMessage(error),
-          web_search_unavailable: true
-        };
-      }
       return {
         answer: "",
         sources: [],
@@ -420,5 +361,5 @@ async function generateAnswer(question, history, archiveHits) {
 
 export {
   toArchiveSource, buildArchiveOnlyAnswer, buildProvidedArchiveAnswer,
-  getErrorMessage, buildModelInput, generateArchiveHitAnswer, generateArchiveEnhancedAnswer, generateAnswer
+  getErrorMessage, buildModelInput, generateArchiveHitAnswer, generateProvidedArchiveAnswer, generateAnswer
 };

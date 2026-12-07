@@ -107,11 +107,11 @@ test('AI prompt construction and web URL handling preserve their contracts',()=>
 });
 
 test('archive-only answer generation preserves source locators and missing-result behavior', async()=>{
-  const result=await generateArchiveHitAnswer('A local record',[],[{heading:'A local record',text:'Local archive description.',sourceType:'event',pageId:'page-archive',eventId:8,year:2004}]);
+  const result=generateArchiveHitAnswer('A local record',[{heading:'A local record',text:'Local archive description.',sourceType:'event',pageId:'page-archive',eventId:8,year:2004}]);
   assert.equal(result.used_ai,false);
   assert.equal(result.sources[0].locator.eventId,8);
   assert.match(result.answer,/Local archive description/);
-  const missing=await generateArchiveHitAnswer('Unknown',[],[]);
+  const missing=generateArchiveHitAnswer('Unknown',[]);
   assert.equal(missing.mode,'archive-missing');
 });
 

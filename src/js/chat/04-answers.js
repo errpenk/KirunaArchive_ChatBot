@@ -51,13 +51,6 @@
     }finally{clearTimeout(timer);}
   }
 
-  function hasArchiveEnhancedPayload(payload){
-    return Boolean(
-      String(payload?.answer||'').trim()&&
-      (payload?.used_ai===true||payload?.mode==='archive-enhanced')
-    );
-  }
-
   function hasStrongAiAnswerPayload(payload){
     const answer=String(payload?.answer||'').trim();
     const sources=trimSourcesForTurn(payload?.sources,AI_SOURCE_CARD_LIMIT);

@@ -255,25 +255,6 @@ function stripSourceAnswerText(source) {
   return rest;
 }
 
-function buildClientArchiveContext(sources) {
-  if (!sources.length) {
-    return "No strong client-side archive sources were supplied.";
-  }
-
-  return sources
-    .map((source, index) => {
-      return [
-        `[Client archive source ${index + 1}]`,
-        `Title: ${source.title}`,
-        source.locationLabel ? `Location: ${source.locationLabel}` : "",
-        source.answerText
-      ]
-        .filter(Boolean)
-        .join("\n");
-    })
-    .join("\n\n");
-}
-
 async function initializeArchiveChunks() {
   archiveChunks = await loadArchiveChunks();
 }
@@ -284,5 +265,5 @@ function archiveChunkCount() {
 
 export {
   loadArchiveChunks, initializeArchiveChunks, archiveChunkCount, searchArchive, buildArchiveContext,
-  sanitizeClientArchiveSource, stripSourceAnswerText, buildClientArchiveContext
+  sanitizeClientArchiveSource, stripSourceAnswerText
 };

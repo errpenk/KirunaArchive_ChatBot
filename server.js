@@ -13,7 +13,7 @@ import {
 } from "./server/archive.js";
 import {
   toArchiveSource, buildArchiveOnlyAnswer, buildProvidedArchiveAnswer,
-  getErrorMessage, generateArchiveHitAnswer, generateArchiveEnhancedAnswer, generateAnswer
+  getErrorMessage, generateArchiveHitAnswer, generateProvidedArchiveAnswer, generateAnswer
 } from "./server/answer.js";
 
 const routes = routeState("http://archive.local/", (await loadArchiveData()).inside.RANGE);
@@ -71,12 +71,11 @@ app.post("/api/weak-web-search", async (req, res) => {
 
 app.post("/api/archive-answer", async (req, res) => {
   const question = normalizeWhitespace(req.body?.question || "");
-  const history = Array.isArray(req.body?.history) ? req.body.history : [];
   const sources = Array.isArray(req.body?.sources) ? req.body.sources : [];
 
 
   try {
-    const result = await generateArchiveEnhancedAnswer(question, history, sources);
+    const result = generateProvidedArchiveAnswer(question, sources);
     return res.json({
       answer: result.answer,
       sources: result.sources,
@@ -87,7 +86,7 @@ app.post("/api/archive-answer", async (req, res) => {
     });
   } catch (error) {
     const errorMessage = getErrorMessage(error);
-    console.error("Ark archive-answer failed:", errorMessage || error);
+    console.error("Archive answer failed:", errorMessage || error);
     const safeSources = uniqueBy(sources
       .map((source, index) => sanitizeClientArchiveSource(source, index))
       .filter(Boolean)
@@ -116,7 +115,7 @@ app.post("/api/chat", async (req, res) => {
     if (result.mode === "web-search-unavailable" && !archiveHits.length) {
       const fallbackArchiveHits = searchArchive(question, MAX_ARCHIVE_HITS, { allowFallback: true });
       if (fallbackArchiveHits.length) {
-        const archiveFallback = await generateArchiveHitAnswer(question, history, fallbackArchiveHits);
+        const archiveFallback = generateArchiveHitAnswer(question, fallbackArchiveHits);
         return res.json({
           answer: archiveFallback.answer,
           sources: archiveFallback.sources,

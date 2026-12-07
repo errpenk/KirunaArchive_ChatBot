@@ -240,30 +240,15 @@
         return;
       }
       const archiveCandidateSources=searchLocalArchive(question);
-      const liveApiAvailable=await hasLiveChatApi();
       if(archiveCandidateSources.length){
-        let archiveEnhancedPayload=null;
-        if(liveApiAvailable){
-          try{
-            const {response,payload}=await requestAssistantPayload(CHAT_ARCHIVE_ANSWER_ENDPOINT,{
-              question,
-              history,
-              sources:archiveCandidateSources
-            });
-            if(response.ok&&hasArchiveEnhancedPayload(payload)){
-              archiveEnhancedPayload=payload;
-            }
-          }catch(e){}
-        }
         updateTurn(pendingTurn.id,{
           pending:false,
-          text:archiveEnhancedPayload?.answer
-            ? String(archiveEnhancedPayload.answer)
-            : buildLocalAnswer(question,archiveCandidateSources),
+          text:buildLocalAnswer(question,archiveCandidateSources),
           sources:archiveCandidateSources
         });
         return;
       }
+      const liveApiAvailable=await hasLiveChatApi();
       if(!liveApiAvailable){
         offerEngineSearch(question,pendingTurn.id);
         return;

@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
 import { spawn } from "node:child_process";
 import net from "node:net";
+import { createServer } from "node:http";
 import { once } from "node:events";
 import { test } from "node:test";
 import { readFile, mkdtemp, rm } from "node:fs/promises";
@@ -9,6 +10,38 @@ import path from "node:path";
 import vm from "node:vm";
 import { loadArchiveChunks } from "../server/archive.js";
 import { createArchiveIndex, searchArchiveIndex, archiveSourceFromHit, archiveExcerpts, extractQuestionYears, selectArchiveExcerpt } from "../public/js/archive-search.js";
+
+test("browser answers local matches without any API request and uses AI only for a local miss", async()=>{
+  let healthChecks=0;
+  const requests=[];
+  const source={title:'Local budget',snippet:'The budget is 22.5B kr.',locator:{type:'text',pageId:'page-home',sectionId:'home-stats'}};
+  const context={
+    state:{turns:[],requestInFlight:false},els:{},CHAT_MAX_TURNS:48,MAX_SOURCE_CARDS:6,AI_SOURCE_CARD_LIMIT:3,
+    CHAT_API_ENDPOINT:'/api/chat',window:{KirunaText:{escape:value=>value}},
+    clearChatActiveTurn(){},markChatThinking(){},startLoadingTimer(){},stopLoadingTimer(){},
+    markChatResponseReady(){},scrollThreadToBottom(){},buildRequestHistory:()=>[]
+  };
+  for(const file of ['02-search-tokens.js','03-local-search.js','04-answers.js','10-rendering.js']){
+    vm.runInNewContext(await readFile(new URL('../src/js/chat/'+file,import.meta.url),'utf8'),context);
+  }
+  context.renderChatViews=()=>{};
+  context.searchLocalArchive=question=>question==='budget'?[source]:[];
+  context.buildLocalAnswer=()=> 'The budget is 22.5B kr.';
+  context.hasLiveChatApi=async()=>{healthChecks++;return true;};
+  context.requestAssistantPayload=async(endpoint,body)=>{
+    requests.push({endpoint,question:body.question});
+    return {response:{ok:true},payload:{answer:'AI fallback answer.',used_ai:true,mode:'archive',sources:[source]}};
+  };
+  await context.submitQuestion('budget');
+  assert.equal(healthChecks,0);
+  assert.equal(requests.length,0);
+  assert.equal(context.state.turns.at(-1).text,'The budget is 22.5B kr.');
+  assert.equal(context.state.turns.at(-1).sources[0].locator.sectionId,'home-stats');
+  await context.submitQuestion('unmatched question');
+  assert.equal(healthChecks,1);
+  assert.deepEqual(requests,[{endpoint:'/api/chat',question:'unmatched question'}]);
+  assert.equal(context.state.turns.at(-1).text,'AI fallback answer.');
+});
 
 test("external engine search opens only after consent and keeps the original query", async () => {
   const opened=[];
@@ -170,16 +203,29 @@ test("shared archive records keep fixed IDs across views", async()=>{
   }
 });
 
-test("split archive data is available to chat", async () => {
+test("API answers local matches without calling configured AI, then uses AI for an unmatched question", async () => {
   const listener = net.createServer();
   listener.listen(0, "127.0.0.1");
   await once(listener, "listening");
   const port = listener.address().port;
   await new Promise((resolve) => listener.close(resolve));
 
+  const providerRequests=[];
+  const provider=createServer(async(req,res)=>{
+    let body='';
+    for await(const chunk of req) body+=chunk;
+    providerRequests.push({path:req.url,body:JSON.parse(body)});
+    res.writeHead(200,{'content-type':'application/json'});
+    res.end(JSON.stringify({output:[{type:'message',role:'assistant',content:[{
+      type:'output_text',text:'Mock AI fallback answer.',
+      annotations:[{type:'url_citation',url:'https://example.com/kiruna',title:'Kiruna source'}]
+    }]}]}));
+  });
+  provider.listen(0,'127.0.0.1');
+  await once(provider,'listening');
   const server = spawn(process.execPath, ["server.js"], {
     cwd: new URL("..", import.meta.url),
-    env: { ...process.env, PORT: String(port), ARK_API_KEY: "", ARK_MODEL: "", ARK_ENDPOINT_ID: "" },
+    env: { ...process.env, PORT: String(port), ARK_API_KEY: "test-key", ARK_MODEL: "test-model", ARK_ENDPOINT_ID: "", ARK_BASE_URL:`http://127.0.0.1:${provider.address().port}/api/v3` },
     stdio: "ignore"
   });
 
@@ -194,6 +240,7 @@ test("split archive data is available to chat", async () => {
       }
     }
     assert.equal(health?.ok, true);
+    assert.equal(health.hasArkKey,true);
     assert.ok(health.archiveChunks >= 100);
     for (const body of [{question:{text:'Kiruna'}},{question:'Kiruna',history:[null]},{question:'Kiruna',sources:[null]}]) {
       const invalid = await fetch(`http://127.0.0.1:${port}/api/chat`, {
@@ -271,8 +318,23 @@ test("split archive data is available to chat", async () => {
     assert.equal(archiveAnswerResponse.status,200);
     assert.equal(archiveAnswer.mode,"archive-only");
     assert.equal(archiveAnswer.sources[0]?.title,"Vision 2099");
+    assert.equal(archiveAnswer.used_ai,false);
+    assert.equal(providerRequests.length,0);
+
+    const aiResponse=await fetch(`http://127.0.0.1:${port}/api/chat`,{
+      method:'POST',headers:{'content-type':'application/json'},
+      body:JSON.stringify({question:'What is quantum banana teleportation?'})
+    });
+    const ai=await aiResponse.json();
+    assert.equal(aiResponse.status,200);
+    assert.equal(ai.used_ai,true);
+    assert.equal(ai.answer,'Mock AI fallback answer.');
+    assert.equal(providerRequests.length,1);
+    assert.equal(providerRequests[0].path,'/api/v3/responses');
+    assert.equal(providerRequests[0].body.model,'test-model');
   } finally {
     server.kill();
+    await new Promise(resolve=>provider.close(resolve));
   }
 });
 
