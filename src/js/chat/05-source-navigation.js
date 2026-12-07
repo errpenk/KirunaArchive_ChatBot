@@ -1,6 +1,6 @@
   function getOutsideDocRow(docIdx){
     try{
-      const outsideWin=getOutsideSearchWindow();
+      const outsideWin=window.getOutsideSearchWindow?.();
       const panel=outsideWin?.document?.getElementById('overview-panel');
       return panel?.querySelector('[data-doc-idx="'+Number(docIdx)+'"]')||null;
     }catch(e){

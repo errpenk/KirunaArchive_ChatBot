@@ -21,12 +21,9 @@ function fail(message) {
 }
 
 if (!apiOrigin) {
-  const message =
-    "Missing NETLIFY_RAILWAY_API_ORIGIN. Set it to your Railway public URL, for example https://your-api.up.railway.app";
-  if (process.env.NETLIFY === "true" || process.env.CONTEXT) {
-    fail(message);
-  }
-  console.warn(message);
+  await fs.mkdir(path.dirname(OUTPUT_PATH), { recursive: true });
+  await fs.writeFile(OUTPUT_PATH, "/* /index.html 200\n", "utf8");
+  console.log("Wrote static-only redirects; chat will use the offline archive index.");
   process.exit(0);
 }
 

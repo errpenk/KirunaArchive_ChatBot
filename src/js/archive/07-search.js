@@ -106,6 +106,8 @@ function openOutsideDoc(docIdx, year, fromGallery){
 function openOutsideSearchResult(docIdx, year){
   openOutsideDoc(docIdx, year, false);
 }
+window.openOutsideSearchResult=openOutsideSearchResult;
+window.getOutsideSearchWindow=getOutsideSearchWindow;
 function openOutsideFromGallery(docIdx, year){
   openOutsideDoc(docIdx, year, true);
 }

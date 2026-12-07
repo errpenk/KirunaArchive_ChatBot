@@ -3,8 +3,77 @@ import { spawn } from "node:child_process";
 import net from "node:net";
 import { once } from "node:events";
 import { test } from "node:test";
-import { readFile } from "node:fs/promises";
+import { readFile, mkdtemp, rm } from "node:fs/promises";
+import { tmpdir } from "node:os";
+import path from "node:path";
 import vm from "node:vm";
+import { loadArchiveChunks } from "../server/archive.js";
+import { createArchiveIndex, searchArchiveIndex, archiveSourceFromHit, archiveExcerpts, extractQuestionYears, selectArchiveExcerpt } from "../public/js/archive-search.js";
+
+test("static chat indexes every shared record and retrieves page statistics and chart values without an API", async () => {
+  const context = {window: {}};
+  for (const file of ['archive-data.js', 'outside-data.js', 'generated/archive-index.js']) {
+    vm.runInNewContext(await readFile(new URL('../public/js/' + file, import.meta.url), 'utf8'), context);
+  }
+  const entries = context.window.KirunaArchiveIndex;
+  for (const event of context.window.KirunaArchiveData.EVENTS) {
+    assert.ok(entries.some(entry => entry.sourceType === 'event' && entry.eventId === event.id), event.title);
+  }
+  for (const row of context.window.KirunaOutsideData.RAW) {
+    assert.ok(entries.some(entry => entry.sourceType === 'outside-doc' && entry.docIdx === row[7]), row[1]);
+  }
+  const index = createArchiveIndex(entries);
+  const serverIndex = await loadArchiveChunks();
+  for (const question of ['What is Vision 2099?', '搬迁预算是多少？', 'How many negative Reddit replies are there?']) {
+    assert.deepEqual(
+      Array.from(searchArchiveIndex(question, index), hit => hit.sectionId),
+      searchArchiveIndex(question, serverIndex).map(hit => hit.sectionId)
+    );
+  }
+  const budget = searchArchiveIndex('搬迁预算是多少？', index);
+  assert.equal(budget[0].sectionId, 'home-stats');
+  assert.match(archiveExcerpts('搬迁预算是多少？', budget.map(archiveSourceFromHit)), /22\.5B kr Relocation Budget/);
+  const relocation = searchArchiveIndex('为什么基律纳要搬迁？', index);
+  assert.equal(relocation[0].eventId, 8);
+  assert.match(archiveExcerpts('为什么基律纳要搬迁？', relocation.map(archiveSourceFromHit)), /deformation prognosis/);
+  assert.equal(searchArchiveIndex('What is Kiruna?', index)[0].sectionId, 'home-hero');
+  for (const question of ['Reddit回复有多少负面情绪？', 'How many negative Reddit replies are there?']) {
+    const hits = searchArchiveIndex(question, index);
+    assert.equal(hits[0].sectionId, 'rr-sent-donut');
+    assert.match(hits[0].text, /Negative: 216/);
+    assert.ok(hits.every(hit => !hit.dataset || hit.dataset === 'Reddit replies'));
+  }
+  const prose = entries.find(entry => entry.sectionId === 'dc-sec-rreply-sentiment' && entry.text.includes('balanced sentiment'));
+  assert.match(prose.text, /and 23\.8% negative — far higher/);
+  assert.deepEqual(extractQuestionYears('2023年和2024年的事件'), [2023, 2024]);
+  const yearHits = searchArchiveIndex('2023年发生了什么？', index);
+  assert.equal(yearHits[0].eventId, 11);
+  assert.ok(yearHits.every(hit => !hit.year || hit.year === 2023));
+  assert.equal(searchArchiveIndex('What is quantum banana teleportation?', index).length, 0);
+  assert.equal(searchArchiveIndex('天气怎么样？', index).length, 0);
+  const sharedCode = await readFile(new URL('../public/js/archive-search.js', import.meta.url), 'utf8');
+  assert.doesNotMatch(sharedCode, /\(\?<[=!]/);
+  assert.equal(selectArchiveExcerpt('budget', 'Unrelated introduction. '.repeat(30) + 'The relocation budget is 22.5B kr.'), 'The relocation budget is 22.5B kr.');
+});
+
+test("Netlify builds support both static-only chat and the optional API proxy", async () => {
+  const directory = await mkdtemp(path.join(tmpdir(), 'kiruna-redirects-'));
+  const output = path.join(directory, '_redirects');
+  try {
+    for (const origin of ['', 'https://kiruna-api.example']) {
+      const build = spawn(process.execPath, ['scripts/build-netlify-redirects.mjs'], {
+        cwd: new URL('..', import.meta.url), stdio: 'ignore',
+        env: {...process.env, NETLIFY: 'true', NETLIFY_RAILWAY_API_ORIGIN: origin, NETLIFY_REDIRECTS_OUTPUT: output}
+      });
+      const [code] = await once(build, 'exit');
+      assert.equal(code, 0);
+      const rules = await readFile(output, 'utf8');
+      assert.match(rules, /\/\*\s+\/index\.html\s+200/);
+      assert.equal(rules.includes('/api/*'), Boolean(origin));
+      if (origin) assert.ok(rules.includes(origin + '/api/:splat'));
+    }
+  } finally { await rm(directory, {recursive: true, force: true}); }
+});
 
 test("module URLs round-trip and reject unsupported route values", async()=>{
   const context={URL,URLSearchParams,window:{addEventListener(){}},document:{addEventListener(){}}};
@@ -91,6 +160,22 @@ test("split archive data is available to chat", async () => {
     assert.equal(response.status, 200);
     assert.equal(result.sources[0]?.title, "Vision 2099");
     assert.equal(result.sources[0]?.locator?.docIdx, 4);
+    assert.equal(result.used_ai, false);
+    assert.equal(result.mode, 'archive-only');
+    assert.match(result.answer, /Century-long urban vision/);
+
+    for (const [question, expected] of [
+      ['搬迁预算是多少？', /22\.5B kr/],
+      ['How many negative Reddit replies are there?', /Negative: 216/]
+    ]) {
+      const localResponse = await fetch(`http://127.0.0.1:${port}/api/chat`, {
+        method: 'POST', headers: {'content-type': 'application/json'}, body: JSON.stringify({question})
+      });
+      const local = await localResponse.json();
+      assert.equal(localResponse.status, 200);
+      assert.equal(local.used_ai, false);
+      assert.match(local.answer, expected);
+    }
 
     const insideResponse=await fetch(`http://127.0.0.1:${port}/api/chat`,{
       method:"POST",
@@ -185,6 +270,19 @@ test("discourse entrypoint avoids regex syntax unsupported by older iPad Safari"
   const context={};
   vm.runInNewContext(code,context);
   assert.equal(typeof context.initDiscourse,'function');
+});
+
+test("discourse keeps Chart.js animation fields needed by color interpolation", async () => {
+  const animation = {duration: 1000, type: undefined, fn: undefined, delay: 0};
+  const context = {
+    Chart: {defaults: {font: {}, animation}, overrides: {pie: {}, doughnut: {}}},
+    document: {getElementById() {throw new Error('stop after chart configuration');}}
+  };
+  vm.runInNewContext(await readFile(new URL('../public/js/generated/discourse.js', import.meta.url), 'utf8'), context);
+  assert.throws(() => context.initDiscourse(), /stop after chart configuration/);
+  assert.ok(Object.hasOwn(context.Chart.defaults.animation, 'type'));
+  assert.ok(Object.hasOwn(context.Chart.defaults.animation, 'fn'));
+  assert.equal(context.Chart.defaults.animation.duration, 820);
 });
 
 test("chat source rail omits the archive heading and keeps source links", async()=>{

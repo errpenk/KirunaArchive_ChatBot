@@ -20,7 +20,7 @@
 
   function emptyStateMarkup(thread){
     const description=thread===els.pageThread
-      ? 'Searches the local archive first and answers directly. If nothing is found, it guides you through a yes/no flow to narrow results. Matches link to relevant content, <span class="chat-lead-highlight">highlighted in yellow</span>, with a floating button to quickly return to the conversation.'
+      ? 'Searches site text, archive records and chart data, even without an AI connection. Answers quote the original material. Open a source to locate the matching content, <span class="chat-lead-highlight">highlighted in yellow</span>, then return to the conversation.'
       : 'Use the floating dot on any page or type here. Questions and replies are temporary and disappear after refresh.';
     return '<div class="chat-empty"><div class="chat-empty-card"><div class="chat-empty-eyebrow">Chat History</div><div class="chat-empty-title">Ask anything</div><div class="chat-empty-copy">'+description+'</div></div></div>';
   }
@@ -225,12 +225,11 @@
         });
         return;
       }
-      const localSearch=searchLocalArchive(question);
-      const preferredLocalArchive=getPreferredLocalArchiveSources(localSearch,question);
-      const archiveCandidateSources=preferredLocalArchive.sources;
+      const archiveCandidateSources=searchLocalArchive(question);
+      const liveApiAvailable=await hasLiveChatApi();
       if(archiveCandidateSources.length){
         let archiveEnhancedPayload=null;
-        if(canReachChatApi()){
+        if(liveApiAvailable){
           try{
             const {response,payload}=await requestAssistantPayload(CHAT_ARCHIVE_ANSWER_ENDPOINT,{
               question,
@@ -246,17 +245,25 @@
           pending:false,
           text:archiveEnhancedPayload?.answer
             ? String(archiveEnhancedPayload.answer)
-            : preferredLocalArchive.direct
-              ? buildLocalAnswer(question,archiveCandidateSources)
-              : buildLocalArchiveLeadAnswer(question,archiveCandidateSources),
+            : buildLocalAnswer(question,archiveCandidateSources),
           sources:archiveCandidateSources
         });
         return;
       }
+      if(!liveApiAvailable){
+        updateTurn(pendingTurn.id,{pending:false,text:buildApiUnavailableMessage(question),sources:[]});
+        return;
+      }
       let apiError=null;
-      if(canReachChatApi()){
+      if(liveApiAvailable){
         try{
           const {response,payload}=await requestAssistantPayload(CHAT_API_ENDPOINT,{question,history});
+          if(response.ok&&payload?.used_ai===false&&payload?.sources?.length&&String(payload.answer||'').trim()){
+            updateTurn(pendingTurn.id,{
+              pending:false,text:String(payload.answer),sources:trimSourcesForTurn(payload.sources,MAX_SOURCE_CARDS)
+            });
+            return;
+          }
           if(response.ok&&hasStrongAiAnswerPayload(payload)){
             const answerText=String(payload?.answer||'No answer returned.');
             const disclosedSources=splitAssistantSourcesForDisclosure(payload?.sources);

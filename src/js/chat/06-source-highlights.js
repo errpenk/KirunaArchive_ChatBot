@@ -167,6 +167,7 @@
       if(sectionEl){
         const exactMatch=findArchiveTextMatch(sectionEl,source);
         if(exactMatch) return getArchiveHighlightContainer(exactMatch.node.parentElement||sectionEl);
+        return getArchiveHighlightContainer(sectionEl);
       }
     }
     const scope=pageRoot||document;
@@ -254,7 +255,7 @@
         window.showPage('timeline2',currentPage);
       }
       setTimeout(()=>{
-        openOutsideSearchResult(Number(locator.docIdx),Number(locator.year));
+        window.openOutsideSearchResult?.(Number(locator.docIdx),Number(locator.year));
       },currentPage==='timeline2'?80:180);
       setTimeout(()=>{
         attachChatReturnToOutsideDoc(Number(locator.docIdx),0);

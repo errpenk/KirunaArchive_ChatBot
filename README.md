@@ -6,9 +6,20 @@ Minimal Railway-ready version of the Kiruna Archive with a real chat backend.
 
 - Serves the archive frontend from `public/index.html`
 - Adds `POST /api/chat`
-- Retrieves local archive context from the main page, timeline, and shared Outside data
+- Builds a shared local index from Home text/statistics/references, all Inside/Outside records (also used by Map, Time and Gallery), and Discourse text, charts, keywords and tables
+- Answers with relevant original-text excerpts and source cards that locate/highlight the page section, event or chart; works on static hosting without a chat backend
 - Uses Volcengine Ark Responses API for live web-backed answers
 - Falls back to local archive-only answers when `ARK_API_KEY` or the Ark model setting is missing
+
+## Chat without an AI API
+
+Run `npm install` and `npm run build:js`, then serve `public/` over HTTP (for example `python3 -m http.server 8080 --directory public`). No API key, model, Railway service or paid search service is required. `npm start` also works with no Ark configuration.
+
+The build produces `public/js/generated/archive-index.js`; the browser and server use the same search and excerpt logic in `public/js/archive-search.js`. Rebuild after changing site text, event records or Discourse chart data. GitHub Pages and Netlify builds do this automatically.
+
+Chat matches keywords, common English word forms, years, and a small set of Chinese/Italian topic mappings. Examples: `为什么基律纳要搬迁？`, `搬迁预算是多少？`, `How many negative Reddit replies are there?`, and `What is Vision 2099?`. Excerpts retain the archive's original language; this mode does not translate or infer facts absent from the archive. Images, external linked pages and raw social posts that are not stored in the repository are not indexed.
+
+Without an available, configured AI backend, chat does not call the answer APIs or fall back to external web search. It briefly checks the same-origin `/api/health` once per page load; if the check fails, local chat continues. Refresh after changing API configuration. A page that has already loaded can answer with the network disconnected; cold loading the whole website offline, map tiles and CDN assets are outside this feature.
 
 ## Frontend files
 
@@ -37,13 +48,13 @@ Minimal Railway-ready version of the Kiruna Archive with a real chat backend.
 npm install
 ```
 
-2. Create your local env file:
+2. Optionally create your local env file to enable AI answers:
 
 ```bash
 cp .env.example .env
 ```
 
-3. Put your Ark config in `.env`:
+3. If using AI, put your Ark config in `.env`:
 
 ```bash
 ARK_API_KEY=your_key_here
@@ -79,6 +90,10 @@ http://localhost:3000
 ## Netlify deployment for the static frontend
 
 This repo now includes a Netlify config that publishes `public/` and generates a proxy `_redirects` file during the Netlify build.
+
+For archive-only chat, connect this repo to Netlify and use the included build config. No Railway API or environment variables are required.
+
+To additionally enable AI answers:
 
 1. Deploy the API to Railway first and copy its public origin, for example:
 
@@ -119,4 +134,4 @@ curl -X POST http://127.0.0.1:3000/api/chat \
 - The frontend chat history is intentionally temporary and clears on refresh while the feature is being tested.
 - Without `ARK_API_KEY` or a configured Ark model, the chat still works in archive-only fallback mode.
 - The live web-backed path depends on your Ark account having access to the configured model or endpoint and its web search capability.
-- Netlify deployment requires `NETLIFY_RAILWAY_API_ORIGIN` so the generated proxy rules know where the Railway API lives.
+- `NETLIFY_RAILWAY_API_ORIGIN` enables the optional API proxy. Without it, Netlify serves static-only routes and local chat.

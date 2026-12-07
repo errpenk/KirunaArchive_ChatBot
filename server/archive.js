@@ -4,18 +4,10 @@ import vm from "node:vm";
 import {
   INDEX_FILE, TIMELINE_FILE, ARCHIVE_DATA_FILE, OUTSIDE_DATA_FILE, MAX_ARCHIVE_HITS
 } from "./config.js";
-import { normalizeWhitespace, tokenize, escapeRegExp, needsFreshWebContext } from "./shared.js";
-import { getRelevantTokens, extractQuestionYears } from "./web.js";
+import { normalizeWhitespace } from "./shared.js";
+import { createArchiveIndex, searchArchiveIndex } from "../public/js/archive-search.js";
 
 let archiveChunks = [];
-function buildTokenFrequency(tokens) {
-  const freq = new Map();
-  tokens.forEach((token) => {
-    freq.set(token, (freq.get(token) || 0) + 1);
-  });
-  return freq;
-}
-
 function buildArchiveEntries($) {
   const entries = [];
   const root = $("body");
@@ -31,35 +23,104 @@ function buildArchiveEntries($) {
   root.find("script, style, noscript").remove();
   root.find("#chat-panel, #page-chat, #nav, #toc-panel, #toc-tab, #toc-trigger, #toc-edge-cue, #chat-fab").remove();
 
-  root.find("h1, h2, h3, h4, p, li, .sec-title, .sub, .src-title, .src-group-label, .dc-h2, .dc-p, .dc-chart-title, .dc-chart-desc").each((_, el) => {
+  root.find("h1, h2, h3, h4, p, li, .sec-title, .sub, .src-title, .src-group-label, .src-group a, .stat-cell, .dc-hs, .dc-card-stat, .dc-legend, .dc-chart-title, .dc-chart-desc, tr").each((_, el) => {
     const tag = el.tagName.toLowerCase();
-    const text = normalizeWhitespace($(el).text());
+    const text = elementText($, el);
     const pageId = $(el).closest(".page").attr("id") || "page-home";
     const sectionRoot = $(el).closest(
       "#home-hero, #home-stats, #tl-anchor, #home-documents, #src-section, .dc-section[id], .cards-section-outer[id], .stats-wrapper[id], .hero-outer[id], .htl-section-outer[id]"
     );
-    const sectionId = sectionRoot.attr("id") || "";
+    const sectionId = $(el).closest("table[id]").attr("id") || sectionRoot.attr("id") || "";
     const pageLabel = pageLabelMap[pageId] || "Archive";
-    if (!text) return;
+    if (!text || $(el).closest("#page-gallery").length) return;
 
     if (/^h[1-4]$/.test(tag)) {
       currentHeading = text;
-      return;
     }
 
-    if (text.length < 60) return;
+    if (text.length < 3) return;
     if (/^(home|map|time|discourse|chat)$/i.test(text)) return;
     if (/^type a question$/i.test(text)) return;
 
+    const panelLabel = discoursePanelLabel($, el);
+    const heading = [panelLabel, currentHeading].filter(Boolean).join(" · ");
     entries.push({
-      heading: currentHeading,
+      heading,
       text,
       pageId,
       sectionId,
-      locationLabel: [pageLabel, currentHeading].filter(Boolean).join(" · ")
+      locationLabel: [pageLabel, heading].filter(Boolean).join(" · "),
+      dataset: panelLabel
     });
   });
 
+  return entries;
+}
+
+function elementText($, el) {
+  const read = node => node.type === "text" ? node.data : (node.children || []).map(read).join(" ");
+  return normalizeWhitespace($(el).toArray().map(read).join(" "));
+}
+
+function discoursePanelLabel($, el) {
+  return {
+    "dc-panel-xpost": "X/Twitter posts", "dc-panel-xreply": "X/Twitter replies",
+    "dc-panel-rpost": "Reddit posts", "dc-panel-rreply": "Reddit replies"
+  }[$(el).closest(".dc-platform-panel").attr("id")] || "";
+}
+
+function buildDiscourseDataEntries($, script) {
+  const entries = [];
+  const add = (id, text, metadata = {}) => {
+    const el = $("[id]").filter((_, node) => $(node).attr("id") === id).first();
+    if (!el.length) throw new Error(`Missing discourse target: ${id}`);
+    const card = el.closest(".dc-chart-card");
+    const section = el.closest(".dc-section");
+    const heading = [discoursePanelLabel($, el), card.find(".dc-chart-title").first().text() || section.find("h2").first().text()].filter(Boolean).join(" · ");
+    entries.push({heading, text: normalizeWhitespace(text), pageId: "page-discourse", sectionId: id,
+      dataset: discoursePanelLabel($, el), ...metadata,
+      locationLabel: `Discourse · ${heading}`});
+  };
+  const words = (id, data) => add(id, data.map(item => `${item.w}: ${item.c}`).join("; "));
+  const element = selector => {
+    const el = $(selector).first();
+    if (!el.length) return null;
+    return {
+      style: {},
+      get innerHTML() { return el.html(); },
+      set innerHTML(value) { el.html(value); }
+    };
+  };
+  // Run only the repository's data fragment, without chart rendering, timers or network.
+  vm.runInNewContext("function initDiscourse(){\n" + script + "\ninitDiscourse();", {
+    cPos:"", cNeu:"", cNeg:"", cBrand:"", cReddit:"", cPosA:"", cNeuA:"", cNegA:"", textC:"", gridC:"",
+    donutOpts: () => ({}), vBarOpts: unit => ({unit}), hBarOpts: () => ({}),
+    stackedBarOpts: () => ({}), lineOpts: () => ({}),
+    mkChart(id, config) {
+      const {labels, datasets} = config.data;
+      const text = labels.map((label, index) => `${[].concat(label).join(" ")}: ` + datasets.map(dataset =>
+        [dataset.label, dataset.data[index], config.options?.unit].filter(value => value !== undefined && value !== "").join(" ")
+      ).join(", ")).join("; ");
+      add(id, text, {dataKind: "chart", measure: config.options?.unit || (id.includes("compound") ? "score" : "count")});
+    },
+    kwCloud(id, _tabs, groups) {
+      for (const [label, data] of Object.entries(groups)) {
+        add(id, `${label} keywords: ` + data.map(item => `${item.w}: ${item.c}`).join("; "));
+      }
+    },
+    radialSpoke: words, stackedPills: words,
+    document: {getElementById: id => element(`[id="${id}"]`), querySelector: element},
+    IntersectionObserver: class { observe() {} }, _obsRevealBars() {}, setTimeout() {},
+    initPageObserver() {}, scheduleDataAside() {}
+  }, {filename: "discourse/04-chart-data.js", timeout: 1000});
+  for (const id of ["xr-view-tag", "rp-sub-bars", "xr-tag-sent-table", "rr-sent-table"]) {
+    const el = $(`[id="${id}"]`);
+    if (el.is("table")) {
+      const headers = el.find("thead th").map((_, cell) => elementText($, cell)).get();
+      el.find("tbody tr").each((_, row) => add(id, $(row).find("td").map((index, cell) =>
+        `${headers[index] || ""}: ${elementText($, cell)}`).get().join("; ")));
+    } else add(id, elementText($, el));
+  }
   return entries;
 }
 
@@ -172,15 +233,8 @@ function chunkArchiveEntries(entries) {
     ) {
       if (current) chunks.push(current);
       current = {
-        heading: entry.heading,
-        text: entry.text,
-        pageId: entry.pageId,
-        sectionId: entry.sectionId,
-        locationLabel: entry.locationLabel,
-        sourceType: entry.sourceType || "text",
-        eventId: entry.eventId ?? null,
-        docIdx: entry.docIdx ?? null,
-        year: entry.year ?? null
+        ...entry,
+        sourceType: entry.sourceType || "text"
       };
       continue;
     }
@@ -190,34 +244,16 @@ function chunkArchiveEntries(entries) {
 
   if (current) chunks.push(current);
 
-  return chunks.map((chunk, index) => {
-    const headingTokens = tokenize(chunk.heading);
-    const bodyTokens = tokenize(chunk.text);
-    return {
-      id: "archive-" + index,
-      index,
-      heading: chunk.heading,
-      text: chunk.text,
-      pageId: chunk.pageId,
-      sectionId: chunk.sectionId,
-      locationLabel: chunk.locationLabel,
-      sourceType: chunk.sourceType || "text",
-      eventId: chunk.eventId ?? null,
-      docIdx: chunk.docIdx ?? null,
-      year: chunk.year ?? null,
-      searchText: normalizeWhitespace(chunk.heading + " " + chunk.text).toLowerCase(),
-      headingTokens: new Set(headingTokens),
-      tokenFreq: buildTokenFrequency(bodyTokens)
-    };
-  });
+  return createArchiveIndex(chunks);
 }
 
 async function loadArchiveChunks() {
-  const [html, timelineHtml, archiveDataScript, outsideDataScript] = await Promise.all([
+  const [html, timelineHtml, archiveDataScript, outsideDataScript, discourseScript] = await Promise.all([
     fs.readFile(INDEX_FILE, "utf8"),
     fs.readFile(TIMELINE_FILE, "utf8"),
     fs.readFile(ARCHIVE_DATA_FILE, "utf8"),
-    fs.readFile(OUTSIDE_DATA_FILE, "utf8")
+    fs.readFile(OUTSIDE_DATA_FILE, "utf8"),
+    fs.readFile(new URL("../src/js/discourse/04-chart-data.js", import.meta.url), "utf8")
   ]);
   const context = { window: {} };
   vm.runInNewContext(archiveDataScript, context, { filename: ARCHIVE_DATA_FILE, timeout: 1000 });
@@ -230,143 +266,20 @@ async function loadArchiveChunks() {
       new Set(outsideIds).size !== outsideIds.length) {
     throw new Error("Archive event data has missing or duplicate stable IDs.");
   }
+  const $ = cheerio.load(html);
+  const discourseEntries = buildDiscourseDataEntries($, discourseScript);
   const entries = [
     ...buildInsideEventEntries(archiveData),
-    ...buildArchiveEntries(cheerio.load(html)),
+    ...buildArchiveEntries($),
+    ...discourseEntries,
     ...buildTimelineFrameEntries(cheerio.load(timelineHtml)),
     ...buildTimelineOutsideEntries(outsideData)
   ];
   return chunkArchiveEntries(entries);
 }
 
-function scoreArchiveChunk(question, chunk) {
-  const normalizedQuestion = normalizeWhitespace(question).toLowerCase();
-  const queryTokens = [...new Set(getRelevantTokens(question))];
-  const questionYears = extractQuestionYears(question);
-  const nonYearTokens = queryTokens.filter((token) => !/^\d{4}$/.test(token));
-  const wantsOverview = /\b(what is|overview|summary|tell me about|explain)\b/i.test(question);
-  let score = 0;
-
-  if (!queryTokens.length && !questionYears.length) return score;
-
-  if (normalizedQuestion && normalizedQuestion.length >= 8 && chunk.searchText.includes(normalizedQuestion)) {
-    score += 14;
-  }
-
-  if (questionYears.length) {
-    const hasYearMatch = questionYears.some((year) => chunk.searchText.includes(String(year)));
-    if (hasYearMatch) score += 18;
-    else score -= 14;
-  }
-
-  let tokenMatches = 0;
-  for (const token of queryTokens) {
-    const bodyHits = chunk.tokenFreq.get(token) || 0;
-    if (bodyHits) {
-      tokenMatches += 1;
-      score += 2 + Math.min(bodyHits, 3);
-    }
-    if (chunk.headingTokens.has(token)) score += 5;
-  }
-
-  if (nonYearTokens.length) {
-    if (tokenMatches === nonYearTokens.length) score += 8;
-    else if (tokenMatches >= Math.min(2, nonYearTokens.length)) score += 4;
-    else if (!questionYears.length) score -= 8;
-  }
-
-  const importantPhrases = [
-    "kiruna",
-    "lkab",
-    "relocation",
-    "mine",
-    "city hall",
-    "sami",
-    "tourism",
-    "esrange",
-    "deformation"
-  ];
-
-  for (const phrase of importantPhrases) {
-    const phraseRegex = new RegExp("\\b" + escapeRegExp(phrase) + "\\b", "i");
-    if (phraseRegex.test(normalizedQuestion) && phraseRegex.test(chunk.searchText)) {
-      score += 3;
-    }
-  }
-
-  score += Math.max(0, 2 - chunk.index * 0.15);
-
-  if (wantsOverview) {
-    score += Math.max(0, 6 - chunk.index * 1.1);
-  }
-
-  return score;
-}
-
-function sourceMatchesArchiveQuestionYears(hit, questionYears) {
-  if (!questionYears.length) return true;
-  return questionYears.some((year) =>
-    normalizeWhitespace([hit.heading, hit.text].join(" ")).toLowerCase().includes(String(year))
-  );
-}
-
-function countArchiveTokenMatches(hit, tokens) {
-  const haystack = normalizeWhitespace([hit.heading, hit.text].join(" ")).toLowerCase();
-  return [...new Set(tokens)].filter((token) => haystack.includes(String(token || "").toLowerCase())).length;
-}
-
-function isStrongArchiveHit(question, hit, topScore) {
-  const questionYears = extractQuestionYears(question);
-  const nonYearTokens = getRelevantTokens(question).filter((token) => !/^\d{4}$/.test(token));
-  if (questionYears.length && !sourceMatchesArchiveQuestionYears(hit, questionYears)) return false;
-  const tokenMatches = countArchiveTokenMatches(hit, nonYearTokens);
-  if (questionYears.length) {
-    if (nonYearTokens.length) return hit.score >= 16 && tokenMatches >= Math.min(1, nonYearTokens.length);
-    return hit.score >= 16;
-  }
-  if (nonYearTokens.length) {
-    return tokenMatches >= Math.min(2, Math.max(1, nonYearTokens.length)) && hit.score >= 14;
-  }
-  return hit.score >= Math.max(12, topScore * 0.78);
-}
-
-function isReliableArchiveHit(question, hit, topScore) {
-  const questionYears = extractQuestionYears(question);
-  const nonYearTokens = getRelevantTokens(question).filter((token) => !/^\d{4}$/.test(token));
-  if (questionYears.length && !sourceMatchesArchiveQuestionYears(hit, questionYears)) return false;
-  const tokenMatches = countArchiveTokenMatches(hit, nonYearTokens);
-  if (questionYears.length) {
-    if (nonYearTokens.length) return hit.score >= 12 && tokenMatches >= 1;
-    return hit.score >= 12;
-  }
-  if (needsFreshWebContext(question)) {
-    return hit.score >= Math.max(14, topScore * 0.72) && tokenMatches >= Math.min(2, Math.max(1, nonYearTokens.length || 1));
-  }
-  if (tokenMatches >= 1 && hit.score >= 10) return true;
-  return hit.score >= Math.max(11, topScore * 0.62);
-}
-
 function searchArchive(question, limit = MAX_ARCHIVE_HITS, options = {}) {
-  const scored = archiveChunks
-    .map((chunk) => ({
-      ...chunk,
-      score: scoreArchiveChunk(question, chunk)
-    }))
-    .filter((chunk) => chunk.score > 0)
-    .sort((a, b) => b.score - a.score);
-
-  if (!scored.length) return [];
-
-  const topScore = scored[0].score || 0;
-  const strongHits = scored
-    .filter((chunk) => isStrongArchiveHit(question, chunk, topScore))
-    .slice(0, limit);
-  if (strongHits.length || options.allowFallback !== true) {
-    return strongHits;
-  }
-  return scored
-    .filter((chunk) => isReliableArchiveHit(question, chunk, topScore))
-    .slice(0, limit);
+  return searchArchiveIndex(question, archiveChunks, limit, options);
 }
 
 function buildArchiveContext(hits) {
@@ -454,6 +367,6 @@ function archiveChunkCount() {
 }
 
 export {
-  initializeArchiveChunks, archiveChunkCount, searchArchive, buildArchiveContext,
+  loadArchiveChunks, initializeArchiveChunks, archiveChunkCount, searchArchive, buildArchiveContext,
   sanitizeClientArchiveSource, stripSourceAnswerText, buildClientArchiveContext
 };

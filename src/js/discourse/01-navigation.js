@@ -24,7 +24,7 @@ function initDiscourse(){
   Chart.defaults.color = textC;
   Chart.defaults.font.family = '-apple-system,BlinkMacSystemFont,"SF Pro Text","Helvetica Neue",sans-serif';
   Chart.defaults.font.size = 11;
-  Chart.defaults.animation = { duration: 820, easing: 'easeOutQuart' };
+  Object.assign(Chart.defaults.animation, { duration: 820, easing: 'easeOutQuart' });
   Chart.defaults.animations = {
     numbers: { type:'number', properties:['x','y','borderWidth','pointRadius','tension'] },
     colors:  { type:'color',  properties:['borderColor','backgroundColor','pointBackgroundColor'] }

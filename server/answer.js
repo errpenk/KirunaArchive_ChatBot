@@ -1,6 +1,7 @@
+import { archiveSourceFromHit, archiveExcerpts } from "../public/js/archive-search.js";
 import { ARK_API_KEY, MODEL, MAX_HISTORY_TURNS, MAX_SOURCE_CARDS, client } from "./config.js";
 import {
-  normalizeWhitespace, tokenize, safeDomain, isBlockedWebDomain, uniqueBy, getSourceTargetKey
+  normalizeWhitespace, safeDomain, isBlockedWebDomain, uniqueBy, getSourceTargetKey
 } from "./shared.js";
 import {
   buildArchiveContext, sanitizeClientArchiveSource, stripSourceAnswerText, buildClientArchiveContext
@@ -73,70 +74,7 @@ function buildArchiveEnhancementInput(question, history, sources) {
   ].join("\n");
 }
 
-function toArchiveSource(hit) {
-  if (hit.sourceType === "event") {
-    return {
-      kind: "archive",
-      sourceType: "event",
-      title: hit.heading,
-      domain: "Kiruna Archive",
-      url: "",
-      snippet: hit.text.slice(0, 180),
-      locationLabel: hit.locationLabel,
-      locator: {
-        type: "event",
-        pageId: "page-archive",
-        eventId: hit.eventId,
-        year: hit.year,
-        heading: hit.heading,
-        query: hit.text.slice(0, 220),
-        matchText: hit.text,
-        highlightText: hit.text.slice(0, 120),
-        queryTokens: tokenize(hit.heading + " " + hit.text).slice(0, 12)
-      }
-    };
-  }
-  if (hit.sourceType === "outside-doc") {
-    return {
-      kind: "archive",
-      sourceType: "outside-doc",
-      title: hit.heading,
-      domain: "Kiruna Web Archive",
-      url: "",
-      snippet: hit.text.slice(0, 180),
-      locationLabel: hit.locationLabel,
-      locator: {
-        type: "outside-doc",
-        pageId: hit.pageId || "page-timeline2",
-        docIdx: Number(hit.docIdx) || null,
-        year: Number(hit.year) || null,
-        query: hit.text.slice(0, 220),
-        heading: hit.heading,
-        matchText: hit.text,
-        highlightText: hit.text.slice(0, 120),
-        queryTokens: tokenize(hit.heading + " " + hit.text).slice(0, 12)
-      }
-    };
-  }
-  return {
-    kind: "archive",
-    title: hit.heading,
-    domain: "Kiruna Archive",
-    url: "",
-    snippet: hit.text.slice(0, 180),
-    locationLabel: hit.locationLabel,
-    locator: {
-      type: "text",
-      pageId: hit.pageId,
-      sectionId: hit.sectionId,
-      query: hit.text.slice(0, 220),
-      heading: hit.heading,
-      matchText: hit.text,
-      highlightText: hit.text.slice(0, 120),
-      queryTokens: tokenize(hit.heading + " " + hit.text).slice(0, 12)
-    }
-  };
-}
+const toArchiveSource = archiveSourceFromHit;
 
 function buildArchiveOnlyAnswer(question, hits, reason) {
   if (!hits.length) {
@@ -147,29 +85,16 @@ function buildArchiveOnlyAnswer(question, hits, reason) {
     });
   }
 
-  const lead = hits[0];
-  return localizeForQuestion(question, {
-    zh: `本地 archive web 里最接近的结果是“${lead.heading}”：${lead.text.slice(0, 180)}`,
-    it: `Il risultato più vicino nell'archive web locale è "${lead.heading}": ${lead.text.slice(0, 180)}`,
-    en: `The closest match in the local archive web is "${lead.heading}": ${lead.text.slice(0, 180)}`
-  });
+  return buildProvidedArchiveAnswer(question, hits.map(toArchiveSource));
 }
 
 function buildProvidedArchiveAnswer(question, sources, reason) {
-  if (!sources.length) {
-    return localizeForQuestion(question, {
-      zh: "我没有在本地 archive web 里找到足够强的直接匹配。",
-      it: "Non ho trovato una corrispondenza diretta abbastanza forte nell'archive web locale.",
-      en: "I could not find a strong direct match in the local archive web."
-    });
-  }
-
-  const lead = sources[0];
+  if (!sources.length) return buildArchiveOnlyAnswer(question, []);
   return localizeForQuestion(question, {
-    zh: `本地 archive web 的直接命中是“${lead.title}”：${lead.answerText.slice(0, 180)}`,
-    it: `La corrispondenza diretta nell'archive web è "${lead.title}": ${lead.answerText.slice(0, 180)}`,
-    en: `The direct archive hit in the archive web is "${lead.title}": ${lead.answerText.slice(0, 180)}`
-  });
+    zh: "站内资料摘录（保留原文），可点击来源定位：",
+    it: "Estratti dall'archivio (testo originale). Apri le fonti per localizzarli:",
+    en: "Archive excerpts (original text). Open the sources to locate them:"
+  }) + "\n\n" + archiveExcerpts(question, sources);
 }
 
 function buildLiveModelUnavailableReason() {

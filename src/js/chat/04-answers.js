@@ -18,7 +18,24 @@
   }
 
   function canReachChatApi(){
-    return window.location.protocol!=='file:'&&window.location.origin!=='null';
+    return window.location.protocol!=='file:'&&window.location.origin!=='null'&&navigator.onLine!==false;
+  }
+
+  // shortcut: capabilities are cached for this page load; refresh after changing API settings.
+  let liveChatApiCheck=null;
+  async function hasLiveChatApi(){
+    if(!canReachChatApi()) return false;
+    if(!liveChatApiCheck) liveChatApiCheck=(async()=>{
+      const controller=new AbortController();
+      const timer=setTimeout(()=>controller.abort(),1500);
+      try{
+        const response=await fetch('/api/health',{signal:controller.signal});
+        const health=response.ok?await response.json():null;
+        return health?.hasArkKey===true&&health?.hasArkModel===true;
+      }catch(e){return false;}
+      finally{clearTimeout(timer);}
+    })();
+    return liveChatApiCheck;
   }
 
   function trimSourcesForTurn(sources,limit){
@@ -28,13 +45,17 @@
   }
 
   async function requestAssistantPayload(endpoint,body){
-    const response=await fetch(endpoint,{
-      method:'POST',
-      headers:{'Content-Type':'application/json'},
-      body:JSON.stringify(body||{})
-    });
-    const payload=await response.json().catch(()=>null);
-    return {response,payload};
+    const controller=new AbortController();
+    const timer=setTimeout(()=>controller.abort(),12000);
+    try{
+      const response=await fetch(endpoint,{
+        method:'POST',
+        headers:{'Content-Type':'application/json'},
+        body:JSON.stringify(body||{}),signal:controller.signal
+      });
+      const payload=await response.json().catch(()=>null);
+      return {response,payload};
+    }finally{clearTimeout(timer);}
   }
 
   function hasArchiveEnhancedPayload(payload){

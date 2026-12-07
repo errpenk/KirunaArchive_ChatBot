@@ -1,3 +1,4 @@
+import { tokenize, extractQuestionYears as getArchiveQuestionYears, createArchiveIndex, searchArchiveIndex, archiveSourceFromHit, archiveExcerpts } from "../archive-search.js";
 
 (function(){
   const CHAT_HISTORY_KEY='kiruna_chat_history_v1';
@@ -152,63 +153,9 @@
 
 
   const LOCAL_CHAT_TEXT_SELECTOR='h1,h2,h3,h4,p,li,.sec-title,.sub,.src-title,.src-group-label,.dc-h2,.dc-p,.dc-chart-title,.dc-chart-desc';
-  const LOCAL_CHAT_SECTION_SELECTOR='#home-hero,#home-stats,#tl-anchor,#home-documents,#src-section,.dc-section[id],.cards-section-outer[id],.stats-wrapper[id],.hero-outer[id],.htl-section-outer[id]';
-  const LOCAL_CHAT_PAGE_LABELS={
-    'page-home':'Home',
-    'page-archive':'Map',
-    'page-timeline2':'Time',
-    'page-discourse':'Discourse',
-    'page-chat':'Chat'
-  };
-  const LOCAL_CHAT_STOPWORDS=new Set([
-    'about','after','again','also','amid','among','been','before','between','both',
-    'city','from','have','into','just','more','most','only','over','same','such',
-    'than','that','their','them','then','there','these','they','this','through',
-    'very','what','when','where','which','while','with','would','your',
-    'happened','happen','tell','show','find','look','inside','index','html','content',
-    'question','answer','about','please'
-  ]);
-  const LOCAL_CHAT_CONTEXT_TOKENS=new Set([
-    'kiruna','kirunavaara','lkab','norrbotten','sweden','swedish','sverige','swiden',
-    'sami','sapmi','geijer'
-  ]);
-  const LOCAL_CHAT_TOKEN_ALIASES={
-    raddit:'reddit',
-    redddit:'reddit',
-    redit:'reddit',
-    subreddits:'subreddit',
-    twiter:'twitter',
-    tweets:'twitter',
-    tweet:'twitter',
-    xcom:'twitter',
-    discource:'discourse',
-    discussion:'discourse',
-    discussions:'discourse',
-    dataset:'data',
-    datasets:'data',
-    statistic:'data',
-    statistics:'data',
-    stats:'data',
-    records:'data',
-    replies:'reply',
-    replys:'reply',
-    posts:'post'
-  };
-  const LOCAL_CHAT_TOKEN_EXPANSIONS={
-    reddit:['reddit','subreddit','subreddits','reply','post','discussion'],
-    subreddit:['subreddit','subreddits','reddit'],
-    twitter:['twitter','post','reply','discourse'],
-    discourse:['discourse','analysis','sentiment','keyword','discussion'],
-    data:['data','analysis','records','sentiment','keyword'],
-    reply:['reply','replies','discussion'],
-    post:['post','posts']
-  };
-  const LOCAL_CHAT_DISCOURSE_QUERY_TOKENS=new Set([
-    'discourse','reddit','subreddit','twitter','reply','post','data','analysis','sentiment','keyword'
-  ]);
   const LOCAL_CHAT_KIRUNA_TOPIC_RE=/\b(kiruna|kirunavaara|lkab|norrbotten|geijer)\b/i;
   const LOCAL_CHAT_SWEDEN_CONTEXT_RE=/\b(sweden|swedish|sverige|swiden|sami|sapmi)\b/i;
-  let localTextIndexCache=null;
+  let localArchiveIndex=null;
   let activeArchiveContainerHighlight=null;
   let activeArchiveContainerHighlightKey='';
   let activeArchiveInlineHighlight=null;
