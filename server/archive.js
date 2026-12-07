@@ -5,7 +5,7 @@ import {
   INDEX_FILE, TIMELINE_FILE, MAX_ARCHIVE_HITS
 } from "./config.js";
 import { normalizeWhitespace } from "./shared.js";
-import { createArchiveIndex, searchArchiveIndex } from "../public/js/archive-search.js";
+import { createArchiveIndex, searchArchiveIndex, archiveSourceFromHit, isLocatableArchiveSource } from "../public/js/archive-search.js";
 
 let archiveChunks = [];
 function buildArchiveEntries($) {
@@ -200,7 +200,8 @@ async function loadArchiveChunks() {
 }
 
 function searchArchive(question, limit = MAX_ARCHIVE_HITS, options = {}) {
-  return searchArchiveIndex(question, archiveChunks, limit, options);
+  return searchArchiveIndex(question, archiveChunks, limit, options)
+    .filter(hit => isLocatableArchiveSource(archiveSourceFromHit(hit)));
 }
 
 function buildArchiveContext(hits) {

@@ -1,20 +1,16 @@
-import { createArchiveIndex, searchArchiveIndex, archiveSourceFromHit, archiveExcerpts } from "../archive-search.js";
+import { createArchiveIndex, searchArchiveIndex, archiveSourceFromHit, archiveExcerpts, isLocatableArchiveSource } from "../archive-search.js";
 
 (function(){
   const CHAT_HISTORY_KEY='kiruna_chat_history_v1';
   const CHAT_FAB_KEY='kiruna_chat_fab_position_v1';
   const CHAT_MAX_TURNS=48;
   const MAX_SOURCE_CARDS=6;
-  const AI_SOURCE_CARD_LIMIT=3;
   const CHAT_API_ENDPOINT=new URL('api/chat',document.baseURI).pathname;
-  const CHAT_WEAK_WEB_ENDPOINT=new URL('api/weak-web-search',document.baseURI).pathname;
   const state={
     turns:loadTurns(),
     requestInFlight:false,
     panelOpen:false,
     activeTurnId:null,
-    pendingWeakSuggestion:null,
-    pendingExternalSuggestion:null,
     pendingEngineSearch:null,
     fabPos:loadFabPos(),
     drag:null,

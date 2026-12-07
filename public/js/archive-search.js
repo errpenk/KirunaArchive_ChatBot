@@ -126,6 +126,14 @@ export function archiveSourceFromHit(hit) {
   };
 }
 
+export function isLocatableArchiveSource(source) {
+  const locator = source?.locator;
+  if (source?.url || !locator || !['page-home', 'page-archive', 'page-timeline2', 'page-discourse'].includes(locator.pageId)) return false;
+  if (locator.type === 'event') return Number.isSafeInteger(locator.eventId) && locator.eventId > 0;
+  if (locator.type === 'outside-doc') return Number.isSafeInteger(locator.docIdx) && locator.docIdx > 0;
+  return locator.type === 'text' && Boolean(locator.sectionId || locator.heading || locator.matchText);
+}
+
 export function archiveExcerpts(question, sources) {
   return sources.slice(0, 3).map((source, index) =>
     `[${index + 1}] ${source.title}: ${selectArchiveExcerpt(question, source.answerText || source.locator?.matchText || source.snippet)}`

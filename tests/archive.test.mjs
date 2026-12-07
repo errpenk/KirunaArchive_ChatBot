@@ -9,15 +9,17 @@ import { tmpdir } from "node:os";
 import path from "node:path";
 import vm from "node:vm";
 import { loadArchiveChunks } from "../server/archive.js";
-import { createArchiveIndex, searchArchiveIndex, archiveSourceFromHit, archiveExcerpts, extractQuestionYears, selectArchiveExcerpt } from "../public/js/archive-search.js";
+import { createArchiveIndex, searchArchiveIndex, archiveSourceFromHit, archiveExcerpts, extractQuestionYears, selectArchiveExcerpt, isLocatableArchiveSource } from "../public/js/archive-search.js";
 
-test("browser answers local matches without any API request and uses AI only for a local miss", async()=>{
+test("chat answers and locates locally, otherwise replies with AI before offering only Google search", async()=>{
   let healthChecks=0;
   const requests=[];
+  const opened=[];
   const source={title:'Local budget',snippet:'The budget is 22.5B kr.',locator:{type:'text',pageId:'page-home',sectionId:'home-stats'}};
   const context={
-    state:{turns:[],requestInFlight:false},els:{},CHAT_MAX_TURNS:48,MAX_SOURCE_CARDS:6,AI_SOURCE_CARD_LIMIT:3,
-    CHAT_API_ENDPOINT:'/api/chat',window:{KirunaText:{escape:value=>value}},
+    URL,isLocatableArchiveSource,
+    state:{turns:[],requestInFlight:false},els:{},CHAT_MAX_TURNS:48,MAX_SOURCE_CARDS:6,
+    CHAT_API_ENDPOINT:'/api/chat',window:{KirunaText:{escape:value=>value},open:(...args)=>opened.push(args)},
     clearChatActiveTurn(){},markChatThinking(){},startLoadingTimer(){},stopLoadingTimer(){},
     markChatResponseReady(){},scrollThreadToBottom(){},buildRequestHistory:()=>[]
   };
@@ -25,12 +27,12 @@ test("browser answers local matches without any API request and uses AI only for
     vm.runInNewContext(await readFile(new URL('../src/js/chat/'+file,import.meta.url),'utf8'),context);
   }
   context.renderChatViews=()=>{};
-  context.searchLocalArchive=question=>question==='budget'?[source]:[];
+  context.searchLocalArchive=question=>question==='budget'?[source]:question==='no locator'?[{...source,locator:null}]:[];
   context.buildLocalAnswer=()=> 'The budget is 22.5B kr.';
   context.hasLiveChatApi=async()=>{healthChecks++;return true;};
   context.requestAssistantPayload=async(endpoint,body)=>{
     requests.push({endpoint,question:body.question});
-    return {response:{ok:true},payload:{answer:'AI fallback answer.',used_ai:true,mode:'archive',sources:[source]}};
+    return {response:{ok:true},payload:{answer:'AI fallback answer.',used_ai:true,mode:'hybrid',sources:body.question==='no locator'?[{title:'External source',url:'https://example.com/kiruna'}]:[]}};
   };
   await context.submitQuestion('budget');
   assert.equal(healthChecks,0);
@@ -40,14 +42,38 @@ test("browser answers local matches without any API request and uses AI only for
   await context.submitQuestion('unmatched question');
   assert.equal(healthChecks,1);
   assert.deepEqual(requests,[{endpoint:'/api/chat',question:'unmatched question'}]);
-  assert.equal(context.state.turns.at(-1).text,'AI fallback answer.');
+  const answer=context.state.turns.at(-1);
+  assert.match(answer.text,/^AI fallback answer\.\n\nSearch Google for/);
+  assert.equal(answer.actions[0].kind,'engine-search-choice');
+  assert.equal(answer.sources.length,0);
+  assert.equal(opened.length,0);
+  await context.submitQuestion('No');
+  assert.equal(opened.length,0);
+  assert.equal(requests.length,1);
+  assert.match(context.state.turns.find(turn=>turn.id===answer.id).text,/^AI fallback answer\./);
+
+  await context.submitQuestion('no locator');
+  const externalAnswer=context.state.turns.at(-1);
+  assert.match(externalAnswer.text,/^AI fallback answer\.\n\nSearch Google for/);
+  assert.doesNotMatch(externalAnswer.text,/external sources|Show them/);
+  assert.equal(externalAnswer.sources.length,0);
+  assert.equal(requests.length,2);
+  await context.submitQuestion('Yes');
+  assert.equal(requests.length,2);
+  assert.equal(new URL(opened[0][0]).searchParams.get('q'),'Kiruna no locator');
+  assert.equal(opened[0][2],'noopener,noreferrer');
+
+  context.requestAssistantPayload=async()=>{throw new Error('API unavailable');};
+  await context.submitQuestion('failed request');
+  assert.match(context.state.turns.at(-1).text,/Search Google for/);
+  assert.equal(context.state.turns.at(-1).actions[0].kind,'engine-search-choice');
 });
 
 test("external engine search opens only after consent and keeps the original query", async () => {
   const opened=[];
   let apiChecks=0;
   const context={
-    URL,
+    URL,isLocatableArchiveSource,
     state:{turns:[],requestInFlight:false}, els:{}, CHAT_MAX_TURNS:48, MAX_SOURCE_CARDS:6,
     window:{open:(...args)=>opened.push(args)},
     document:{documentElement:{classList:{contains:()=>false}}},
@@ -101,6 +127,9 @@ test("static chat indexes every shared record and retrieves page statistics and 
     vm.runInNewContext(await readFile(new URL('../public/js/' + file, import.meta.url), 'utf8'), context);
   }
   const entries = context.window.KirunaArchiveIndex;
+  assert.ok(entries.every(entry=>isLocatableArchiveSource(archiveSourceFromHit(entry))));
+  assert.equal(isLocatableArchiveSource({locator:{type:'event',pageId:'page-archive',eventId:0}}),false);
+  assert.equal(isLocatableArchiveSource({locator:{type:'text',pageId:'page-home'}}),false);
   for (const event of context.window.KirunaArchiveData.EVENTS) {
     assert.ok(entries.some(entry => entry.sourceType === 'event' && entry.eventId === event.id), event.title);
   }

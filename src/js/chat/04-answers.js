@@ -51,11 +51,10 @@
     }finally{clearTimeout(timer);}
   }
 
-  function hasStrongAiAnswerPayload(payload){
+  function hasAiAnswerPayload(payload){
     const answer=String(payload?.answer||'').trim();
-    const sources=trimSourcesForTurn(payload?.sources,AI_SOURCE_CARD_LIMIT);
     const mode=String(payload?.mode||'');
-    if(!answer||!sources.length) return false;
+    if(!answer) return false;
     if(payload?.used_ai!==true) return false;
     return mode!=='archive-only'&&mode!=='archive-fallback'&&mode!=='archive-missing';
   }

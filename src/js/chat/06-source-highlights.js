@@ -331,20 +331,6 @@
         ){
           submitQuestion(action.value);
         }
-        if(
-          action?.kind==='weak-web-choice'&&
-          state.pendingWeakSuggestion&&
-          state.pendingWeakSuggestion.turnId===targetTurn?.id
-        ){
-          submitQuestion(action.value);
-        }
-        if(
-          action?.kind==='external-source-choice'&&
-          state.pendingExternalSuggestion&&
-          state.pendingExternalSuggestion.turnId===targetTurn?.id
-        ){
-          submitQuestion(action.value);
-        }
         return;
       }
       const btn=event.target.closest('.chat-source-jump');

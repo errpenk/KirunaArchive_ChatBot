@@ -2,22 +2,6 @@
     state.turns=state.turns.map(turn=>turn.id===turnId?Object.assign({},turn,patch):turn);
   }
 
-  function setPendingWeakSuggestion(nextSuggestion){
-    const previous=state.pendingWeakSuggestion;
-    if(previous?.turnId){
-      updateTurn(previous.turnId,{actions:[]});
-    }
-    state.pendingWeakSuggestion=nextSuggestion||null;
-  }
-
-  function setPendingExternalSuggestion(nextSuggestion){
-    const previous=state.pendingExternalSuggestion;
-    if(previous?.turnId){
-      updateTurn(previous.turnId,{actions:[]});
-    }
-    state.pendingExternalSuggestion=nextSuggestion||null;
-  }
-
   function setPendingEngineSearch(nextSearch){
     if(state.pendingEngineSearch?.turnId) updateTurn(state.pendingEngineSearch.turnId,{actions:[]});
     state.pendingEngineSearch=nextSearch||null;
@@ -163,17 +147,9 @@
     state.requestInFlight=true;
     markChatThinking();
     startLoadingTimer();
-    const pendingWeakSuggestion=state.pendingWeakSuggestion;
-    const pendingExternalSuggestion=state.pendingExternalSuggestion;
     const pendingEngineSearch=state.pendingEngineSearch;
     if(pendingEngineSearch&&!isAffirmativeReply(question)&&!isNegativeReply(question)){
       setPendingEngineSearch(null);
-    }
-    if(pendingWeakSuggestion&&!isAffirmativeReply(question)&&!isNegativeReply(question)){
-      setPendingWeakSuggestion(null);
-    }
-    if(pendingExternalSuggestion&&!isAffirmativeReply(question)&&!isNegativeReply(question)){
-      setPendingExternalSuggestion(null);
     }
     const history=buildRequestHistory();
 
@@ -203,43 +179,7 @@
         });
         return;
       }
-      if(pendingExternalSuggestion&&isAffirmativeReply(question)){
-        setPendingExternalSuggestion(null);
-        updateTurn(pendingTurn.id,{
-          pending:false,
-          text:buildExternalSourcesAnswer(pendingExternalSuggestion.question||question),
-          sources:Array.isArray(pendingExternalSuggestion.sources)?pendingExternalSuggestion.sources.slice(0,AI_SOURCE_CARD_LIMIT):[]
-        });
-        return;
-      }
-      if(pendingExternalSuggestion&&isNegativeReply(question)){
-        setPendingExternalSuggestion(null);
-        updateTurn(pendingTurn.id,{
-          pending:false,
-          text:buildExternalSourcesDeclineMessage(pendingExternalSuggestion.question||question),
-          sources:[]
-        });
-        return;
-      }
-      if(pendingWeakSuggestion&&isAffirmativeReply(question)){
-        setPendingWeakSuggestion(null);
-        updateTurn(pendingTurn.id,{
-          pending:false,
-          text:pendingWeakSuggestion.answer,
-          sources:Array.isArray(pendingWeakSuggestion.sources)?pendingWeakSuggestion.sources.slice(0,MAX_SOURCE_CARDS):[]
-        });
-        return;
-      }
-      if(pendingWeakSuggestion&&isNegativeReply(question)){
-        setPendingWeakSuggestion(null);
-        updateTurn(pendingTurn.id,{
-          pending:false,
-          text:buildNotFoundMessage(pendingWeakSuggestion.question||question),
-          sources:[]
-        });
-        return;
-      }
-      const archiveCandidateSources=searchLocalArchive(question);
+      const archiveCandidateSources=searchLocalArchive(question).filter(isLocatableArchiveSource);
       if(archiveCandidateSources.length){
         updateTurn(pendingTurn.id,{
           pending:false,
@@ -253,95 +193,25 @@
         offerEngineSearch(question,pendingTurn.id);
         return;
       }
-      let apiError=null;
-      if(liveApiAvailable){
-        try{
-          const {response,payload}=await requestAssistantPayload(CHAT_API_ENDPOINT,{question,history});
-          if(response.ok&&payload?.used_ai===false&&payload?.sources?.length&&String(payload.answer||'').trim()){
-            updateTurn(pendingTurn.id,{
-              pending:false,text:String(payload.answer),sources:trimSourcesForTurn(payload.sources,MAX_SOURCE_CARDS)
-            });
-            return;
-          }
-          if(response.ok&&hasStrongAiAnswerPayload(payload)){
-            const answerText=String(payload?.answer||'No answer returned.');
-            const disclosedSources=splitAssistantSourcesForDisclosure(payload?.sources);
-            if(disclosedSources.externalSources.length){
-              const nextExternalSuggestion={
-                question,
-                turnId:pendingTurn.id,
-                answer:answerText,
-                sources:disclosedSources.externalSources
-              };
-              setPendingExternalSuggestion(nextExternalSuggestion);
-              updateTurn(pendingTurn.id,{
-                pending:false,
-                text:answerText+' '+buildExternalSourcesPrompt(question),
-                actions:[
-                  {kind:'external-source-choice',label:'Yes',value:'Yes',style:'primary'},
-                  {kind:'external-source-choice',label:'No',value:'No'}
-                ],
-                sources:disclosedSources.archiveSources
-              });
-              return;
-            }
-            updateTurn(pendingTurn.id,{
-              pending:false,
-              text:answerText,
-              sources:trimSourcesForTurn(payload?.sources,AI_SOURCE_CARD_LIMIT)
-            });
-            return;
-          }
-          if(!response.ok){
-            apiError=new Error(payload?.error||'The assistant request failed.');
-          }
-        }catch(error){
-          apiError=error;
-        }
-      }else{
-        apiError=new Error('The AI API is not reachable from a static page context.');
-      }
-
-      let weakWebSuggestion=null;
-      try{
-        weakWebSuggestion=await fetchWeakWebSuggestion(question);
-      }catch(e){
-        weakWebSuggestion=null;
-      }
-      if(weakWebSuggestion){
-        const nextWeakSuggestion={...weakWebSuggestion,turnId:pendingTurn.id};
-        setPendingWeakSuggestion(nextWeakSuggestion);
+      const {response,payload}=await requestAssistantPayload(CHAT_API_ENDPOINT,{question,history});
+      const serverSources=trimSourcesForTurn(payload?.sources,MAX_SOURCE_CARDS).filter(isLocatableArchiveSource);
+      if(response.ok&&payload?.used_ai===false&&serverSources.length&&String(payload.answer||'').trim()){
         updateTurn(pendingTurn.id,{
-          pending:false,
-          text:nextWeakSuggestion.prompt,
-          actions:[
-            {kind:'weak-web-choice',label:'Yes',value:'Yes',style:'primary'},
-            {kind:'weak-web-choice',label:'No',value:'No'}
-          ],
-          sources:[]
+          pending:false,text:String(payload.answer),sources:serverSources
         });
         return;
       }
-
-      if(apiError){
-        offerEngineSearch(question,pendingTurn.id);
+      if(response.ok&&hasAiAnswerPayload(payload)){
+        offerEngineSearch(question,pendingTurn.id,payload.answer);
         return;
       }
-
       offerEngineSearch(question,pendingTurn.id);
     }catch(error){
-      setPendingWeakSuggestion(null);
-      updateTurn(pendingTurn.id,{
-        pending:false,
-        text:error&&/failed to fetch/i.test(error.message||'')
-          ? buildNotFoundMessage(question)
-          : buildNotFoundMessage(question),
-        sources:[]
-      });
+      offerEngineSearch(question,pendingTurn.id);
     }finally{
       state.requestInFlight=false;
       stopLoadingTimer();
       markChatResponseReady();
-        renderChatViews();
+      renderChatViews();
     }
   }
