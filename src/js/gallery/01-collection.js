@@ -33,20 +33,16 @@
       year:ev.year,
       title:ev.title,
       meta:ev.year+' · '+(window.CL&&window.CL[ev.cat]?window.CL[ev.cat]:ev.cat),
-      color:(window.CC&&window.CC[ev.cat]?TILE_COLORS[ev.cat]:TILE_COLORS.urban)||'#c8c8cc',
+      color:TILE_COLORS[ev.cat]||'#c8c8cc',
       imgUrl:ev.imgUrl||galleryImageUrl('inside',ev.id),
     }));
 
-    const outsideWithImages=window.KirunaOutsideData.RAW.map(row=>({
-      id:'outside-'+row[7],
-      docIdx:row[7],
-      source:'outside',
-      year:Number(row[0].match(/\d{4}/)?.[0])||0,
-      title:row[1].replaceAll('"',''),
-      meta:row[0]+' · '+row[3],
-      imgUrl:galleryImageUrl('outside',row[7])
+    const outside=window.KirunaOutsideData.DOCS.map(doc=>({
+      id:'outside-'+doc.id,docIdx:doc.id,source:'outside',year:doc.year,
+      title:doc.title,meta:doc.rawDate+' · '+doc.field,
+      imgUrl:galleryImageUrl('outside',doc.id)
     }));
-    return [...inside,...outsideWithImages].sort((a,b)=>a.year-b.year||0);
+    return [...inside,...outside].sort((a,b)=>a.year-b.year);
   }
 
   function buildGallery(){

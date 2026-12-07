@@ -2,11 +2,10 @@
     // ═══════════════════════════════════════════════════════════
     // DATA (LKAB Kiruna Archive Simplified)
     // ═══════════════════════════════════════════════════════════
-    const {RAW, FIELD_META} = window.KirunaOutsideData;
+    const {DOCS, FIELD_META} = window.KirunaOutsideData;
 
     const FIELDS = Object.keys(FIELD_META);
 
-    const MONTHS = { january:1,february:2,march:3,april:4,may:5,june:6, july:7,august:8,september:9,october:10,november:11,december:12 };
     const MONTH_SHORT = {0:"YEAR",1:"JAN",2:"FEB",3:"MAR",4:"APR",5:"MAY",6:"JUN",7:"JUL",8:"AUG",9:"SEP",10:"OCT",11:"NOV",12:"DEC"};
     const MONTH_FULL  = {0:"—",1:"January",2:"February",3:"March",4:"April",5:"May",6:"June",7:"July",8:"August",9:"September",10:"October",11:"November",12:"December"};
 
@@ -15,28 +14,12 @@
       return 'background-image:url(images/outside/outside-' + id + '.jpg),linear-gradient(90deg,var(--g5) 0%,var(--g4) 45%,var(--g5) 100%);background-size:cover,cover;background-position:center,center;animation:none;';
     }
 
-    function getYear(raw) {
-      const p = raw.replace(/[~]/g,'').trim().split(' ');
-      return p.length === 2 ? p[1] : p[0];
-    }
-    function getMonth(raw) {
-      const s = raw.toLowerCase().replace(/[~]/g,'').trim().split(' ');
-      return s.length === 2 ? (MONTHS[s[0]]||0) : 0;
-    }
-    function sortKey(raw) {
-      const s = raw.toLowerCase().replace(/[~]/g,'').trim().split(' ');
-      return s.length === 2 ? parseInt(s[1])*100 + (MONTHS[s[0]]||0) : parseInt(s[0])*100;
-    }
-
-    const allDocs = RAW.map(r => ({
-      idx: r[7], rawDate: r[0], title: r[1], actor: r[2], field: r[3], label: r[4], desc: r[5], hasImg: r[6],
-      year: getYear(r[0]), month: getMonth(r[0]), sk: sortKey(r[0])
-    })).sort((a,b) => a.sk - b.sk);
+    const allDocs = [...DOCS].sort((a,b) => a.sk - b.sk);
 
     const byYear = {};
     allDocs.forEach(d => { (byYear[d.year] = byYear[d.year]||[]).push(d); });
     const ALL_YEARS = Object.keys(byYear).sort();
-    const YEAR_RANGE = []; for (let y=2004; y<=2025; y++) YEAR_RANGE.push(String(y));
+    const YEAR_RANGE = ALL_YEARS;
 
     // State
     const S = {
@@ -244,7 +227,7 @@
           const opt = document.createElement("div");
           opt.className = "yf-option" + (S.filter === f ? " selected" : "");
           opt.setAttribute("role","option");
-          opt.innerHTML = `<span class="yf-opt-dot" style="background:${FIELD_META[f].color}"></span><span>${f}</span>`;
+          opt.innerHTML = `<span class="yf-opt-dot" style="background:${FIELD_META[f].color}"></span><span>${window.KirunaText.escape(f)}</span>`;
           opt.onclick = () => applyFilter(f);
           drop.appendChild(opt);
         });

@@ -1,5 +1,6 @@
 
 (function(){
+const ARCHIVE_RANGE=window.KirunaArchiveData.RANGE;
 const EVS=window.KirunaArchiveData.EVENTS.map(ev=>({...ev}));
 const CC={mine:'#b07070',urban:'#6e9ab8',infra:'#9b7fb3',social:'#6a9e7f',env:'#b8a868'};
 const CL={mine:'Mining History',urban:'Urban Planning',infra:'Infrastructure',social:'Social Culture',env:'Environment'};

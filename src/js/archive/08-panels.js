@@ -179,7 +179,7 @@ document.getElementById('sbtab-cal').addEventListener('click',()=>switchSidebarT
     calYearFilter = wasSelected ? null : clickedYear;
     if(!wasSelected) calYear = clickedYear;
     // When deselecting, calYear stays but we don't apply 'today' styling to avoid re-highlighting
-    const curStart=Math.floor((calYear-1900)/35)*35+1900;
+    const curStart=Math.floor((calYear-ARCHIVE_RANGE.start)/35)*35+ARCHIVE_RANGE.start;
     const filteredEvents=getEraFilteredEvents();
     const rangeEvents=filteredEvents.filter(ev=>ev.year>=curStart&&ev.year<=curStart+34);
     const filteredYears=new Set(rangeEvents.map(ev=>ev.year));
@@ -196,7 +196,7 @@ document.getElementById('sbtab-cal').addEventListener('click',()=>switchSidebarT
       else if(cy===calYear && !calYearFilter && !wasSelected)cc.push('today');
       if(filteredYears.has(cy))cc.push('has-ev');
       if(filteredFeaturedYears.has(cy))cc.push('feat-ev');
-      if(cy>2035)cc.push('dim');
+      if(cy>ARCHIVE_RANGE.end)cc.push('dim');
       // Mark the actively-filtered year with a distinct visual class
       if(calYearFilter&&cy===calYearFilter)cc.push('cal-year-active');
       cb.className=cc.join(' ');
@@ -222,13 +222,13 @@ requestAnimationFrame(()=>{
 
 /* Calendar nav */
 document.getElementById('cal-prev').addEventListener('click',()=>{
-  const curStart=Math.floor((calYear-1900)/35)*35+1900;
-  if(curStart<=1900)return;
+  const curStart=Math.floor((calYear-ARCHIVE_RANGE.start)/35)*35+ARCHIVE_RANGE.start;
+  if(curStart<=ARCHIVE_RANGE.start)return;
   calYear=curStart-35;calYearFilter=null;activeId=null;renderMarkers();renderSidebarCal('right');highlightRulerYear(null);updateMapTimelinePreviewSelection(null);
 });
 document.getElementById('cal-next').addEventListener('click',()=>{
-  const curStart=Math.floor((calYear-1900)/35)*35+1900;
-  if(curStart>=2005)return;
+  const curStart=Math.floor((calYear-ARCHIVE_RANGE.start)/35)*35+ARCHIVE_RANGE.start;
+  if(curStart>=ARCHIVE_RANGE.start+Math.floor((ARCHIVE_RANGE.end-ARCHIVE_RANGE.start)/35)*35)return;
   calYear=curStart+35;calYearFilter=null;activeId=null;renderMarkers();renderSidebarCal('left');highlightRulerYear(null);updateMapTimelinePreviewSelection(null);
 });
 document.getElementById('cal-expand').addEventListener('click',()=>{
@@ -236,14 +236,14 @@ document.getElementById('cal-expand').addEventListener('click',()=>{
   openTimeline2View('calendar', targetYear, 'archive');
 });
 document.getElementById('cpnav-prev').addEventListener('click',()=>{
-  const curStart=Math.floor((cpYear-1900)/35)*35+1900;
-  if(curStart<=1900)return;
+  const curStart=Math.floor((cpYear-ARCHIVE_RANGE.start)/35)*35+ARCHIVE_RANGE.start;
+  if(curStart<=ARCHIVE_RANGE.start)return;
   cpYear=curStart-35;cpSel=null;
   renderCalPage('right');
 });
 document.getElementById('cpnav-next').addEventListener('click',()=>{
-  const curStart=Math.floor((cpYear-1900)/35)*35+1900;
-  if(curStart>=2005)return;
+  const curStart=Math.floor((cpYear-ARCHIVE_RANGE.start)/35)*35+ARCHIVE_RANGE.start;
+  if(curStart>=ARCHIVE_RANGE.start+Math.floor((ARCHIVE_RANGE.end-ARCHIVE_RANGE.start)/35)*35)return;
   cpYear=curStart+35;cpSel=null;
   renderCalPage('left');
 });

@@ -1,7 +1,7 @@
 import { archiveSourceFromHit, archiveExcerpts } from "../public/js/archive-search.js";
-import { ARK_API_KEY, MODEL, MAX_HISTORY_TURNS, MAX_SOURCE_CARDS, client } from "./config.js";
+import { MODEL, MAX_HISTORY_TURNS, MAX_SOURCE_CARDS, client } from "./config.js";
 import {
-  normalizeWhitespace, safeDomain, isBlockedWebDomain, uniqueBy, getSourceTargetKey
+  normalizeWhitespace, safeDomain, isBlockedWebDomain, uniqueBy, getSourceTargetKey, needsFreshWebContext
 } from "./shared.js";
 import {
   buildArchiveContext, sanitizeClientArchiveSource, stripSourceAnswerText, buildClientArchiveContext
@@ -76,7 +76,7 @@ function buildArchiveEnhancementInput(question, history, sources) {
 
 const toArchiveSource = archiveSourceFromHit;
 
-function buildArchiveOnlyAnswer(question, hits, reason) {
+function buildArchiveOnlyAnswer(question, hits) {
   if (!hits.length) {
     return localizeForQuestion(question, {
       zh: "我没有在本地 archive web 里找到足够强的直接匹配。",
@@ -88,7 +88,7 @@ function buildArchiveOnlyAnswer(question, hits, reason) {
   return buildProvidedArchiveAnswer(question, hits.map(toArchiveSource));
 }
 
-function buildProvidedArchiveAnswer(question, sources, reason) {
+function buildProvidedArchiveAnswer(question, sources) {
   if (!sources.length) return buildArchiveOnlyAnswer(question, []);
   return localizeForQuestion(question, {
     zh: "站内资料摘录（保留原文），可点击来源定位：",
@@ -97,17 +97,7 @@ function buildProvidedArchiveAnswer(question, sources, reason) {
   }) + "\n\n" + archiveExcerpts(question, sources);
 }
 
-function buildLiveModelUnavailableReason() {
-  const missing = [];
-  if (!process.env.ARK_API_KEY) missing.push("ARK_API_KEY");
-  if (!MODEL) missing.push("ARK_MODEL or ARK_ENDPOINT_ID");
 
-  if (!missing.length) {
-    return "The Ark live-answer client is not available right now.";
-  }
-
-  return `Add ${missing.join(" and ")} to enable live Ark web-backed answers.`;
-}
 
 function modelSupportsReasoning(model) {
   const normalized = normalizeWhitespace(model).toLowerCase();
@@ -227,7 +217,7 @@ function extractWebSources(response) {
     if (Array.isArray(actionSources)) {
       for (const source of actionSources) {
         if (!source?.url) continue;
-        if (isBlockedWebDomain(source.url)) continue;
+        if (!safeDomain(source.url) || isBlockedWebDomain(source.url)) continue;
         sources.push({
           kind: "web",
           title: source.title || safeDomain(source.url) || "Web source",
@@ -241,7 +231,7 @@ function extractWebSources(response) {
     for (const content of item?.content || []) {
       for (const annotation of content?.annotations || []) {
         if (annotation?.type !== "url_citation" || !annotation?.url) continue;
-        if (isBlockedWebDomain(annotation.url)) continue;
+        if (!safeDomain(annotation.url) || isBlockedWebDomain(annotation.url)) continue;
         sources.push({
           kind: "web",
           title:
@@ -291,77 +281,11 @@ function buildModelInput(question, history, archiveHits) {
   ].join("\n");
 }
 
-function buildArchiveOnlyModelInput(question, history, archiveHits) {
-  return [
-    "Conversation so far:",
-    buildConversationContext(history),
-    "",
-    "Local archive context:",
-    buildArchiveContext(archiveHits),
-    "",
-    "User question:",
-    question,
-    "",
-    "Answer requirements:",
-    "- Answer only from the supplied archive context.",
-    "- Do not use outside knowledge or claim web findings.",
-    "- If the archive context only partially answers the question, say so briefly.",
-    "- Keep the answer concise and factual.",
-    ...buildResponseStyleRules(question)
-  ].join("\n");
-}
+
 
 async function generateArchiveHitAnswer(question, history, archiveHits) {
-  if (!archiveHits.length) {
-    return {
-      answer: "",
-      sources: [],
-      mode: "archive-missing",
-      used_ai: false
-    };
-  }
-
-  if (!client || !MODEL) {
-    return {
-      answer: buildArchiveOnlyAnswer(
-        question,
-        archiveHits,
-        buildLiveModelUnavailableReason()
-      ),
-      sources: archiveHits.map(toArchiveSource).slice(0, MAX_SOURCE_CARDS),
-      mode: "archive-only",
-      used_ai: false
-    };
-  }
-
-  const response = await client.createResponses(
-    buildResponsesRequest(MODEL, {
-      instructions:
-        "You are the Kiruna Archive assistant. Answer only from the provided archive excerpts. Do not use web search or outside facts. If the archive evidence is partial, say so clearly and avoid guessing. Reply in the user's language and answer directly without meta framing.",
-      input: buildResponsesUserInput(
-        buildArchiveOnlyModelInput(question, history, archiveHits)
-      )
-    })
-  );
-
-  if (response?.error?.message) {
-    throw new Error(response.error.message);
-  }
-
-  const answerText = extractResponseText(response);
-
-  return {
-    answer:
-      answerText ||
-      buildArchiveOnlyAnswer(
-        question,
-        archiveHits,
-        "The model returned an empty answer."
-      ),
-    sources: archiveHits.map(toArchiveSource).slice(0, MAX_SOURCE_CARDS),
-    mode: "archive",
-    used_ai: Boolean(answerText)
-  };
+  const result = await generateArchiveEnhancedAnswer(question, history, archiveHits.map(toArchiveSource));
+  return {...result, mode: result.mode === "archive-enhanced" ? "archive" : result.mode};
 }
 
 async function generateArchiveEnhancedAnswer(question, history, providedSources) {
@@ -383,9 +307,7 @@ async function generateArchiveEnhancedAnswer(question, history, providedSources)
     return {
       answer: buildProvidedArchiveAnswer(
         question,
-        archiveSources,
-        buildLiveModelUnavailableReason()
-      ),
+        archiveSources),
       sources: archiveSources.map(stripSourceAnswerText),
       mode: "archive-only",
       used_ai: false
@@ -413,9 +335,7 @@ async function generateArchiveEnhancedAnswer(question, history, providedSources)
       answerText ||
       buildProvidedArchiveAnswer(
         question,
-        archiveSources,
-        "The model returned an empty answer."
-      ),
+        archiveSources),
     sources: archiveSources.map(stripSourceAnswerText),
     mode: "archive-enhanced",
     used_ai: Boolean(answerText)
@@ -427,9 +347,7 @@ async function generateAnswer(question, history, archiveHits) {
     return {
       answer: buildArchiveOnlyAnswer(
         question,
-        archiveHits,
-        buildLiveModelUnavailableReason()
-      ),
+        archiveHits),
       sources: archiveHits.map(toArchiveSource).slice(0, MAX_SOURCE_CARDS),
       mode: "archive-only",
       used_ai: false
@@ -491,7 +409,7 @@ async function generateAnswer(question, history, archiveHits) {
   const answerText = extractResponseText(response);
 
   return {
-    answer: answerText || buildArchiveOnlyAnswer(question, archiveHits, "The model returned an empty answer."),
+    answer: answerText || buildArchiveOnlyAnswer(question, archiveHits),
     sources,
     mode: webSources.length ? "hybrid" : "archive",
     used_ai: Boolean(answerText),
@@ -502,5 +420,5 @@ async function generateAnswer(question, history, archiveHits) {
 
 export {
   toArchiveSource, buildArchiveOnlyAnswer, buildProvidedArchiveAnswer,
-  getErrorMessage, generateArchiveHitAnswer, generateArchiveEnhancedAnswer, generateAnswer
+  getErrorMessage, buildModelInput, generateArchiveHitAnswer, generateArchiveEnhancedAnswer, generateAnswer
 };

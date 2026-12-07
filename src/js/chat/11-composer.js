@@ -7,50 +7,16 @@
       submitQuestion(input.value);
     });
     input.addEventListener('focus',()=>{
-      if(isPhoneComposeEligible()){
-        if(isWidgetInput){
-          /* Float panel: do NOT go fullscreen — just sync keyboard-aware position */
-          syncChatComposeViewportVars(false);
-          requestAnimationFrame(()=>positionPanel());
-          return;
-        }
-        /* Chat page: enter full compose mode (hides hero, keyboard-fits layout) */
-        enterChatComposeMode();
-        syncChatComposeViewportVars(true);
-        return;
-      }
       syncChatViewportLayout();
       setTimeout(()=>syncChatViewportLayout(),120);
       setTimeout(()=>syncChatViewportLayout(),260);
     });
-    input.addEventListener('blur',()=>{
-      if(!isPhoneComposeEligible()){
-        setTimeout(()=>syncChatViewportLayout({scroll:false}),120);
-        return;
-      }
-      if(isWidgetInput){
-        /* Float panel blur: just reposition, no fullscreen teardown */
-        requestAnimationFrame(()=>{
-          if(isChatInputElement(document.activeElement)) return;
-          syncChatComposeViewportVars(false);
-          requestAnimationFrame(()=>positionPanel());
-        });
-        return;
-      }
-      requestAnimationFrame(()=>{
-        if(isChatInputElement(document.activeElement)) return;
-        exitChatComposeMode(120);
-      });
-    });
+    input.addEventListener('blur',()=>setTimeout(()=>syncChatViewportLayout({scroll:false}),120));
     input.addEventListener('input',()=>{
       normalizeTextareaHeight(input);
       if(isWidgetInput) syncWidgetDraftState();
-      if(!isWidgetInput&&document.documentElement.classList.contains('chat-compose-active')){
-        syncChatComposeViewportVars(true);
-      }else{
-        if(isWidgetInput&&state.panelOpen) positionPanel();
-        else syncChatViewportLayout();
-      }
+      if(isWidgetInput&&state.panelOpen) positionPanel();
+      else syncChatViewportLayout();
     });
     input.addEventListener('keydown',event=>{
       if(event.key==='Enter'&&!event.shiftKey){
@@ -173,11 +139,6 @@
     if(event.key==='Escape'&&state.panelOpen) closePanel();
   });
   window.addEventListener('resize',()=>{
-    if(document.documentElement.classList.contains('chat-compose-active')){
-      syncChatComposeViewportVars(true);
-      refreshChatLayoutAfterViewportChange();
-      return;
-    }
     applyFabPos(state.fabPos||getDefaultFabPos());
     refreshRailLayout(els.widgetThread, els.widgetRail);
     refreshRailLayout(els.pageThread, els.pageRail);
@@ -185,25 +146,14 @@
   },{passive:true});
   if(window.visualViewport){
     window.visualViewport.addEventListener('resize',()=>{
-      if(document.documentElement.classList.contains('chat-compose-active')){
-        syncChatComposeViewportVars(true);
-        refreshChatLayoutAfterViewportChange();
-        return;
-      }
       /* If widget input is focused (keyboard open/close), reposition panel */
       if(state.panelOpen&&document.activeElement===els.widgetInput){
-        syncChatComposeViewportVars(false);
         requestAnimationFrame(()=>positionPanel());
         return;
       }
       syncChatViewportLayout();
     },{passive:true});
     window.visualViewport.addEventListener('scroll',()=>{
-      if(document.documentElement.classList.contains('chat-compose-active')){
-        syncChatComposeViewportVars(true);
-        refreshChatLayoutAfterViewportChange();
-        return;
-      }
       if(state.panelOpen&&document.activeElement===els.widgetInput){
         requestAnimationFrame(()=>positionPanel());
         return;
@@ -225,10 +175,6 @@
   syncChatViewportLayout({scroll:false});
   window.refreshChatUI=()=>{
     renderChatViews();
-    if(document.documentElement.classList.contains('chat-compose-active')){
-      refreshChatLayoutAfterViewportChange();
-      return;
-    }
     syncChatViewportLayout({scroll:false});
   };
   window.clearChatSourceReturnAnchor=clearChatSourceReturnAnchor;

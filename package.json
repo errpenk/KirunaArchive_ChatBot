@@ -13,8 +13,11 @@
     "predev": "npm run build:js",
     "dev": "node server.js",
     "pretest": "npm run build:js",
-    "test": "node --test tests/archive.test.mjs",
-    "netlify:prepare": "npm run build:js && node scripts/build-netlify-redirects.mjs"
+    "test": "node --test tests/*.test.mjs",
+    "netlify:prepare": "npm run build:js && node scripts/build-netlify-redirects.mjs",
+    "data": "node scripts/data.mjs",
+    "data:validate": "node scripts/data.mjs validate",
+    "build:pages": "node scripts/build-pages.mjs"
   },
   "dependencies": {
     "@volcengine/ark-runtime": "1.0.5",

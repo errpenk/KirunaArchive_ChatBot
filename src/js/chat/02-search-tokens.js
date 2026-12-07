@@ -6,10 +6,6 @@
     return String(value||'').replace(/\s+/g,' ').trim();
   }
 
-  function tokenizeSearchText(value){
-    return [...new Set(tokenize(value))];
-  }
-
   function uniqueBy(items,keyFn){
     const seen=new Set();
     return items.filter(item=>{
@@ -62,15 +58,6 @@
     clearArchiveInlineHighlight();
   }
 
-  function questionHasKirunaContext(question){
-    return /\b(kiruna|kirunavaara|lkab|norrbotten|sweden|swedish|sverige|swiden|sami|sapmi)\b/i.test(String(question||''));
-  }
-
-  function sourceHasKirunaContext(source){
-    const haystack=normalizeSearchText([source?.title,source?.snippet,source?.domain].join(' ')).toLowerCase();
-    return LOCAL_CHAT_KIRUNA_TOPIC_RE.test(haystack);
-  }
-
   function containsCjk(value){
     return /[\u3400-\u9fff]/.test(String(value||''));
   }
@@ -86,15 +73,6 @@
   function localizeForQuestion(question,messages){
     const language=detectQuestionLanguage(question);
     return messages[language]||messages.en;
-  }
-
-  function extractQuestionYears(value){
-    return getArchiveQuestionYears(value);
-  }
-
-  function getRelevantQueryTokens(tokens){
-    const specific=tokens.filter(token=>!['kiruna','kirunavaara','lkab','norrbotten','sweden','swedish'].includes(token));
-    return specific.length?specific:tokens;
   }
 
   function isAffirmativeReply(value){

@@ -1,0 +1,131 @@
+import assert from 'node:assert/strict';
+import { test } from 'node:test';
+import { cp, mkdtemp, readFile, writeFile, rm } from 'node:fs/promises';
+import { tmpdir } from 'node:os';
+import path from 'node:path';
+import { execFile } from 'node:child_process';
+import { promisify } from 'node:util';
+import vm from 'node:vm';
+import * as cheerio from 'cheerio';
+import { DATA_DIR, dateParts, readCollection, validateCollection, loadArchiveData, archiveSummary } from '../lib/archive-data.mjs';
+import { routeState } from '../lib/route-state.mjs';
+import { buildModelInput, generateArchiveHitAnswer } from '../server/answer.js';
+import { decodeDuckDuckGoUrl } from '../server/web.js';
+import { safeDomain } from '../server/shared.js';
+const run=promisify(execFile);
+
+test('data validation rejects invalid dates, duplicate IDs, unsafe URLs and misspelled fields',async()=>{
+  assert.throws(()=>dateParts('2025-02-29'),/Invalid calendar date/);
+  assert.equal(dateParts('2024-02-29').day,29);
+  const inside=await readCollection('inside');
+  for(const [mutate,expected] of [
+    [data=>data.records.push({...data.records[0]}),/duplicate or invalid ID/],
+    [data=>data.records[0].latitude=91,/latitude/],
+    [data=>data.records[0].sources=[{title:'Bad source',url:'javascript:alert(1)'}],/HTTP/],
+    [data=>data.records[0].titel='Typo',/unknown field/]
+  ]){
+    const copy=structuredClone(inside);mutate(copy);assert.throws(()=>validateCollection('inside',copy),expected);
+  }
+  const outside=await readCollection('outside');outside.records[0].field='Unknown';
+  assert.throws(()=>validateCollection('outside',outside),/unknown field/);
+  const discourse=await readCollection('discourse');discourse.charts['xp-sent-donut'].datasets[0].data.pop();
+  assert.throws(()=>validateCollection('discourse',discourse),/lengths must match/);
+});
+
+test('maintenance commands validate before atomic writes and never reuse deleted IDs',async()=>{
+  const directory=await mkdtemp(path.join(tmpdir(),'kiruna-data-'));
+  try{
+    await cp(DATA_DIR,directory,{recursive:true});
+    const command=(...args)=>run(process.execPath,['scripts/data.mjs',...args],{cwd:new URL('..',import.meta.url),env:{...process.env,KIRUNA_DATA_DIR:directory}});
+    const initial=await readCollection('inside',directory);
+    const record={...initial.records[0],date:'2040-01-02',title:'Maintenance test record'};delete record.id;
+    const input=path.join(directory,'input.json');await writeFile(input,JSON.stringify(record));
+    await command('add','inside','--file',input);
+    const added=await readCollection('inside',directory);
+    assert.equal(added.records.at(-1).id,initial.nextId);
+    const normalized=await loadArchiveData(directory);
+    assert.equal(normalized.inside.RANGE.end,2040);
+    assert.equal(normalized.inside.EVENTS.at(-1).year,2040);
+    const lookup=await command('list','inside','--query','Maintenance test');
+    assert.match(lookup.stdout,/Maintenance test record/);
+    const shown=JSON.parse((await command('show','inside',String(initial.nextId))).stdout);
+    assert.equal(shown.title,record.title);
+    await writeFile(input,JSON.stringify({title:'Edited test record'}));
+    await command('update','inside',String(initial.nextId),'--file',input);
+    const file=path.join(directory,'inside.json');const before=await readFile(file,'utf8');
+    await writeFile(input,JSON.stringify({latitude:1000}));
+    await assert.rejects(command('update','inside',String(initial.nextId),'--file',input),/latitude/);
+    assert.equal(await readFile(file,'utf8'),before);
+    await writeFile(file+'.lock','test lock');
+    await assert.rejects(command('update','inside',String(initial.nextId),'--file',input),/being edited/);
+    await rm(file+'.lock');
+    await assert.rejects(command('delete','inside',String(initial.nextId)),/--confirm/);
+    await command('delete','inside',String(initial.nextId),'--confirm');
+    await writeFile(input,JSON.stringify(record));
+    await command('add','inside','--file',input);
+    const result=await readCollection('inside',directory);
+    assert.equal(result.records.at(-1).id,initial.nextId+1);
+    assert.equal(result.records.length,initial.records.length+1);
+    await command('validate');
+  }finally{await rm(directory,{recursive:true,force:true});}
+});
+
+test('comparison statistics and generated page summaries use chart data',async()=>{
+  const data=await loadArchiveData();const summary=archiveSummary(data);
+  assert.equal(summary.xrPositivePercent,'19.0');
+  assert.equal(summary.insideCount,data.inside.EVENTS.length);
+  const context={window:{KirunaDiscourseData:data.discourse,addEventListener(){}},
+    document:{getElementById:()=>null,querySelectorAll:()=>[],addEventListener(){}},setTimeout(){}};
+  vm.runInNewContext(await readFile(new URL('../public/js/compare.js',import.meta.url),'utf8'),context);
+  const row=context.window.CMP_MODULES.Sentiment.sections[0].rows.find(item=>item.name==='X Replies');
+  assert.equal(row.val,'19.0%');
+  const html=await readFile(new URL('../public/index.html',import.meta.url),'utf8');
+  assert.ok(html.includes('All '+summary.insideCount+' events'));
+  assert.doesNotMatch(html,/\{\{archive\./);
+});
+
+test('canonical URLs reject unsafe IDs, retain base paths and extend to new data years',()=>{
+  const routes=routeState('https://archive.test/KirunaArchive_ChatBot/',{start:1900,end:2040,calendarYears:35});
+  for(const id of [0,-1,'abc','8/../../chat',Number.MAX_SAFE_INTEGER+1]){
+    assert.equal(routes.format({page:'archive',event:id}),'/KirunaArchive_ChatBot/map');
+    assert.equal(routes.format({page:'gallery',item:id}),'/KirunaArchive_ChatBot/gallery');
+  }
+  const path='/KirunaArchive_ChatBot/time/inside/calendar5?event=122';
+  assert.equal(routes.format(routes.parse(new URL(path,'https://archive.test'))),path);
+  assert.equal(routes.isKnown(new URL('/KirunaArchive_ChatBot/no-such-page','https://archive.test')),false);
+  assert.equal(routes.format(routes.parse(new URL('/KirunaArchive_ChatBot/time/outside/year?event=0','https://archive.test'))),'/KirunaArchive_ChatBot/time/outside/overview');
+});
+
+test('AI prompt construction and web URL handling preserve their contracts',()=>{
+  assert.match(buildModelInput('What is the latest Kiruna news?',[],[]),/recent or current information/);
+  assert.doesNotMatch(buildModelInput('Kiruna in 2024',[],[]),/explicitly asks for recent or current/);
+  const target='https://archive.example/a%2Fb?q=100%25';
+  const wrapped='https://duckduckgo.com/l/?uddg='+encodeURIComponent(target);
+  assert.equal(decodeDuckDuckGoUrl(wrapped),target);
+  assert.equal(safeDomain('javascript://example.com/alert(1)'), '');
+  assert.equal(safeDomain('https://www.example.com/archive'),'example.com');
+});
+
+test('archive-only answer generation preserves source locators and missing-result behavior', async()=>{
+  const result=await generateArchiveHitAnswer('A local record',[],[{heading:'A local record',text:'Local archive description.',sourceType:'event',pageId:'page-archive',eventId:8,year:2004}]);
+  assert.equal(result.used_ai,false);
+  assert.equal(result.sources[0].locator.eventId,8);
+  assert.match(result.answer,/Local archive description/);
+  const missing=await generateArchiveHitAnswer('Unknown',[],[]);
+  assert.equal(missing.mode,'archive-missing');
+});
+
+test('editable map text is escaped at title, description, tag, stakeholder and related-topic sinks',async()=>{
+  const context={window:{},ARCHIVE_RANGE:{start:1900,end:2035},CL:{urban:'Urban Planning'}};
+  vm.runInNewContext(await readFile(new URL('../public/js/text.js',import.meta.url),'utf8'),context);
+  vm.runInNewContext(await readFile(new URL('../src/js/archive/04-map-preview.js',import.meta.url),'utf8'),context);
+  const value='<img src=x onerror="window.injected=true"> & "quoted"';
+  context.relatedMapEvents=()=>[{event:{id:9,year:2012,title:value},topic:value}];
+  const html=context.buildMapPopupHtml({id:8,year:2004,cat:'urban',title:value,desc:value,loc:value,coords:'67°N',tags:[value],stakeholders:[value]},[]);
+  const $=cheerio.load(html);
+  assert.equal($('img').length,0);
+  assert.equal($('.popup-title').text(),value);
+  assert.equal($('.popup-expand-tag').text(),value);
+  assert.equal($('.popup-stakeholder-pill').text(),value);
+  assert.equal($('.popup-related-link small').text(),value+' →');
+});

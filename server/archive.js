@@ -1,8 +1,8 @@
 import * as cheerio from "cheerio";
 import fs from "node:fs/promises";
-import vm from "node:vm";
+import { loadArchiveData } from "../lib/archive-data.mjs";
 import {
-  INDEX_FILE, TIMELINE_FILE, ARCHIVE_DATA_FILE, OUTSIDE_DATA_FILE, MAX_ARCHIVE_HITS
+  INDEX_FILE, TIMELINE_FILE, MAX_ARCHIVE_HITS
 } from "./config.js";
 import { normalizeWhitespace } from "./shared.js";
 import { createArchiveIndex, searchArchiveIndex } from "../public/js/archive-search.js";
@@ -69,7 +69,7 @@ function discoursePanelLabel($, el) {
   }[$(el).closest(".dc-platform-panel").attr("id")] || "";
 }
 
-function buildDiscourseDataEntries($, script) {
+function buildDiscourseDataEntries($, data) {
   const entries = [];
   const add = (id, text, metadata = {}) => {
     const el = $("[id]").filter((_, node) => $(node).attr("id") === id).first();
@@ -81,46 +81,20 @@ function buildDiscourseDataEntries($, script) {
       dataset: discoursePanelLabel($, el), ...metadata,
       locationLabel: `Discourse · ${heading}`});
   };
-  const words = (id, data) => add(id, data.map(item => `${item.w}: ${item.c}`).join("; "));
-  const element = selector => {
-    const el = $(selector).first();
-    if (!el.length) return null;
-    return {
-      style: {},
-      get innerHTML() { return el.html(); },
-      set innerHTML(value) { el.html(value); }
-    };
-  };
-  // Run only the repository's data fragment, without chart rendering, timers or network.
-  vm.runInNewContext("function initDiscourse(){\n" + script + "\ninitDiscourse();", {
-    cPos:"", cNeu:"", cNeg:"", cBrand:"", cReddit:"", cPosA:"", cNeuA:"", cNegA:"", textC:"", gridC:"",
-    donutOpts: () => ({}), vBarOpts: unit => ({unit}), hBarOpts: () => ({}),
-    stackedBarOpts: () => ({}), lineOpts: () => ({}),
-    mkChart(id, config) {
-      const {labels, datasets} = config.data;
-      const text = labels.map((label, index) => `${[].concat(label).join(" ")}: ` + datasets.map(dataset =>
-        [dataset.label, dataset.data[index], config.options?.unit].filter(value => value !== undefined && value !== "").join(" ")
-      ).join(", ")).join("; ");
-      add(id, text, {dataKind: "chart", measure: config.options?.unit || (id.includes("compound") ? "score" : "count")});
-    },
-    kwCloud(id, _tabs, groups) {
-      for (const [label, data] of Object.entries(groups)) {
-        add(id, `${label} keywords: ` + data.map(item => `${item.w}: ${item.c}`).join("; "));
-      }
-    },
-    radialSpoke: words, stackedPills: words,
-    document: {getElementById: id => element(`[id="${id}"]`), querySelector: element},
-    IntersectionObserver: class { observe() {} }, _obsRevealBars() {}, setTimeout() {},
-    initPageObserver() {}, scheduleDataAside() {}
-  }, {filename: "discourse/04-chart-data.js", timeout: 1000});
-  for (const id of ["xr-view-tag", "rp-sub-bars", "xr-tag-sent-table", "rr-sent-table"]) {
-    const el = $(`[id="${id}"]`);
-    if (el.is("table")) {
-      const headers = el.find("thead th").map((_, cell) => elementText($, cell)).get();
-      el.find("tbody tr").each((_, row) => add(id, $(row).find("td").map((index, cell) =>
-        `${headers[index] || ""}: ${elementText($, cell)}`).get().join("; ")));
-    } else add(id, elementText($, el));
+  for (const [id, chart] of Object.entries(data.charts)) {
+    add(id, chart.labels.map((label, index) => `${[].concat(label).join(" ")}: ` + chart.datasets.map(dataset =>
+      [dataset.label, dataset.data[index], chart.measure === "count" || chart.measure === "score" ? "" : chart.measure].filter(value => value !== undefined && value !== "").join(" ")
+    ).join(", ")).join("; "), {dataKind: "chart", measure: chart.measure});
   }
+  for (const [id, groups] of Object.entries(data.keywords)) {
+    for (const [label, words] of Object.entries(groups)) add(id, `${label} keywords: ` + words.map(item => `${item.w}: ${item.c}`).join("; "));
+  }
+  for (const [id, words] of Object.entries(data.words)) add(id, words.map(item => `${item.w}: ${item.c}`).join("; "));
+  add("xr-view-tag", data.tables.xrViewTag.map(row => `${row.t}: ${row.v}`).join("; "));
+  add("rp-sub-bars", data.tables.rpSubData.map(row => `${row.s}: ${row.c}`).join("; "));
+  for (const row of data.tables.xrTagSent) add("xr-tag-sent-table", `${row.t}: Total ${row.total}; Positive ${row.pos}; Negative ${row.neg}; Neutral ${row.neu}`);
+  for (const [topic, row] of Object.entries(data.tables.rrTopicData)) add("rr-sent-table", `${topic}: Total ${row.total}; Positive ${row.pos}; Negative ${row.neg}; Neutral ${row.neu}; Compound ${row.compound}`);
+
   return entries;
 }
 
@@ -170,52 +144,14 @@ function buildInsideEventEntries({ EVENTS }) {
     }));
 }
 
-function buildTimelineOutsideEntries({ RAW: rawDocs, FIELD_META: fieldMeta }) {
-  const monthMap = {
-    january: 1,
-    february: 2,
-    march: 3,
-    april: 4,
-    may: 5,
-    june: 6,
-    july: 7,
-    august: 8,
-    september: 9,
-    october: 10,
-    november: 11,
-    december: 12
-  };
-
-  const getYear = (rawDate) => {
-    const parts = String(rawDate || "").replace(/[~]/g, "").trim().split(/\s+/);
-    return Number(parts.length === 2 ? parts[1] : parts[0]) || null;
-  };
-
-  return rawDocs
-        .map((row) => {
-          const rawDate = normalizeWhitespace(row?.[0] || "");
-          const title = normalizeWhitespace(row?.[1] || "");
-          const actor = normalizeWhitespace(row?.[2] || "");
-          const field = normalizeWhitespace(row?.[3] || "");
-          const label = normalizeWhitespace(row?.[4] || "");
-          const desc = normalizeWhitespace(row?.[5] || "");
-          if (!title || !rawDate) return null;
-          const monthToken = String(rawDate).toLowerCase().split(/\s+/)[0];
-          const year = getYear(rawDate);
-          return {
-            heading: title,
-            text: [rawDate, actor, field, label, desc].filter(Boolean).join(" · "),
-            pageId: "page-timeline2",
-            sectionId: `outside-doc-${row[7]}`,
-            locationLabel: ["Time", "Outside Map", rawDate].filter(Boolean).join(" · "),
-            sourceType: "outside-doc",
-            docIdx: row[7],
-            year,
-            month: monthMap[monthToken] || 0,
-            fieldColor: fieldMeta?.[field]?.color || "#86868b"
-          };
-        })
-        .filter(Boolean);
+function buildTimelineOutsideEntries({DOCS}) {
+  return DOCS.map(doc => ({
+    heading:doc.title,
+    text:[doc.rawDate,doc.actor,doc.field,doc.label,doc.desc].join(" · "),
+    pageId:"page-timeline2",sectionId:`outside-doc-${doc.id}`,
+    locationLabel:`Time · Outside Map · ${doc.rawDate}`,
+    sourceType:"outside-doc",docIdx:doc.id,year:doc.year
+  }));
 }
 
 
@@ -248,32 +184,17 @@ function chunkArchiveEntries(entries) {
 }
 
 async function loadArchiveChunks() {
-  const [html, timelineHtml, archiveDataScript, outsideDataScript, discourseScript] = await Promise.all([
-    fs.readFile(INDEX_FILE, "utf8"),
-    fs.readFile(TIMELINE_FILE, "utf8"),
-    fs.readFile(ARCHIVE_DATA_FILE, "utf8"),
-    fs.readFile(OUTSIDE_DATA_FILE, "utf8"),
-    fs.readFile(new URL("../src/js/discourse/04-chart-data.js", import.meta.url), "utf8")
+  const [html, timelineHtml, data] = await Promise.all([
+    fs.readFile(INDEX_FILE, "utf8"), fs.readFile(TIMELINE_FILE, "utf8"), loadArchiveData()
   ]);
-  const context = { window: {} };
-  vm.runInNewContext(archiveDataScript, context, { filename: ARCHIVE_DATA_FILE, timeout: 1000 });
-  vm.runInNewContext(outsideDataScript, context, { filename: OUTSIDE_DATA_FILE, timeout: 1000 });
-  const archiveData = context.window.KirunaArchiveData;
-  const outsideData = context.window.KirunaOutsideData;
-  const outsideIds = outsideData?.RAW?.map(row => row[7]);
-  if (!Array.isArray(archiveData?.EVENTS) || !Array.isArray(outsideIds) ||
-      outsideIds.some(id => !Number.isInteger(id) || id < 1) ||
-      new Set(outsideIds).size !== outsideIds.length) {
-    throw new Error("Archive event data has missing or duplicate stable IDs.");
-  }
   const $ = cheerio.load(html);
-  const discourseEntries = buildDiscourseDataEntries($, discourseScript);
+  const discourseEntries = buildDiscourseDataEntries($, data.discourse);
   const entries = [
-    ...buildInsideEventEntries(archiveData),
+    ...buildInsideEventEntries(data.inside),
     ...buildArchiveEntries($),
     ...discourseEntries,
     ...buildTimelineFrameEntries(cheerio.load(timelineHtml)),
-    ...buildTimelineOutsideEntries(outsideData)
+    ...buildTimelineOutsideEntries(data.outside)
   ];
   return chunkArchiveEntries(entries);
 }
@@ -354,12 +275,7 @@ function buildClientArchiveContext(sources) {
 }
 
 async function initializeArchiveChunks() {
-  try {
-    archiveChunks = await loadArchiveChunks();
-  } catch (error) {
-    console.error("Failed to build archive chunks:", error);
-    archiveChunks = [];
-  }
+  archiveChunks = await loadArchiveChunks();
 }
 
 function archiveChunkCount() {

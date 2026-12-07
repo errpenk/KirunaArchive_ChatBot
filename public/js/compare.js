@@ -7,74 +7,45 @@
    Modules: Sentiment | Keywords | Engagement
 ═══════════════════════════ */
 
+const data = window.KirunaDiscourseData;
+const datasets = [
+  {id:'xp',name:'X Posts',color:'#5d7a96'},
+  {id:'xr',name:'X Replies',color:'#5d7a96'},
+  {id:'rp',name:'Reddit Posts',color:'#7a8f6b'},
+  {id:'rr',name:'Reddit Replies',color:'#7a8f6b'}
+];
+function sentimentRows(sentiment) {
+  return datasets.map(dataset=>{
+    const chart=data.charts[dataset.id+'-sent-donut'];
+    const counts=chart.datasets[0].data;
+    const total=counts.reduce((sum,count)=>sum+count,0);
+    const n=total?Number((counts[chart.labels.indexOf(sentiment)]/total*100).toFixed(1)):0;
+    return {name:dataset.name,val:n.toFixed(1)+'%',n,color:sentiment==='Negative'?'#c07a6a':dataset.color};
+  });
+}
+function keywordSets(sentiment) {
+  return datasets.map(dataset=>({
+    name:dataset.name,color:sentiment==='pos'?'#6b9e8f':sentiment==='neg'?'#c07a6a':dataset.color,
+    words:(data.words[dataset.id+(sentiment?'-'+sentiment+'-words':'-top-bars')]||[]).slice(0,6)
+  }));
+}
 const CMP_MODULES = {
-  'Sentiment': {
-    desc: 'Sentiment distribution and engagement across all four datasets',
-    sections: [
-      {
-        label: 'Positive sentiment %',
-        rows: [
-          {name:'X Posts',       val:'24.8%', n:24.8, color:'#6b9e8f'},
-          {name:'X Replies',     val:'33.7%', n:33.7, color:'#6b9e8f'},
-          {name:'Reddit Posts',  val:'10.7%', n:10.7, color:'#7a8f6b'},
-          {name:'Reddit Replies',val:'24.5%', n:24.5, color:'#7a8f6b'},
-        ], max:100
-      },
-      {
-        label: 'Negative sentiment',
-        rows: [
-          {name:'X Posts',       val:'7.8%',  n:7.8,  color:'#c07a6a'},
-          {name:'X Replies',     val:'2.5%',  n:2.5,  color:'#c07a6a'},
-          {name:'Reddit Posts',  val:'6.9%',  n:6.9,  color:'#c07a6a'},
-          {name:'Reddit Replies',val:'23.8%', n:23.8, color:'#c07a6a'},
-        ], max:30
-      },
-      {
-        label: 'Avg. likes by pos. sentiment',
-        rows: [
-          {name:'X Posts',       val:'91.2',  n:91.2, color:'#6b9e8f'},
-          {name:'X Replies',     val:'4.5',   n:4.5,  color:'#6b9e8f'},
-          {name:'Reddit Posts',  val:'54.9',  n:54.9, color:'#7a8f6b'},
-          {name:'Reddit Replies',val:'17.1',  n:17.1, color:'#7a8f6b'},
-        ], max:100
-      },
-    ]
-  },
-  'Keywords': {
-    desc: 'Top shared keywords across all four datasets',
-    sections: [
-      {
-        label: 'Most frequent words — all platforms',
-        type: 'pills',
-        sets: [
-          {name:'X Posts',       color:'#5d7a96', words:[{w:'kiruna',c:171},{w:'relocation',c:125},{w:'sweden',c:74},{w:'church',c:58},{w:'city',c:52},{w:'mining',c:49}]},
-          {name:'X Replies',     color:'#5d7a96', words:[{w:'kiruna',c:58},{w:'church',c:43},{w:'move',c:30},{w:'town',c:28},{w:'moving',c:28},{w:'mine',c:25}]},
-          {name:'Reddit Posts',  color:'#7a8f6b', words:[{w:'kiruna',c:99},{w:'sweden',c:86},{w:'church',c:44},{w:'town',c:41},{w:'city',c:31},{w:'mine',c:24}]},
-          {name:'Reddit Replies',color:'#7a8f6b', words:[{w:'kiruna',c:164},{w:'mine',c:156},{w:'sweden',c:154},{w:'town',c:127},{w:'church',c:120},{w:'city',c:119}]},
-        ]
-      },
-      {
-        label: 'Positive keywords across platforms',
-        type: 'pills',
-        sets: [
-          {name:'X Posts',       color:'#6b9e8f', words:[{w:'safely',c:6},{w:'feat',c:5},{w:'incredible',c:4},{w:'historic',c:12},{w:'landmark',c:7}]},
-          {name:'X Replies',     color:'#6b9e8f', words:[{w:'amazing',c:24},{w:'love',c:18},{w:'beautiful',c:17},{w:'incredible',c:10},{w:'wow',c:9}]},
-          {name:'Reddit Posts',  color:'#6b9e8f', words:[{w:'love',c:6},{w:'beautiful',c:5},{w:'amazing',c:4},{w:'incredible',c:3},{w:'feat',c:3}]},
-          {name:'Reddit Replies',color:'#6b9e8f', words:[{w:'beautiful',c:30},{w:'good',c:30},{w:'nice',c:23},{w:'northern',c:20},{w:'lights',c:18}]},
-        ]
-      },
-      {
-        label: 'Negative keywords across platforms',
-        type: 'pills',
-        sets: [
-          {name:'X Posts',       color:'#c07a6a', words:[{w:'demolished',c:5},{w:'forced',c:4},{w:'displaced',c:4},{w:'crisis',c:3},{w:'losing',c:3}]},
-          {name:'X Replies',     color:'#c07a6a', words:[{w:'tragedy',c:3},{w:'fire',c:2},{w:'cost',c:2},{w:'memories',c:2}]},
-          {name:'Reddit Posts',  color:'#c07a6a', words:[{w:'destructive',c:5},{w:'torn',c:4},{w:'forced',c:3},{w:'hell',c:3},{w:'suffer',c:2}]},
-          {name:'Reddit Replies',color:'#c07a6a', words:[{w:'forced',c:38},{w:'destroy',c:22},{w:'extraction',c:11},{w:'bad',c:10},{w:'move',c:85}]},
-        ]
-      },
-    ]
-  },
+  Sentiment:{desc:'Sentiment distribution and engagement across all four datasets',sections:[
+    {label:'Positive sentiment %',rows:sentimentRows('Positive'),max:100},
+    {label:'Negative sentiment %',rows:sentimentRows('Negative'),max:100},
+    {label:'Average engagement for positive sentiment',rows:datasets.map(dataset=>{
+      const id=dataset.id==='xp'?'xp-eng-bar':dataset.id==='rp'?'rp-replies-bar':dataset.id+'-likes-bar';
+      const chart=data.charts[id];
+      const n=chart.datasets[0].data[chart.labels.indexOf('Positive')];
+      const unit=dataset.id==='rp'?' replies':' likes';
+      return {name:dataset.name,val:n+unit,n,color:dataset.color};
+    }),max:100}
+  ]},
+  Keywords:{desc:'Top shared keywords across all four datasets',sections:[
+    {label:'Most frequent words — all platforms',type:'pills',sets:keywordSets()},
+    {label:'Positive keywords across platforms',type:'pills',sets:keywordSets('pos')},
+    {label:'Negative keywords across platforms',type:'pills',sets:keywordSets('neg')}
+  ]}
 };
 
 window.CMP_MODULES = CMP_MODULES;
@@ -125,7 +96,7 @@ function renderCmpBody(key, prevKey){
                 <span class="cmp-pill" style="background:${set.color};color:#fff;opacity:${(0.35+w.c/set.words[0].c*0.65).toFixed(2)};
                   transform:translateY(6px) scale(.9);transition:opacity .28s ease ${wi*40}ms,transform .28s cubic-bezier(.4,0,.2,1) ${wi*40}ms"
                   data-cmp-pill-delay="${wi*40}" data-cmp-pill-op="${(0.35+w.c/set.words[0].c*0.65).toFixed(2)}">
-                  ${w.w} <span style="opacity:.7;font-size:8px">${w.c}</span>
+                  ${window.KirunaText.escape(w.w)} <span style="opacity:.7;font-size:8px">${w.c}</span>
                 </span>`).join('')}
             </div>
           </div>`).join('')}

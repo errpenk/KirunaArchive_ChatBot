@@ -156,12 +156,7 @@ html.tablet-app #chat-page-input{
 }
 
 /* ── Compose area: fade+slide in on keyboard appear ── */
-html.phone-app.chat-compose-active .chat-widget-compose,
-html.phone-app.chat-compose-active .chat-page-compose,
-html.tablet-app.chat-compose-active .chat-widget-compose,
-html.tablet-app.chat-compose-active .chat-page-compose{
-  animation:composeSlideUp .32s cubic-bezier(.32,.72,0,1) both;
-}
+
 @keyframes composeSlideUp{
   from{opacity:.7;transform:translateY(10px);}
   to{opacity:1;transform:translateY(0);}

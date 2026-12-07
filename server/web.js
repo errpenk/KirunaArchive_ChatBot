@@ -1,8 +1,9 @@
+import { extractQuestionYears } from "../public/js/archive-search.js";
 import * as cheerio from "cheerio";
 import { MAX_WEAK_WEB_SOURCES } from "./config.js";
 import {
   KIRUNA_CONTEXT_TOKENS, KIRUNA_TOPIC_REGEX, SWEDEN_CONTEXT_REGEX,
-  normalizeWhitespace, tokenize, safeDomain, uniqueBy
+  normalizeWhitespace, tokenize, safeDomain, uniqueBy, isBlockedWebDomain
 } from "./shared.js";
 function questionHasKirunaContext(question) {
   return /\b(kiruna|kirunavaara|lkab|norrbotten|sweden|swedish|sverige|swiden|sami|sapmi)\b/i.test(
@@ -73,10 +74,6 @@ function stripHtml(html) {
 function sourceHasKirunaContext(source) {
   const haystack = normalizeWhitespace([source?.title, source?.snippet, source?.domain].join(" ")).toLowerCase();
   return KIRUNA_TOPIC_REGEX.test(haystack);
-}
-
-function extractQuestionYears(question) {
-  return [...new Set((String(question || "").match(/\b(18|19|20)\d{2}\b/g) || []).map(Number))];
 }
 
 function scoreWeakWebSource(question, source) {
@@ -150,7 +147,7 @@ function decodeDuckDuckGoUrl(url) {
   try {
     const parsed = new URL(raw);
     const target = parsed.searchParams.get("uddg");
-    return target ? decodeURIComponent(target) : raw;
+    return target || raw;
   } catch {
     return raw;
   }
@@ -204,27 +201,13 @@ async function searchWeakWeb(question) {
   const collected = [];
 
   for (const query of queries) {
-    let newsArticles = [];
-    let webResults = [];
-    try {
-      [webResults, newsArticles] = await Promise.all([
-        requestDuckDuckGoResults(query),
-        requestNewsArticles(query)
-      ]);
-    } catch {
-      try {
-        webResults = await requestDuckDuckGoResults(query);
-      } catch {
-        webResults = [];
-      }
-      try {
-        newsArticles = await requestNewsArticles(query);
-      } catch {
-        newsArticles = [];
-      }
-    }
+    const results = await Promise.allSettled([
+      requestDuckDuckGoResults(query), requestNewsArticles(query)
+    ]);
+    const webResults = results[0].status === "fulfilled" ? results[0].value : [];
+    const newsArticles = results[1].status === "fulfilled" ? results[1].value : [];
     for (const article of [...webResults, ...newsArticles]) {
-      if (!article.url || seenUrls.has(article.url)) continue;
+      if (!safeDomain(article.url) || isBlockedWebDomain(article.url) || seenUrls.has(article.url)) continue;
       seenUrls.add(article.url);
       collected.push({
         ...article,
@@ -246,4 +229,4 @@ async function searchWeakWeb(question) {
     .map(({ score, ...source }) => source);
 }
 
-export { getRelevantTokens, extractQuestionYears, searchWeakWeb };
+export { decodeDuckDuckGoUrl, searchWeakWeb };

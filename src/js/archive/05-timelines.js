@@ -5,9 +5,9 @@ function buildHTL(){
     const nd=document.createElement('div');
     nd.className='htl-node'+(ev.featured?' featured':'')+(i===0?' htl-first':'');
     nd.innerHTML=
-      (above?`<div class="htl-above"><div class="htl-name">${ev.title}</div><div class="htl-yr">${ev.year}</div></div>`:'')
+      (above?`<div class="htl-above"><div class="htl-name">${window.KirunaText.escape(ev.title)}</div><div class="htl-yr">${ev.year}</div></div>`:'')
       +`<div class="htl-dot" style="background:${CC[ev.cat]}"></div>`
-      +(!above?`<div class="htl-below"><div class="htl-name">${ev.title}</div><div class="htl-yr">${ev.year}</div></div>`:'');
+      +(!above?`<div class="htl-below"><div class="htl-name">${window.KirunaText.escape(ev.title)}</div><div class="htl-yr">${ev.year}</div></div>`:'');
     nd.addEventListener('click',()=>openTimeline2View('overview', ev.year, 'home', ev.id));
     cont.appendChild(nd);
   });
@@ -17,7 +17,7 @@ function buildCards(){
   const g=document.getElementById('cards-grid');
   EVS.filter(e=>e.featured).forEach(ev=>{
     const d=document.createElement('div');d.className='card';
-    d.innerHTML=`<div class="card-era"><span class="card-cat-dot" style="background:${CC[ev.cat]}"></span>${CL[ev.cat]}</div><div class="card-yr">${ev.year}</div><div class="card-title">${ev.title}</div><div class="card-desc">${ev.desc}</div><div class="card-arr">→</div>`;
+    d.innerHTML=`<div class="card-era"><span class="card-cat-dot" style="background:${CC[ev.cat]}"></span>${CL[ev.cat]}</div><div class="card-yr">${ev.year}</div><div class="card-title">${window.KirunaText.escape(ev.title)}</div><div class="card-desc">${window.KirunaText.escape(ev.desc)}</div><div class="card-arr">→</div>`;
     d.addEventListener('click',()=>{showPage('archive',activePage);setTimeout(()=>selectEvent(ev.id),80);});
     g.appendChild(d);
   });
@@ -46,7 +46,7 @@ function buildCombinedTimeline(){
     const card=document.createElement('div');
     card.className='dtl-card';
     card.style.cssText=above?'bottom:calc(50% + 20px)':'top:calc(50% + 20px)';
-    card.innerHTML=`<div class="dtl-card-img"></div><div class="dtl-card-body"><div class="dtl-card-yr">${ev.year} · ${CL[ev.cat]}</div><div class="dtl-card-title">${ev.title}</div><div class="dtl-card-cat">${CL[ev.cat]}</div></div>`;
+    card.innerHTML=`<div class="dtl-card-img"></div><div class="dtl-card-body"><div class="dtl-card-yr">${ev.year} · ${CL[ev.cat]}</div><div class="dtl-card-title">${window.KirunaText.escape(ev.title)}</div><div class="dtl-card-cat">${CL[ev.cat]}</div></div>`;
 
     col.addEventListener('click',()=>{showPage('archive',activePage);setTimeout(()=>selectEvent(ev.id),80);});
 
@@ -81,7 +81,7 @@ function buildTextTimeline(){
     label.style.cssText=above
       ?'bottom:calc(50% + 22px);left:50%;transform:translateX(-50%);transform-origin:bottom center;'
       :'top:calc(50% + 22px);left:50%;transform:translateX(-50%);transform-origin:top center;';
-    label.innerHTML=`<div class="txt-yr" style="color:${CC[ev.cat]}">${ev.year}</div><div class="txt-title">${ev.title}</div><div class="txt-cat">${CL[ev.cat]}</div>`;
+    label.innerHTML=`<div class="txt-yr" style="color:${CC[ev.cat]}">${ev.year}</div><div class="txt-title">${window.KirunaText.escape(ev.title)}</div><div class="txt-cat">${CL[ev.cat]}</div>`;
     col.appendChild(conn);col.appendChild(dot);col.appendChild(label);
     col.addEventListener('click',()=>{showPage('archive',activePage);setTimeout(()=>selectEvent(ev.id),80);});
     stage.appendChild(col);
@@ -103,7 +103,7 @@ function buildPhaseView(){
     const evs=EVS.filter(e=>e.cat===era.key);
     const block=document.createElement('div');
     block.className='phase-era-block';
-    block.innerHTML=`<div class="peb-head"><div class="peb-info"><div class="peb-era-name">${era.label}</div><div class="peb-era-range">${era.range} · ${evs.length} events archived</div></div></div><div class="peb-events" style="gap:1px">${evs.map((ev,ei)=>`<div class="peb-event" data-id="${ev.id}" style="transition-delay:${.15+ei*.06}s"><div class="peb-evt-dot" style="background:${CC[ev.cat]}"></div><div><div class="peb-evt-yr">${ev.year}</div><div class="peb-evt-title">${ev.title}${ev.featured?'<span class="peb-evt-feat">★</span>':''}</div></div></div>`).join('')}</div>`;
+    block.innerHTML=`<div class="peb-head"><div class="peb-info"><div class="peb-era-name">${era.label}</div><div class="peb-era-range">${era.range} · ${evs.length} events archived</div></div></div><div class="peb-events" style="gap:1px">${evs.map((ev,ei)=>`<div class="peb-event" data-id="${ev.id}" style="transition-delay:${.15+ei*.06}s"><div class="peb-evt-dot" style="background:${CC[ev.cat]}"></div><div><div class="peb-evt-yr">${ev.year}</div><div class="peb-evt-title">${window.KirunaText.escape(ev.title)}${ev.featured?'<span class="peb-evt-feat">★</span>':''}</div></div></div>`).join('')}</div>`;
     block.querySelectorAll('.peb-event').forEach(r=>r.addEventListener('click',()=>{showPage('archive',activePage);setTimeout(()=>selectEvent(+r.getAttribute('data-id')),80);}));
     // Store fill-width as CSS var for animation
     outer.appendChild(block);
@@ -130,7 +130,7 @@ function renderSidebarTL(){
   ['urban','mine','infra','social'].forEach(era=>{
     const evs=filtered.filter(e=>e.cat===era);if(!evs.length)return;
     html+=`<div class="era-head">${EL[era]}</div>`;
-    evs.forEach(ev=>{html+=`<div class="tl-row${activeId===ev.id?' on':''}" data-id="${ev.id}"><div class="tl-dot-s" style="background:${CC[ev.cat]}"></div><div><div class="tl-row-yr">${ev.year}</div><div class="tl-row-title">${ev.title}${ev.featured?`<span class="tl-feat">★</span>`:''}</div><div class="tl-row-cat">${CL[ev.cat]}</div></div></div>`;});
+    evs.forEach(ev=>{html+=`<div class="tl-row${activeId===ev.id?' on':''}" data-id="${ev.id}"><div class="tl-dot-s" style="background:${CC[ev.cat]}"></div><div><div class="tl-row-yr">${ev.year}</div><div class="tl-row-title">${window.KirunaText.escape(ev.title)}${ev.featured?`<span class="tl-feat">★</span>`:''}</div><div class="tl-row-cat">${CL[ev.cat]}</div></div></div>`;});
   });
   pane.innerHTML=html;
   // Suppress calRowSelectIn on initial render for already-selected rows

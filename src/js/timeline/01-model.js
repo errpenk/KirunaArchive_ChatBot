@@ -1,29 +1,4 @@
 
-const MONTH_NAMES = [
-  'January','February','March','April','May','June',
-  'July','August','September','October','November','December'
-];
-
-function formatDateLabelFromParts(year, month, day, precision){
-  if(precision === 'day') return `${MONTH_NAMES[month - 1]} ${day}, ${year}`;
-  if(precision === 'month') return `${MONTH_NAMES[month - 1]} ${year}`;
-  return `${year}`;
-}
-
-function normalizeEvent(ev){
-  const month = Number(ev.month || 1);
-  const day = Number(ev.day || 1);
-  const datePrecision = ev.datePrecision || (ev.month && ev.day ? 'day' : ev.month ? 'month' : 'year');
-  return {
-    ...ev,
-    month,
-    day,
-    emoji:'',
-    datePrecision,
-    dateLabel: ev.dateLabel || formatDateLabelFromParts(ev.year, month, day, datePrecision),
-  };
-}
-
 function archiveImageUrl(source, id){
   return 'images/' + source + '/' + source + '-' + String(id).padStart(3,'0') + '.jpg';
 }
@@ -32,7 +7,7 @@ function archiveImageBackground(source, id){
   return 'background-image:url(' + url + '),linear-gradient(90deg,var(--g5) 0%,var(--g4) 45%,var(--g5) 100%);background-size:cover,cover;background-position:center,center;animation:none;';
 }
 
-const EVS = window.KirunaArchiveData.EVENTS.map(normalizeEvent);
+const EVS = window.KirunaArchiveData.EVENTS.map(event=>({...event,emoji:''}));
 
 EVS.sort((a,b) => a.year - b.year || a.month - b.month || a.day - b.day || a.id - b.id);
 const EV_BY_ID = new Map(EVS.map(ev => [ev.id, ev]));
@@ -51,7 +26,7 @@ const EV_BY_ID = new Map(EVS.map(ev => [ev.id, ev]));
    - YPV > 3   → overview
    - ≤ 3       → calendar overlay
 ═══════════════════════════════════════════════════════════════ */
-const YR_MIN = 1900, YR_MAX = 2035;
+const YR_MIN = window.KirunaArchiveData.RANGE.start, YR_MAX = window.KirunaArchiveData.RANGE.end;
 const LEVELS = [
   {name:'Overview', ypv:72, idx:0},
   {name:'Year',     ypv:12, idx:1},

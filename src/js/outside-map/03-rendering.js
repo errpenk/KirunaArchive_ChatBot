@@ -74,11 +74,11 @@
       // Field composition bar with click-to-filter — rendered into fixed field-bar
       const barHTML = sorted.map(([f,n]) => {
         const isA = S.ovField === f, isDim = S.ovField && !isA;
-        return `<div class="cat-seg${isA?' seg-active':''}${isDim?' seg-dim':''}" data-field="${f}" style="flex:${n};background:${FIELD_META[f].color}" title="${f}: ${n}"></div>`;
+        return `<div class="cat-seg${isA?' seg-active':''}${isDim?' seg-dim':''}" data-field="${window.KirunaText.escape(f)}" style="flex:${n};background:${FIELD_META[f].color}" title="${window.KirunaText.escape(f)}: ${n}"></div>`;
       }).join("");
       const lgHTML = sorted.map(([f,n]) => {
         const isA = S.ovField === f, isDim = S.ovField && !isA;
-        return `<span class="cat-lg-item${isA?' lg-active':''}${isDim?' lg-dim':''}" data-field="${f}"><span class="cat-lg-dot" style="background:${FIELD_META[f].color}"></span><span>${f}</span><span class="cat-lg-num">${n}</span></span>`;
+        return `<span class="cat-lg-item${isA?' lg-active':''}${isDim?' lg-dim':''}" data-field="${window.KirunaText.escape(f)}"><span class="cat-lg-dot" style="background:${FIELD_META[f].color}"></span><span>${window.KirunaText.escape(f)}</span><span class="cat-lg-num">${n}</span></span>`;
       }).join("");
       if (fieldBarRow) {
         fieldBarRow.innerHTML = `
@@ -103,9 +103,9 @@
         row.dataset.docIdx = d.idx;
         row.innerHTML = `
           <div class="ov-ev-date">${MONTH_SHORT[d.month]} · ${d.year}</div>
-          <div class="ov-ev-field"><span class="ov-ev-field-dot" style="background:${FIELD_META[d.field].color}"></span><span>${d.field}</span></div>
-          <div class="ov-ev-title">${d.title}</div>
-          <span class="ov-ev-actor">${d.actor}</span><span class="ov-ev-link">Open</span>
+          <div class="ov-ev-field"><span class="ov-ev-field-dot" style="background:${FIELD_META[d.field].color}"></span><span>${window.KirunaText.escape(d.field)}</span></div>
+          <div class="ov-ev-title">${window.KirunaText.escape(d.title)}</div>
+          <span class="ov-ev-actor">${window.KirunaText.escape(d.actor)}</span><span class="ov-ev-link">Open</span>
           <button class="ov-ev-gallery" data-outside-idx="${d.idx}">View in Gallery ↗</button>`;
         if (animated) {
           const delay = Math.min(i, 12) * 0.045;
@@ -207,16 +207,16 @@
                 <div class="card-year-row"><span class="card-year">${doc.year}</span><span class="card-month-abbr">${MONTH_SHORT[doc.month]}</span></div>
               </div>
               <div class="card-body">
-                <div class="card-pills"><span class="pill pill-field">${doc.field}</span><span class="pill pill-label">${doc.label}</span></div>
-                <div class="card-title">${doc.title}</div>
-                <div class="card-actor"><span>${doc.actor}</span></div>
-                <div class="${doc.desc ? "card-desc" : "card-no-desc"}">${doc.desc || ""}</div>
+                <div class="card-pills"><span class="pill pill-field">${window.KirunaText.escape(doc.field)}</span><span class="pill pill-label">${window.KirunaText.escape(doc.label)}</span></div>
+                <div class="card-title">${window.KirunaText.escape(doc.title)}</div>
+                <div class="card-actor"><span>${window.KirunaText.escape(doc.actor)}</span></div>
+                <div class="${doc.desc ? "card-desc" : "card-no-desc"}">${window.KirunaText.escape(doc.desc || "")}</div>
               </div>
             </div>
             <div class="card-back">
               <button class="card-back-close" title="Close">✕</button>
               <div class="card-back-img" style="${outsideImageBackground(doc.idx)}"></div>
-              <div class="card-back-title">${doc.title}</div>
+              <div class="card-back-title">${window.KirunaText.escape(doc.title)}</div>
               <button class="card-back-btn">View in Gallery ↗</button>
             </div>
           </div>`;

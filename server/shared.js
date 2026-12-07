@@ -20,13 +20,10 @@ function normalizeWhitespace(value) {
   return String(value || "").replace(/\s+/g, " ").trim();
 }
 
-function escapeRegExp(value) {
-  return String(value).replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
-}
-
 function safeDomain(url) {
   try {
-    return new URL(url).hostname.replace(/^www\./, "");
+    const parsed = new URL(url);
+    return ["http:", "https:"].includes(parsed.protocol) && !parsed.username && !parsed.password ? parsed.hostname.replace(/^www\./, "") : "";
   } catch {
     return "";
   }
@@ -67,13 +64,13 @@ function getSourceTargetKey(source) {
 }
 
 function needsFreshWebContext(question) {
-  return /\b(latest|recent|current|today|now|newest|202[4-9]|this year|updated)\b/i.test(
+  return /\b(latest|recent|current|today|now|newest|this year|updated)\b/i.test(
     question
   );
 }
 
 export {
   KIRUNA_CONTEXT_TOKENS, KIRUNA_TOPIC_REGEX, SWEDEN_CONTEXT_REGEX,
-  normalizeWhitespace, tokenize, escapeRegExp, safeDomain,
+  normalizeWhitespace, tokenize, safeDomain,
   isBlockedWebDomain, uniqueBy, getSourceTargetKey, needsFreshWebContext
 };

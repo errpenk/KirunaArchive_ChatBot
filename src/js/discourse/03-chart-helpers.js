@@ -118,7 +118,7 @@
     if(!el) return;
     const data = items.slice(0, 12);
     if(!data.length) return;
-    const max  = data[0].c;
+    const max  = Math.max(1,...data.map(item=>item.c));
 
     /* Fixed dimensions — identical for every spoke chart */
     const W = 420, H = 420, cx = 210, cy = 210;
@@ -175,7 +175,7 @@
         font-size="11.5" font-family="-apple-system,BlinkMacSystemFont,sans-serif"
         text-anchor="${anchor}" dominant-baseline="middle"
         fill="#5a6270" opacity="0"
-        class="spoke-label" data-delay="${(+delay+180).toFixed(0)}" data-op="${Math.min(1,+op+0.15).toFixed(2)}">${item.w}</text>`;
+        class="spoke-label" data-delay="${(+delay+180).toFixed(0)}" data-op="${Math.min(1,+op+0.15).toFixed(2)}">${window.KirunaText.escape(item.w)}</text>`;
     });
 
     const ring = `<circle cx="${cx}" cy="${cy}" r="${innerR}" fill="none" stroke="${color}" stroke-width="1" stroke-opacity="0.18" stroke-dasharray="3 3"/>`;
@@ -224,7 +224,8 @@
     const el = document.getElementById(containerId);
     if(!el) return;
     const list = items.slice(0, 25);
-    const max  = list[0].c;
+    if(!list.length){el.replaceChildren();return;}
+    const max  = Math.max(1,...list.map(item=>item.c));
     el.style.cssText = 'display:flex;flex-wrap:wrap;gap:5px 4px;align-items:center;padding:4px 0';
     el.innerHTML = list.map((item, idx)=>{
       const t   = item.c / max;
@@ -233,7 +234,7 @@
       const fs  = Math.round(10 + t*4);
       const op  = (0.22 + t*0.78).toFixed(2);
       const br  = Math.round(h/2);
-      return `<span title="${item.w}: ${item.c}"
+      return `<span title="${window.KirunaText.escape(item.w)}: ${item.c}"
         style="display:inline-flex;align-items:center;gap:4px;height:${h}px;
                padding:0 ${px}px;border-radius:${br}px;
                background:${color};opacity:0;cursor:default;
@@ -242,7 +243,7 @@
         data-op="${op}" data-delay="${idx * 22}"
         onmouseover="this.style.opacity=1;this.style.transform='scale(1)'"
         onmouseout="this.style.opacity=this.dataset.op;this.style.transform='scale(1)'">
-        <span style="font-size:${fs}px;color:#fff;font-weight:500;letter-spacing:-.01em;line-height:1;opacity:1">${item.w}</span>
+        <span style="font-size:${fs}px;color:#fff;font-weight:500;letter-spacing:-.01em;line-height:1;opacity:1">${window.KirunaText.escape(item.w)}</span>
         <span style="font-size:8px;color:#fff;font-family:var(--sans);line-height:1;opacity:.78">${item.c}</span>
       </span>`;
     }).join('');
@@ -280,7 +281,7 @@
     function render(key){
       const words = (kwData[key] || []).slice(0, 22);
       if(!words.length){ wrap.innerHTML=''; return; }
-      const max = words[0].c;
+      const max = Math.max(1,...words.map(item=>item.c));
       const top = words.slice(0, 6);
       const rest = words.slice(6);
 
@@ -292,13 +293,13 @@
         const fs = Math.max(11, Math.round(sz * 0.22));
         const alpha = (0.28 + t * 0.72).toFixed(2);
         const wordW = Math.max(sz + 4, 64);
-        html += `<div class="dc-wf-bubble-item" title="${item.w}: ${item.c} mentions"
+        html += `<div class="dc-wf-bubble-item" title="${window.KirunaText.escape(item.w)}: ${item.c} mentions"
           style="opacity:0;transform:translateY(12px) scale(.85);transition:opacity .38s cubic-bezier(.4,0,.2,1) ${bi*60}ms,transform .38s cubic-bezier(.4,0,.2,1) ${bi*60}ms"
           data-bubble-delay="${bi*60}" data-bubble-alpha="${alpha}">
           <div class="dc-wf-bubble" style="width:${sz}px;height:${sz}px;background:${col};opacity:${alpha};">
             <span class="dc-wf-bubble-count" style="font-size:${fs}px;">${item.c}</span>
           </div>
-          <span class="dc-wf-bubble-word" style="max-width:${wordW}px;font-size:11px;">${item.w}</span>
+          <span class="dc-wf-bubble-word" style="max-width:${wordW}px;font-size:11px;">${window.KirunaText.escape(item.w)}</span>
         </div>`;
       });
       html += '</div>';
@@ -312,10 +313,10 @@
         rest.forEach((item, ri)=>{
           const pct = Math.round(item.c / max * 100);
           const alpha = (0.3 + (item.c/max) * 0.7).toFixed(2);
-          html += `<div class="dc-wf-row" title="${item.w}: ${item.c}"
+          html += `<div class="dc-wf-row" title="${window.KirunaText.escape(item.w)}: ${item.c}"
             style="opacity:0;transform:translateX(-6px);transition:opacity .3s ease ${(top.length*60)+ri*20}ms,transform .3s cubic-bezier(.22,1,.36,1) ${(top.length*60)+ri*20}ms"
             data-row-delay="${(top.length*60)+ri*20}">
-            <div class="dc-wf-label">${item.w}</div>
+            <div class="dc-wf-label">${window.KirunaText.escape(item.w)}</div>
             <div class="dc-wf-track">
               <div class="dc-wf-fill" style="width:0%;background:${col};opacity:${alpha};transition:width .55s cubic-bezier(.22,1,.36,1) ${(top.length*60)+80+ri*20}ms;" data-w="${pct}"></div>
             </div>

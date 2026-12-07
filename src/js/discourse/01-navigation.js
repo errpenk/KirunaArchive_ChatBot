@@ -1,5 +1,6 @@
 
 function initDiscourse(){
+  const D=window.KirunaDiscourseData;
   /* ══════════════════════════════════════════════
      NEW COLOUR SYSTEM — editorial, low-saturation
      Positive : soft sage teal

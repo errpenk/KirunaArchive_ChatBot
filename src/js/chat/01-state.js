@@ -1,4 +1,4 @@
-import { tokenize, extractQuestionYears as getArchiveQuestionYears, createArchiveIndex, searchArchiveIndex, archiveSourceFromHit, archiveExcerpts } from "../archive-search.js";
+import { createArchiveIndex, searchArchiveIndex, archiveSourceFromHit, archiveExcerpts } from "../archive-search.js";
 
 (function(){
   const CHAT_HISTORY_KEY='kiruna_chat_history_v1';
@@ -6,9 +6,9 @@ import { tokenize, extractQuestionYears as getArchiveQuestionYears, createArchiv
   const CHAT_MAX_TURNS=48;
   const MAX_SOURCE_CARDS=6;
   const AI_SOURCE_CARD_LIMIT=3;
-  const CHAT_API_ENDPOINT='/api/chat';
-  const CHAT_ARCHIVE_ANSWER_ENDPOINT='/api/archive-answer';
-  const CHAT_WEAK_WEB_ENDPOINT='/api/weak-web-search';
+  const CHAT_API_ENDPOINT=new URL('api/chat',document.baseURI).pathname;
+  const CHAT_ARCHIVE_ANSWER_ENDPOINT=new URL('api/archive-answer',document.baseURI).pathname;
+  const CHAT_WEAK_WEB_ENDPOINT=new URL('api/weak-web-search',document.baseURI).pathname;
   const state={
     turns:loadTurns(),
     requestInFlight:false,
@@ -154,8 +154,6 @@ import { tokenize, extractQuestionYears as getArchiveQuestionYears, createArchiv
 
 
   const LOCAL_CHAT_TEXT_SELECTOR='h1,h2,h3,h4,p,li,.sec-title,.sub,.src-title,.src-group-label,.dc-h2,.dc-p,.dc-chart-title,.dc-chart-desc';
-  const LOCAL_CHAT_KIRUNA_TOPIC_RE=/\b(kiruna|kirunavaara|lkab|norrbotten|geijer)\b/i;
-  const LOCAL_CHAT_SWEDEN_CONTEXT_RE=/\b(sweden|swedish|sverige|swiden|sami|sapmi)\b/i;
   let localArchiveIndex=null;
   let activeArchiveContainerHighlight=null;
   let activeArchiveContainerHighlightKey='';
@@ -167,166 +165,11 @@ import { tokenize, extractQuestionYears as getArchiveQuestionYears, createArchiv
   let outsideDocFlashTimers=[];
   let archiveHighlightRefreshToken=0;
   let archiveHighlightRefreshTimers=[];
-  let composeBlurTimer=null;
-
-  function isChatInputElement(target){
-    return target===els.widgetInput||target===els.pageInput;
-  }
-
-  function isPhoneComposeEligible(){
-    // Phones intentionally reuse the tablet chat flow instead of the phone-only fullscreen compose mode.
-    return false;
-  }
-
-  function getLiveViewportHeight(){
-    const vv=window.visualViewport;
-    const vvHeight=vv&&Number.isFinite(vv.height)?vv.height:0;
-    return Math.max(320,Math.round(vvHeight||window.innerHeight||document.documentElement.clientHeight||320));
-  }
-
-  function getStableViewportHeight(){
-    return Math.max(getLiveViewportHeight(),Math.round(window.innerHeight||document.documentElement.clientHeight||320));
-  }
-
-  function syncChatComposeViewportVars(preserveStable){
-    const root=document.documentElement;
-    const liveHeight=getLiveViewportHeight();
-    const existingStable=parseFloat(root.style.getPropertyValue('--chat-stable-vh-px'));
-    const stableHeight=preserveStable&&Number.isFinite(existingStable)&&existingStable>0
-      ? existingStable
-      : getStableViewportHeight();
-    root.style.setProperty('--chat-live-vh-px', `${liveHeight}px`);
-    root.style.setProperty('--chat-stable-vh-px', `${stableHeight}px`);
-  }
-
-  function refreshChatLayoutAfterViewportChange(){
-    syncPageChatViewport();
-    refreshRailLayout(els.widgetThread, els.widgetRail);
-    refreshRailLayout(els.pageThread, els.pageRail);
-  }
-
-  let _composeAnimTimer=null;
-
-  function enterChatComposeMode(){
-    if(!isPhoneComposeEligible()) return;
-    clearTimeout(composeBlurTimer);
-    clearTimeout(_composeAnimTimer);
-    syncChatComposeViewportVars(false);
-
-    const html=document.documentElement;
-    const panel=els.panel;
-
-    /* If panel is open: animate from current float position → fullscreen */
-    if(panel && state.panelOpen){
-      /* 1. Snapshot current geometry as inline styles so CSS knows where to animate FROM */
-      const r=panel.getBoundingClientRect();
-      panel.style.left=r.left+'px';
-      panel.style.top=r.top+'px';
-      panel.style.width=r.width+'px';
-      panel.style.height=r.height+'px';
-      panel.style.borderRadius='20px';
-      panel.style.transform='none';
-
-      /* 2. Enable geometry transitions */
-      panel.classList.add('chat-panel-animating');
-
-      /* 3. Next frame: apply compose-active which sets target fullscreen geometry */
-      requestAnimationFrame(()=>{
-        html.classList.remove('chat-compose-collapsing');
-        html.classList.add('chat-compose-expanding','chat-compose-active');
-        window.applyAdaptiveAppMode?.();
-
-        /* 4. After transition finishes, clean up */
-        _composeAnimTimer=setTimeout(()=>{
-          html.classList.remove('chat-compose-expanding');
-          panel.classList.remove('chat-panel-animating');
-          /* Clear inline geometry overrides — CSS rules take over */
-          ['left','top','width','height','borderRadius','transform'].forEach(p=>panel.style.removeProperty(p));
-          requestAnimationFrame(refreshChatLayoutAfterViewportChange);
-        }, 420);
-      });
-    } else {
-      /* No panel open — instant activate */
-      html.classList.add('chat-compose-active');
-      window.applyAdaptiveAppMode?.();
-      requestAnimationFrame(refreshChatLayoutAfterViewportChange);
-    }
-  }
-
-  function exitChatComposeMode(delay){
-    clearTimeout(composeBlurTimer);
-    clearTimeout(_composeAnimTimer);
-
-    const finish=()=>{
-      const html=document.documentElement;
-      const panel=els.panel;
-
-      if(panel && state.panelOpen){
-        /* 1. Snapshot current fullscreen geometry */
-        const r=panel.getBoundingClientRect();
-        panel.style.left=r.left+'px';
-        panel.style.top=r.top+'px';
-        panel.style.width=r.width+'px';
-        panel.style.height=r.height+'px';
-        panel.style.borderRadius='0px';
-
-        /* 2. Enable geometry transitions */
-        panel.classList.add('chat-panel-animating');
-        html.classList.add('chat-compose-collapsing');
-
-        /* 3. Remove compose-active so CSS geometry snaps to target float */
-        html.classList.remove('chat-compose-active','chat-compose-expanding');
-        html.style.removeProperty('--chat-live-vh-px');
-        html.style.removeProperty('--chat-stable-vh-px');
-        window.applyAdaptiveAppMode?.();
-
-        /* 4. Apply the real target float position immediately so transition has a target */
-        requestAnimationFrame(()=>{
-          positionPanel();
-
-          /* 5. After transition completes, clean up inline styles */
-          _composeAnimTimer=setTimeout(()=>{
-            html.classList.remove('chat-compose-collapsing');
-            panel.classList.remove('chat-panel-animating');
-            ['left','top','width','height','borderRadius'].forEach(p=>panel.style.removeProperty(p));
-            applyFabPos(state.fabPos||getDefaultFabPos());
-            refreshChatLayoutAfterViewportChange();
-          }, 420);
-        });
-      } else {
-        html.classList.remove('chat-compose-active','chat-compose-expanding','chat-compose-collapsing');
-        html.style.removeProperty('--chat-live-vh-px');
-        html.style.removeProperty('--chat-stable-vh-px');
-        window.applyAdaptiveAppMode?.();
-        requestAnimationFrame(()=>{
-          if(state.panelOpen) positionPanel();
-          applyFabPos(state.fabPos||getDefaultFabPos());
-          refreshChatLayoutAfterViewportChange();
-        });
-      }
-    };
-
-    if(delay&&delay>0){
-      composeBlurTimer=setTimeout(finish,delay);
-      return;
-    }
-    finish();
-  }
-
-  function blurChatInputs(){
-    [els.widgetInput,els.pageInput].forEach(input=>{
-      if(input&&document.activeElement===input) input.blur();
-    });
-  }
-
   function loadTurns(){
     try{localStorage.removeItem(CHAT_HISTORY_KEY);}catch(e){}
     return [];
   }
 
-  function saveTurns(){
-    return;
-  }
 
   function loadFabPos(){
     try{

@@ -3,3 +3,9 @@ node_modules
 .DS_Store
 public/_redirects
 public/js/generated/
+public/index.html
+dist/
+data/*.lock
+data/*.tmp
+public/js/archive-data.js
+public/js/outside-data.js

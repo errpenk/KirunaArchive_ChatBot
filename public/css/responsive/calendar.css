@@ -174,7 +174,7 @@ html.phone-app .ntab{
 }
 
 html.phone-app .ntab::after{
-  content:''!important;
+  content:""!important;
   display:block!important;
   position:absolute!important;
   left:50%!important;
@@ -228,24 +228,6 @@ html.phone-app #chat-panel.open{
 html.phone-app #chat-panel.closing{
   transform:translate(-50%,-50%) scale(.08)!important;
   transform-origin:center center!important;
-}
-
-html.phone-app.chat-compose-expanding #chat-panel,
-html.phone-app.chat-compose-active:not(.chat-compose-collapsing) #chat-panel{
-  left:50%!important;
-  top:50%!important;
-  width:85vw!important;
-  max-width:85vw!important;
-  height:85dvh!important;
-  max-height:85dvh!important;
-  border:1.5px solid var(--chat-panel-border)!important;
-  border-radius:20px!important;
-  box-shadow:0 28px 38px -22px rgba(0,0,0,.48),0 12px 20px -18px rgba(0,0,0,.34)!important;
-  transform:translate(-50%,-50%) scale(1)!important;
-}
-
-html.phone-app.chat-compose-active #chat-panel.open{
-  transform:translate(-50%,-50%) scale(1)!important;
 }
 
 html.phone-app #chat-panel{

@@ -3,28 +3,48 @@
   const paths={home:'/',archive:'/map',timeline2:'/time/inside/overview',gallery:'/gallery',discourse:'/discourse/x/posts',chat:'/chat'};
   const panels={xpost:'/discourse/x/posts',xreply:'/discourse/x/replies',rpost:'/discourse/reddit/posts',rreply:'/discourse/reddit/replies'};
   const types=['all','urban','mine','infra','social','env'];
-  const calendarStart=year=>1900+Math.floor((year-1900)/35)*35;
+  const range=window.KirunaArchiveData?.RANGE||{start:1900,end:2035,calendarYears:35};
+  const positiveInteger=value=>/^\d+$/.test(String(value??''))&&Number.isSafeInteger(Number(value))&&Number(value)>0?Number(value):null;
+  const validYear=value=>{
+    const year=positiveInteger(value);
+    return year!==null&&year>=range.start&&year<=range.end?year:null;
+  };
+  const calendarStart=year=>range.start+Math.floor((year-range.start)/range.calendarYears)*range.calendarYears;
+  const calendarPages=Math.ceil((range.end-range.start+1)/range.calendarYears);
+  const timeViews=source=>source==='outside'?['overview','cards']:['overview','year','calendar'];
+  function localPath(url){
+    return url.pathname===basePath?'/':url.pathname.startsWith(basePath+'/')?url.pathname.slice(basePath.length):url.pathname;
+  }
+  function isKnown(url){
+    const path=localPath(url).replace(/\/$/,'')||'/';
+    return ['/', '/time', '/time/inside', '/time/outside'].includes(path)||Object.values(paths).includes(path)||
+      /^\/map(?:\/event\/\d+)?$/.test(path)||
+      /^\/gallery(?:\/(inside|outside)\/\d+)?$/.test(path)||
+      /^\/time\/(inside|outside)\/(overview|year|calendar\d*|cards)$/.test(path)||
+      path==='/discourse'||Object.values(panels).includes(path);
+  }
   function parse(url){
-    const pathname=url.pathname===basePath?'/':url.pathname.startsWith(basePath+'/')?url.pathname.slice(basePath.length):url.pathname;
+    const pathname=localPath(url);
     const parts=pathname.split('/').filter(Boolean);
     const params=url.searchParams;
     const state={page:({map:'archive',time:'timeline2',gallery:'gallery',discourse:'discourse',chat:'chat'})[parts[0]]||'home'};
     if(state.page==='archive'){
-      state.event=parts[1]==='event'&&/^\d+$/.test(parts[2]||'')?Number(parts[2]):null;
+      state.event=parts[1]==='event'?positiveInteger(parts[2]):null;
       state.view=params.get('view')==='calendar'?'calendar':'timeline';
       state.type=types.includes(params.get('type'))?params.get('type'):'all';
       state.details=params.get('details')==='1';
     }
     if(state.page==='timeline2'){
       state.source=parts[1]==='outside'?'outside':'inside';
-      const calendarPage=state.source==='inside'&&/^calendar[1-4]$/.test(parts[2]||'')?Number(parts[2].slice(-1)):null;
-      state.view=calendarPage!==null?'calendar':['overview','year','calendar',...(state.source==='outside'?['cards']:[])].includes(parts[2])?parts[2]:'overview';
-      for(const key of ['year','event']){
-        const value=params.get(key);
-        state[key]=value!==null&&/^\d+$/.test(value)?Number(value):null;
-      }
-      if(state.year<1900||state.year>2035) state.year=null;
-      if(state.source==='inside'&&state.view==='calendar')state.year=calendarPage!==null?1900+(calendarPage-1)*35:calendarStart(state.year??1935);
+      const pageMatch=state.source==='inside'?/^calendar(\d+)$/.exec(parts[2]||''):null;
+      const calendarPage=pageMatch?positiveInteger(pageMatch[1]):null;
+      const validCalendarPage=calendarPage!==null&&calendarPage<=calendarPages;
+      state.view=validCalendarPage?'calendar':timeViews(state.source).includes(parts[2])?parts[2]:'overview';
+      state.year=validYear(params.get('year'));
+      state.event=positiveInteger(params.get('event'));
+      if(state.source==='inside'&&state.view==='calendar')state.year=validCalendarPage
+        ?range.start+(calendarPage-1)*range.calendarYears
+        :calendarStart(state.year??range.start+range.calendarYears);
     }
     if(state.page==='discourse'){
       state.panel=Object.keys(panels).find(key=>panels[key]===pathname.replace(/\/$/,''))||'xpost';
@@ -32,7 +52,7 @@
     }
     if(state.page==='gallery'){
       state.source=parts[1]==='outside'?'outside':'inside';
-      state.item=/^\d+$/.test(parts[2]||'')?Number(parts[2]):null;
+      state.item=positiveInteger(parts[2]);
     }
     return state;
   }
@@ -40,26 +60,34 @@
     let path=paths[state.page]||'/';
     const query=new URLSearchParams();
     if(state.page==='archive'){
-      if(state.event!==null&&state.event!==undefined) path+='/event/'+state.event;
+      const event=positiveInteger(state.event);
+      if(event!==null)path+='/event/'+event;
       if(state.view==='calendar')query.set('view','calendar');
       if(types.includes(state.type)&&state.type!=='all')query.set('type',state.type);
-      if(state.details)query.set('details','1');
+      if(state.details===true)query.set('details','1');
     }
     if(state.page==='timeline2'){
-      path='/time/'+(state.source==='outside'?'outside':'inside')+'/'+(['overview','year','calendar',...(state.source==='outside'?['cards']:[])].includes(state.view)?state.view:'overview');
-      if(state.source!=='outside'&&state.view==='calendar'){
-        const start=calendarStart(Number.isInteger(state.year)&&state.year>=1900&&state.year<=2035?state.year:1935);
-        path='/time/inside/calendar'+(1+(start-1900)/35);
-      }
-      else if(Number.isInteger(state.year)&&state.year>=1900&&state.year<=2035)query.set('year',state.year);
-      if(Number.isInteger(state.event))query.set('event',state.event);
+      const source=state.source==='outside'?'outside':'inside';
+      const view=timeViews(source).includes(state.view)?state.view:'overview';
+      path='/time/'+source+'/'+view;
+      const year=validYear(state.year);
+      if(source==='inside'&&view==='calendar'){
+        const start=calendarStart(year??range.start+range.calendarYears);
+        path='/time/inside/calendar'+(1+(start-range.start)/range.calendarYears);
+      }else if(year!==null)query.set('year',year);
+      const event=positiveInteger(state.event);
+      if(event!==null)query.set('event',event);
     }
     if(state.page==='discourse'){
       path=panels[state.panel]||panels.xpost;
       if(['sentiment','keywords'].includes(state.compare))query.set('compare',state.compare);
     }
-    if(state.page==='gallery'&&Number.isInteger(state.item))path+='/'+(state.source==='outside'?'outside':'inside')+'/'+state.item;
-    return basePath+path+(query.size?'?'+query:'');
+    if(state.page==='gallery'){
+      const item=positiveInteger(state.item);
+      if(item!==null)path+='/'+(state.source==='outside'?'outside':'inside')+'/'+item;
+    }
+    const search=query.toString();
+    return basePath+path+(search?'?'+search:'');
   }
   let restoring=false;
   let restoreToken=0;
@@ -99,7 +127,7 @@
       }
     }finally{if(token===restoreToken)restoring=false;}
   }
-  window.KirunaRoutes={parse,format,update,page:page=>write({page}),restore};
+  window.KirunaRoutes={parse,format,isKnown,update,page:page=>write({page}),restore};
   window.addEventListener('popstate',restore);
   document.addEventListener('DOMContentLoaded',restore,{once:true});
 })();

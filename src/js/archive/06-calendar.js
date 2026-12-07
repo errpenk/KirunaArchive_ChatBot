@@ -1,15 +1,15 @@
 /* ── Update calendar nav button disabled states ── */
 function _updateCalNavBtns(){
-  const sStart = Math.floor((calYear-1900)/35)*35+1900;
-  const cStart = Math.floor((cpYear-1900)/35)*35+1900;
+  const sStart = Math.floor((calYear-ARCHIVE_RANGE.start)/35)*35+ARCHIVE_RANGE.start;
+  const cStart = Math.floor((cpYear-ARCHIVE_RANGE.start)/35)*35+ARCHIVE_RANGE.start;
   const prev = document.getElementById('cal-prev');
   const next = document.getElementById('cal-next');
   const cpPrev = document.getElementById('cpnav-prev');
   const cpNext = document.getElementById('cpnav-next');
-  if(prev) prev.disabled = sStart <= 1900;
-  if(next) next.disabled = sStart >= 2005;
-  if(cpPrev) cpPrev.disabled = cStart <= 1900;
-  if(cpNext) cpNext.disabled = cStart >= 2005;
+  if(prev) prev.disabled = sStart <= ARCHIVE_RANGE.start;
+  if(next) next.disabled = sStart >= ARCHIVE_RANGE.start+Math.floor((ARCHIVE_RANGE.end-ARCHIVE_RANGE.start)/35)*35;
+  if(cpPrev) cpPrev.disabled = cStart <= ARCHIVE_RANGE.start;
+  if(cpNext) cpNext.disabled = cStart >= ARCHIVE_RANGE.start+Math.floor((ARCHIVE_RANGE.end-ARCHIVE_RANGE.start)/35)*35;
 }
 
 
@@ -18,7 +18,7 @@ function getEraFilteredEvents(){
 }
 
 function renderSidebarCal(dir){
-  const start=Math.floor((calYear-1900)/35)*35+1900;
+  const start=Math.floor((calYear-ARCHIVE_RANGE.start)/35)*35+ARCHIVE_RANGE.start;
   const end=start+34;
   const filteredEvents=getEraFilteredEvents();
   const rangeEvents=filteredEvents.filter(e=>e.year>=start&&e.year<=end);
@@ -42,7 +42,7 @@ function renderSidebarCal(dir){
     else if(y===calYear&&!calYearFilter)cls.push('today');
     if(filteredYears.has(y))cls.push('has-ev');
     if(filteredFeaturedYears.has(y))cls.push('feat-ev');
-    if(y>2035)cls.push('dim');
+    if(y>ARCHIVE_RANGE.end)cls.push('dim');
     if(calYearFilter&&y===calYearFilter)cls.push('cal-year-active');
     btn.className=cls.join(' ');
     btn.title=String(y);
@@ -64,7 +64,7 @@ function renderCalEvList(evs,sel){
     return;
   }
   let h=`<div class="cal-ev-head"${sel?'':' data-default-period="1"'}>${sel?`Events in ${sel}`:'Events this period'}</div>`;
-  evs.forEach(ev=>{h+=`<div class="cal-ev-row${activeId===ev.id?' is-active':''}" data-id="${ev.id}"><div class="cal-ev-d" style="background:${CC[ev.cat]}"></div><div><div class="cal-ev-title">${ev.title}</div><div class="cal-ev-yr">${ev.year} · ${CL[ev.cat]}</div></div></div>`;});
+  evs.forEach(ev=>{h+=`<div class="cal-ev-row${activeId===ev.id?' is-active':''}" data-id="${ev.id}"><div class="cal-ev-d" style="background:${CC[ev.cat]}"></div><div><div class="cal-ev-title">${window.KirunaText.escape(ev.title)}</div><div class="cal-ev-yr">${ev.year} · ${CL[ev.cat]}</div></div></div>`;});
   c.innerHTML=h;
   c.querySelectorAll('.cal-ev-row').forEach(r=>r.addEventListener('click',()=>{
     const id=+r.getAttribute('data-id');
@@ -151,8 +151,8 @@ function _calAnimLabel(el, newText, dir){
   }, 150);
 }
 function renderCalPage(dir){
-  const start=Math.floor((cpYear-1900)/35)*35+1900;
-  const end=Math.min(start+34,2035);
+  const start=Math.floor((cpYear-ARCHIVE_RANGE.start)/35)*35+ARCHIVE_RANGE.start;
+  const end=Math.min(start+34,ARCHIVE_RANGE.end);
   const label=`${start} – ${end}`;
 
   _calAnimLabel(document.getElementById('cph-title'), label, dir);
@@ -173,7 +173,7 @@ function renderCalPage(dir){
     const cls=['cp-day'];
     if(y===cpSel)cls.push('cp-selected');
     if(evs.length>0)cls.push('cp-milestone');
-    if(y>2035)cls.push('cp-dim');
+    if(y>ARCHIVE_RANGE.end)cls.push('cp-dim');
     cell.className=cls.join(' ');
 
     // Re-attach click handler
@@ -187,7 +187,7 @@ function renderCalPage(dir){
     // Animate content in-place
     const buildContent=(c)=>{
       let evHtml='';
-      evs.slice(0,2).forEach(ev=>{evHtml+=`<span class="cp-ev-tag" style="color:${CC[ev.cat]};display:block">${ev.title.split(' ').slice(0,4).join(' ')}</span>`;});
+      evs.slice(0,2).forEach(ev=>{evHtml+=`<span class="cp-ev-tag" style="color:${CC[ev.cat]};display:block">${window.KirunaText.escape(ev.title.split(' ').slice(0,4).join(' '))}</span>`;});
       if(evs.length>2)evHtml+=`<span class="cp-more" style="display:block">+${evs.length-2} more</span>`;
 
       // ── Heat background: more events = slightly warmer tint
@@ -259,7 +259,7 @@ function renderCepList(evs,sel){
   document.getElementById('cpe-count').textContent=evs.length?`${evs.length} event${evs.length!==1?'s':''}`:sel?'No archived events':'';
   const list=document.getElementById('cpe-list');
   if(!evs.length){list.innerHTML=`<div class="cpe-empty">No events recorded<br>for this year.</div>`;return;}
-  list.innerHTML=evs.map(ev=>`<div class="cpe-ev" data-id="${ev.id}"><div class="cpe-ev-row"><div class="cpe-ev-d" style="background:${CC[ev.cat]}"></div><div style="flex:1"><div class="cpe-ev-title">${ev.title}${ev.featured?'<span class="cpe-feat">★ Featured</span>':''}</div><div class="cpe-ev-meta">${ev.year} · ${CL[ev.cat]}</div><div class="cpe-ev-desc">${ev.desc}</div></div></div></div>`).join('');
+  list.innerHTML=evs.map(ev=>`<div class="cpe-ev" data-id="${ev.id}"><div class="cpe-ev-row"><div class="cpe-ev-d" style="background:${CC[ev.cat]}"></div><div style="flex:1"><div class="cpe-ev-title">${window.KirunaText.escape(ev.title)}${ev.featured?'<span class="cpe-feat">★ Featured</span>':''}</div><div class="cpe-ev-meta">${ev.year} · ${CL[ev.cat]}</div><div class="cpe-ev-desc">${window.KirunaText.escape(ev.desc)}</div></div></div></div>`).join('');
   list.querySelectorAll('.cpe-ev').forEach(r=>r.addEventListener('click',()=>{showPage('archive',activePage);setTimeout(()=>selectEvent(+r.getAttribute('data-id')),80);}));
   animateStaggerIn(list.querySelectorAll('.cpe-ev'),{axis:'y',distance:10,step:20,duration:220});
 }

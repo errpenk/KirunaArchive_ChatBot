@@ -17,7 +17,7 @@ function buildCanvas(){
       <div class="txt-dot${ev.featured ? ' featured' : ''}" style="background:${ev.featured ? CC[ev.cat] : 'var(--w)'};border-color:${CC[ev.cat]}"></div>
       <div class="txt-label">
         <div class="txt-yr" style="color:${CC[ev.cat]}">${ev.year}</div>
-        <div class="txt-title">${ev.title}</div>
+        <div class="txt-title">${window.KirunaText.escape(ev.title)}</div>
         <div class="txt-cat">${CL[ev.cat]}</div>
       </div>
     `;
@@ -40,7 +40,7 @@ function buildCanvas(){
         <div class="dtl-card-img" style="${archiveImageBackground('inside', ev.id)}"></div>
         <div class="dtl-card-body">
           <div class="dtl-card-yr">${ev.year} · ${CL[ev.cat]}</div>
-          <div class="dtl-card-title">${ev.title}</div>
+          <div class="dtl-card-title">${window.KirunaText.escape(ev.title)}</div>
         <div class="dtl-card-cat">${CL[ev.cat]}</div>
         </div>
       </div>

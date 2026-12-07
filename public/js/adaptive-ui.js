@@ -217,15 +217,6 @@
   }
 
   function applyAdaptiveAppMode(){
-    const composeLocked = document.documentElement.classList.contains('chat-compose-active');
-    if(composeLocked){
-      const lockedHeight = parseFloat(document.documentElement.style.getPropertyValue('--chat-stable-vh-px'));
-      const viewportHeight = Number.isFinite(lockedHeight) && lockedHeight > 0
-        ? lockedHeight
-        : (window.innerHeight || document.documentElement.clientHeight || 0);
-      document.documentElement.style.setProperty('--app-vh', `${viewportHeight * 0.01}px`);
-      return;
-    }
     const phoneEnabled = isPhoneAppMode();
     const tabletEnabled = !phoneEnabled && isTabletAppMode();
     const compactMap = shouldUseCompactMapDensity(phoneEnabled, tabletEnabled);

@@ -182,7 +182,6 @@
       {id:makeId('assistant'),role:'assistant',text:'',pending:true,sources:[]}
     ]).slice(-CHAT_MAX_TURNS);
     const pendingTurn=state.turns[state.turns.length-1];
-    saveTurns();
     renderChatViews();
     scrollThreadToBottom(els.widgetThread,{force:true});
     scrollThreadToBottom(els.pageThread,{force:true});
@@ -192,10 +191,6 @@
       textarea.value='';
       normalizeTextareaHeight(textarea);
     });
-    if(document.documentElement.classList.contains('chat-compose-active')){
-      blurChatInputs();
-      exitChatComposeMode(120);
-    }
 
     try{
       if(pendingEngineSearch&&(isAffirmativeReply(question)||isNegativeReply(question))){
@@ -362,7 +357,6 @@
       state.requestInFlight=false;
       stopLoadingTimer();
       markChatResponseReady();
-      saveTurns();
-      renderChatViews();
+        renderChatViews();
     }
   }

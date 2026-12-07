@@ -1,11 +1,4 @@
-  function escapeHtml(value){
-    return String(value)
-      .replace(/&/g,'&amp;')
-      .replace(/</g,'&lt;')
-      .replace(/>/g,'&gt;')
-      .replace(/"/g,'&quot;')
-      .replace(/'/g,'&#39;');
-  }
+  const escapeHtml=window.KirunaText.escape;
 
   function buildRequestHistory(){
     return state.turns
@@ -13,7 +6,7 @@
       .slice(-8)
       .map(turn=>({
         role:turn.role,
-        text:String(turn.text||'')
+        text:String(turn.text||'').slice(0,12000)
       }));
   }
 
@@ -29,7 +22,7 @@
       const controller=new AbortController();
       const timer=setTimeout(()=>controller.abort(),1500);
       try{
-        const response=await fetch('/api/health',{signal:controller.signal});
+        const response=await fetch(new URL('api/health',document.baseURI).pathname,{signal:controller.signal});
         const health=response.ok?await response.json():null;
         return health?.hasArkKey===true&&health?.hasArkModel===true;
       }catch(e){return false;}

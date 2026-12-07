@@ -229,7 +229,7 @@ import { animate, svg, utils } from './vendor/anime.esm.min.js';
       <div class="hero-outer home-section" id="home-hero">
         <div class="hero-inner">
           <div class="hero-text-col">
-            <div class="eyebrow">Geographic Digital Archive · Kiruna, Sweden · 1900–2035</div>
+            <div class="eyebrow">Geographic Digital Archive · Kiruna, Sweden · {{archive.startYear}}–{{archive.endYear}}</div>
             <h1 class="h1">A City<br>in Motion.</h1>
             <p class="sub">Kiruna is undergoing the largest planned urban relocation in modern history — 3 km northeast, over 30 years. This archive documents every phase from iron ore discovery to the ongoing migration.</p>
             <div class="btn-row">
@@ -249,7 +249,7 @@ import { animate, svg, utils } from './vendor/anime.esm.min.js';
           <div class="stat-cell"><div class="stat-n">23,000</div><div class="stat-l">Residents</div></div>
           <div class="stat-cell"><div class="stat-n">27M t</div><div class="stat-l">Annual Ore Output</div></div>
           <div class="stat-cell"><div class="stat-n">22.5B kr</div><div class="stat-l">Relocation Budget (SEK)</div></div>
-          <div class="stat-cell"><div class="stat-n">12</div><div class="stat-l">Archive Events</div></div>
+          <div class="stat-cell"><div class="stat-n">{{archive.insideCount}}</div><div class="stat-l">Archive Events</div></div>
           <div class="stat-cell"><div class="stat-n">67°N</div><div class="stat-l">Latitude</div></div>
         </div>
       </div>
@@ -257,7 +257,7 @@ import { animate, svg, utils } from './vendor/anime.esm.min.js';
       <div class="htl-section-outer home-section" id="tl-anchor">
         <div class="section-inner">
           <div class="sec-header">
-            <div class="sec-title">135 Years of Urban Evolution</div>
+            <div class="sec-title">{{archive.yearSpan}} Years of Urban Evolution</div>
             <button class="sec-link sec-link-btn" id="tl-full-link" type="button">Open Full Timeline →</button>
           </div>
           <div class="htl-hint">Click any event to explore the full timeline</div>
@@ -281,7 +281,7 @@ import { animate, svg, utils } from './vendor/anime.esm.min.js';
         <div class="section-inner">
           <div class="sec-header">
             <div class="sec-title">Featured Documents</div>
-            <span class="sec-link" id="cards-map-link">All 12 events →</span>
+            <span class="sec-link" id="cards-map-link">All {{archive.insideCount}} events →</span>
           </div>
           <div class="cards-grid" id="cards-grid"></div>
           <div class="sources-line" id="src-section">
@@ -392,7 +392,7 @@ import { animate, svg, utils } from './vendor/anime.esm.min.js';
     <div class="page off" id="page-timeline">
       <div class="tlp-header">
         <div>
-          <div class="tlp-title">135 Years of Urban Evolution</div>
+          <div class="tlp-title">{{archive.yearSpan}} Years of Urban Evolution</div>
           <div class="tlp-hint" id="tlp-hint">Drag to scroll · Click event for details</div>
         </div>
         <div class="tlp-controls">
@@ -465,13 +465,13 @@ import { animate, svg, utils } from './vendor/anime.esm.min.js';
       <div class="dc-hero">
         <div id="digital-discourse-target" class="dc-hero-eyebrow">Digital Discourse Analysis · 2014 – 2026</div>
         <h1>How the world talks<br>about <em>Kiruna</em></h1>
-        <p class="dc-hero-lead">A sentiment and keyword analysis across X/Twitter and Reddit, spanning twelve years of public conversation. From engineering marvel to contested displacement — 1,924 posts, replies, examined by platform, topic and tone.</p>
+        <p class="dc-hero-lead">A sentiment and keyword analysis across X/Twitter and Reddit, spanning twelve years of public conversation. From engineering marvel to contested displacement — {{archive.discourseTotal}} posts, replies, examined by platform, topic and tone.</p>
         <div class="dc-hero-stats">
-          <div class="dc-hs"><span class="dc-hs-n">153</span><span class="dc-hs-l">X Original Posts</span></div>
-          <div class="dc-hs"><span class="dc-hs-n">733</span><span class="dc-hs-l">X Replies</span></div>
-          <div class="dc-hs"><span class="dc-hs-n">131</span><span class="dc-hs-l">Reddit Posts</span></div>
-          <div class="dc-hs"><span class="dc-hs-n">907</span><span class="dc-hs-l">Reddit Replies</span></div>
-          <div class="dc-hs"><span class="dc-hs-n">1,924</span><span class="dc-hs-l">Total Records</span></div>
+          <div class="dc-hs"><span class="dc-hs-n">{{archive.xpTotal}}</span><span class="dc-hs-l">X Original Posts</span></div>
+          <div class="dc-hs"><span class="dc-hs-n">{{archive.xrTotal}}</span><span class="dc-hs-l">X Replies</span></div>
+          <div class="dc-hs"><span class="dc-hs-n">{{archive.rpTotal}}</span><span class="dc-hs-l">Reddit Posts</span></div>
+          <div class="dc-hs"><span class="dc-hs-n">{{archive.rrTotal}}</span><span class="dc-hs-l">Reddit Replies</span></div>
+          <div class="dc-hs"><span class="dc-hs-n">{{archive.discourseTotal}}</span><span class="dc-hs-l">Total Records</span></div>
         </div>
       </div>
 
@@ -516,10 +516,10 @@ import { animate, svg, utils } from './vendor/anime.esm.min.js';
 
         <div class="dc-section dc-rv" id="dc-sec-xpost-overview">
           <div class="dc-label">Overview</div>
-          <h2 class="dc-h2">153 posts, 112 voices — mostly in awe</h2>
+          <h2 class="dc-h2">{{archive.xpTotal}} posts, 112 voices — mostly in awe</h2>
           <p class="dc-p">X/Twitter's coverage of Kiruna is driven by a small but highly engaged set of accounts. The dominant tone is neutral-to-positive, with posts about the church relocation and engineering feat generating the highest likes and views by a significant margin. Negative posts — centred on rare earth dependency and forced displacement — appear mostly in 2025 as the new impact zone was announced.</p>
           <div class="dc-cards">
-            <div class="dc-card-stat"><span class="dc-card-n">153</span><span class="dc-card-l">Original posts · 2014–2026</span></div>
+            <div class="dc-card-stat"><span class="dc-card-n">{{archive.xpTotal}}</span><span class="dc-card-l">Original posts · 2014–2026</span></div>
             <div class="dc-card-stat"><span class="dc-card-n orange">54.6</span><span class="dc-card-l">Avg. likes per post</span></div>
             <div class="dc-card-stat"><span class="dc-card-n">318K</span><span class="dc-card-l">Top post view count</span></div>
           </div>
@@ -528,16 +528,16 @@ import { animate, svg, utils } from './vendor/anime.esm.min.js';
         <div class="dc-section dc-rv" id="dc-sec-xpost-sentiment">
           <div class="dc-label">Sentiment Analysis</div>
           <h2 class="dc-h2">Overwhelmingly neutral, but positivity earns engagement</h2>
-          <p class="dc-p">67.3% of posts are neutral — informational shares and news links. But positive posts average <strong>91.2 likes</strong>, over twice the neutral average of 42.5. The data suggests emotional reactions to Kiruna's story are disproportionately rewarded by the algorithm.</p>
+          <p class="dc-p">{{archive.xpNeutralPercent}}% of posts are neutral — informational shares and news links. But positive posts average <strong>91.2 likes</strong>, over twice the neutral average of 42.5. The data suggests emotional reactions to Kiruna's story are disproportionately rewarded by the algorithm.</p>
 
           <div class="dc-three-col-wrap"><div class="dc-three-col-inner"><div class="dc-three-col">
             <div class="dc-chart-card">
               <div class="dc-chart-title">Sentiment Distribution</div>
-              <div class="dc-chart-desc">Share of 153 posts by VADER classification · 2014–2026</div>
+              <div class="dc-chart-desc">Share of {{archive.xpTotal}} posts by VADER classification · 2014–2026</div>
               <div class="dc-legend">
-                <span><span class="dc-ldot" style="background:#6b9e8f"></span>Positive 24.8%</span>
-                <span><span class="dc-ldot" style="background:#9eaab4"></span>Neutral 67.3%</span>
-                <span><span class="dc-ldot" style="background:#c07a6a"></span>Negative 7.8%</span>
+                <span><span class="dc-ldot" style="background:#6b9e8f"></span>Positive {{archive.xpPositivePercent}}%</span>
+                <span><span class="dc-ldot" style="background:#9eaab4"></span>Neutral {{archive.xpNeutralPercent}}%</span>
+                <span><span class="dc-ldot" style="background:#c07a6a"></span>Negative {{archive.xpNegativePercent}}%</span>
               </div>
               <div class="dc-chart-canvas" style="height:180px"><canvas id="xp-sent-donut"></canvas></div>
             </div>
@@ -579,7 +579,7 @@ import { animate, svg, utils } from './vendor/anime.esm.min.js';
 
           <div class="dc-pill-wrap dc-rv" id="xp-top-bars-wrap">
             <div class="dc-pill-card-title">Top 25 global keywords</div>
-            <div class="dc-pill-card-desc">Ranked by frequency across all 153 posts regardless of sentiment</div>
+            <div class="dc-pill-card-desc">Ranked by frequency across all {{archive.xpTotal}} posts regardless of sentiment</div>
             <div id="xp-top-bars" class="dc-bar-grid"></div>
           </div>
         </div>
@@ -593,10 +593,10 @@ import { animate, svg, utils } from './vendor/anime.esm.min.js';
 
         <div class="dc-section dc-rv" id="dc-sec-xreply-overview">
           <div class="dc-label">Overview</div>
-          <h2 class="dc-h2">733 replies across 13 years — curiosity is the dominant mode</h2>
+          <h2 class="dc-h2">{{archive.xrTotal}} replies across 13 years — curiosity is the dominant mode</h2>
           <p class="dc-p">Reply threads on X show a public in learning mode: the single largest topic tag is <strong>Question_Curiosity</strong> (153 replies), followed by Religious Discussion around the church move. 79% of replies are in English, with 18% in Swedish — reflecting an international audience engaging with a local story.</p>
           <div class="dc-cards">
-            <div class="dc-card-stat"><span class="dc-card-n">733</span><span class="dc-card-l">Reply posts analysed</span></div>
+            <div class="dc-card-stat"><span class="dc-card-n">{{archive.xrTotal}}</span><span class="dc-card-l">Reply posts analysed</span></div>
             <div class="dc-card-stat"><span class="dc-card-n orange">212</span><span class="dc-card-l">High-value (Kiruna Score ≥ 4)</span></div>
             <div class="dc-card-stat"><span class="dc-card-n">EN · SV · ES</span><span class="dc-card-l">Languages: 79% · 18% · 3%</span></div>
           </div>
@@ -605,16 +605,16 @@ import { animate, svg, utils } from './vendor/anime.esm.min.js';
         <div class="dc-section dc-rv" id="dc-sec-xreply-sentiment">
           <div class="dc-label">Sentiment Analysis</div>
           <h2 class="dc-h2">Mostly neutral — but negativity attracts the most likes</h2>
-          <p class="dc-p">An unusual inversion: negative replies average <strong>13.5 likes</strong> vs 4.5 for positive ones. Neutral replies dominate at 78.6%, but the small negative cohort (2.5%) is highly visible. The 2025 spike across all sentiment categories mirrors the real-world peak in coverage following the church move.</p>
+          <p class="dc-p">An unusual inversion: negative replies average <strong>13.5 likes</strong> vs 4.5 for positive ones. Neutral replies dominate at {{archive.xrNeutralPercent}}%, but the small negative cohort ({{archive.xrNegativePercent}}%) is highly visible. The 2025 spike across all sentiment categories mirrors the real-world peak in coverage following the church move.</p>
 
           <div class="dc-three-col-wrap"><div class="dc-three-col-inner"><div class="dc-three-col">
             <div class="dc-chart-card">
               <div class="dc-chart-title">Sentiment Distribution</div>
-              <div class="dc-chart-desc">Share of 733 X reply posts · EN 79% · SV 18% · ES 3%</div>
+              <div class="dc-chart-desc">Share of {{archive.xrTotal}} X reply posts · EN 79% · SV 18% · ES 3%</div>
               <div class="dc-legend">
-                <span><span class="dc-ldot" style="background:#6b9e8f"></span>Positive 19.0%</span>
-                <span><span class="dc-ldot" style="background:#9eaab4"></span>Neutral 78.6%</span>
-                <span><span class="dc-ldot" style="background:#c07a6a"></span>Negative 2.5%</span>
+                <span><span class="dc-ldot" style="background:#6b9e8f"></span>Positive {{archive.xrPositivePercent}}%</span>
+                <span><span class="dc-ldot" style="background:#9eaab4"></span>Neutral {{archive.xrNeutralPercent}}%</span>
+                <span><span class="dc-ldot" style="background:#c07a6a"></span>Negative {{archive.xrNegativePercent}}%</span>
               </div>
               <div class="dc-chart-canvas" style="height:180px"><canvas id="xr-sent-donut"></canvas></div>
             </div>
@@ -701,10 +701,10 @@ import { animate, svg, utils } from './vendor/anime.esm.min.js';
 
         <div class="dc-section dc-rv" id="dc-sec-rpost-overview">
           <div class="dc-label">Overview</div>
-          <h2 class="dc-h2">131 posts, 38 subreddits — relocation stories drive discussion</h2>
+          <h2 class="dc-h2">{{archive.rpTotal}} posts, 38 subreddits — relocation stories drive discussion</h2>
           <p class="dc-p">Reddit's Kiruna coverage is more distributed than X — spread across 38 distinct subreddits from r/europe to r/megalophobia. City and church relocation narratives account for 53% of all posts, followed by place, photo and travel content. The platform skews toward neutral framing with occasional spikes of awe or concern.</p>
           <div class="dc-cards">
-            <div class="dc-card-stat"><span class="dc-card-n">131</span><span class="dc-card-l">Reddit posts analysed</span></div>
+            <div class="dc-card-stat"><span class="dc-card-n">{{archive.rpTotal}}</span><span class="dc-card-l">Reddit posts analysed</span></div>
             <div class="dc-card-stat"><span class="dc-card-n orange">51.2</span><span class="dc-card-l">Avg. replies per post</span></div>
             <div class="dc-card-stat"><span class="dc-card-n">38</span><span class="dc-card-l">Unique subreddits</span></div>
           </div>
@@ -713,16 +713,16 @@ import { animate, svg, utils } from './vendor/anime.esm.min.js';
         <div class="dc-section dc-rv" id="dc-sec-rpost-sentiment">
           <div class="dc-label">Sentiment Analysis</div>
           <h2 class="dc-h2">82% neutral titles — emotional posts generate equal reply counts</h2>
-          <p class="dc-p">Reddit post titles are overwhelmingly neutral (82.4%) — most are factual links or image shares. Yet positive and neutral posts generate statistically similar reply volumes (54.9 vs 54.6), while negative posts attract fewer replies (12.0), suggesting the community engages with fact-sharing more than with critical framings.</p>
+          <p class="dc-p">Reddit post titles are overwhelmingly neutral ({{archive.rpNeutralPercent}}%) — most are factual links or image shares. Yet positive and neutral posts generate statistically similar reply volumes (54.9 vs 54.6), while negative posts attract fewer replies (12.0), suggesting the community engages with fact-sharing more than with critical framings.</p>
 
           <div class="dc-three-col-wrap"><div class="dc-three-col-inner"><div class="dc-three-col">
             <div class="dc-chart-card">
               <div class="dc-chart-title">Sentiment Distribution</div>
-              <div class="dc-chart-desc">Share of 131 Reddit post titles by VADER classification</div>
+              <div class="dc-chart-desc">Share of {{archive.rpTotal}} Reddit post titles by VADER classification</div>
               <div class="dc-legend">
-                <span><span class="dc-ldot" style="background:#6b9e8f"></span>Positive 10.7%</span>
-                <span><span class="dc-ldot" style="background:#9eaab4"></span>Neutral 82.4%</span>
-                <span><span class="dc-ldot" style="background:#c07a6a"></span>Negative 6.9%</span>
+                <span><span class="dc-ldot" style="background:#6b9e8f"></span>Positive {{archive.rpPositivePercent}}%</span>
+                <span><span class="dc-ldot" style="background:#9eaab4"></span>Neutral {{archive.rpNeutralPercent}}%</span>
+                <span><span class="dc-ldot" style="background:#c07a6a"></span>Negative {{archive.rpNegativePercent}}%</span>
               </div>
               <div class="dc-chart-canvas" style="height:180px"><canvas id="rp-sent-donut"></canvas></div>
             </div>
@@ -785,7 +785,7 @@ import { animate, svg, utils } from './vendor/anime.esm.min.js';
 
           <div class="dc-pill-wrap dc-rv" id="rp-top-bars-wrap">
             <div class="dc-pill-card-title">Top 25 global keywords</div>
-            <div class="dc-pill-card-desc">Across all 131 posts regardless of category or sentiment</div>
+            <div class="dc-pill-card-desc">Across all {{archive.rpTotal}} posts regardless of category or sentiment</div>
             <div id="rp-top-bars" class="dc-bar-grid"></div>
           </div>
         </div>
@@ -799,10 +799,10 @@ import { animate, svg, utils } from './vendor/anime.esm.min.js';
 
         <div class="dc-section dc-rv" id="dc-sec-rreply-overview">
           <div class="dc-label">Overview</div>
-          <h2 class="dc-h2">907 replies, 8 topic clusters — relocation divides opinion</h2>
+          <h2 class="dc-h2">{{archive.rrTotal}} replies, 8 topic clusters — relocation divides opinion</h2>
           <p class="dc-p">Reddit replies offer the deepest window into public opinion on Kiruna. Unlike posts or X replies, reply threads allow extended discussion — and the data shows a community far more divided than surface-level post titles suggest. Relocation threads attract the most negative compound scores; tourism and Sami culture discussions are the most positive.</p>
           <div class="dc-cards">
-            <div class="dc-card-stat"><span class="dc-card-n">907</span><span class="dc-card-l">Replies analysed</span></div>
+            <div class="dc-card-stat"><span class="dc-card-n">{{archive.rrTotal}}</span><span class="dc-card-l">Replies analysed</span></div>
             <div class="dc-card-stat"><span class="dc-card-n orange">472</span><span class="dc-card-l">High-value (score ≥ 4)</span></div>
             <div class="dc-card-stat"><span class="dc-card-n">3.80</span><span class="dc-card-l">Avg. Kiruna relevance score (1–5)</span></div>
           </div>
@@ -811,16 +811,16 @@ import { animate, svg, utils } from './vendor/anime.esm.min.js';
         <div class="dc-section dc-rv" id="dc-sec-rreply-sentiment">
           <div class="dc-label">Sentiment Analysis</div>
           <h2 class="dc-h2">Nearly a quarter negative — the most contested platform</h2>
-          <p class="dc-p">Reddit replies show the most balanced sentiment of any dataset: 24.5% positive, 51.7% neutral, and <strong>23.8% negative</strong> — far higher than X posts (7.8%) or X replies (2.5%). An unexpected finding: negative replies average the <em>highest</em> likes (25.1), suggesting critical views resonate strongly with the upvoting community.</p>
+          <p class="dc-p">Reddit replies show the most balanced sentiment of any dataset: {{archive.rrPositivePercent}}% positive, {{archive.rrNeutralPercent}}% neutral, and <strong>{{archive.rrNegativePercent}}% negative</strong> — far higher than X posts (7.8%) or X replies (2.5%). An unexpected finding: negative replies average the <em>highest</em> likes (25.1), suggesting critical views resonate strongly with the upvoting community.</p>
 
           <div class="dc-three-col-wrap"><div class="dc-three-col-inner"><div class="dc-three-col">
             <div class="dc-chart-card">
               <div class="dc-chart-title">Sentiment Distribution</div>
-              <div class="dc-chart-desc">907 replies — the most negative sentiment profile of any dataset in this study</div>
+              <div class="dc-chart-desc">{{archive.rrTotal}} replies — the most negative sentiment profile of any dataset in this study</div>
               <div class="dc-legend">
-                <span><span class="dc-ldot" style="background:#6b9e8f"></span>Positive 24.5%</span>
-                <span><span class="dc-ldot" style="background:#9eaab4"></span>Neutral 51.7%</span>
-                <span><span class="dc-ldot" style="background:#c07a6a"></span>Negative 23.8%</span>
+                <span><span class="dc-ldot" style="background:#6b9e8f"></span>Positive {{archive.rrPositivePercent}}%</span>
+                <span><span class="dc-ldot" style="background:#9eaab4"></span>Neutral {{archive.rrNeutralPercent}}%</span>
+                <span><span class="dc-ldot" style="background:#c07a6a"></span>Negative {{archive.rrNegativePercent}}%</span>
               </div>
               <div class="dc-chart-canvas" style="height:180px"><canvas id="rr-sent-donut"></canvas></div>
             </div>
@@ -896,7 +896,7 @@ import { animate, svg, utils } from './vendor/anime.esm.min.js';
 
           <div class="dc-pill-wrap dc-rv" id="rr-top-bars-wrap">
             <div class="dc-pill-card-title">Top 25 global keywords</div>
-            <div class="dc-pill-card-desc">Ranked by frequency across all 907 replies · all topics combined</div>
+            <div class="dc-pill-card-desc">Ranked by frequency across all {{archive.rrTotal}} replies · all topics combined</div>
             <div id="rr-top-bars" class="dc-bar-grid"></div>
           </div>
         </div>
@@ -1025,8 +1025,10 @@ import { animate, svg, utils } from './vendor/anime.esm.min.js';
   </div>
 </div>
 
-<script src="./js/outside-data.js"></script>
-<script src="./js/archive-data.js"></script>
+
+
+<script src="./js/text.js"></script>
+<script src="./js/generated/data.js"></script>
 <script src="./js/map-geometry.js"></script>
 <script src="./js/routes.js"></script>
 <script src="./vendor/vue.global.prod.js"></script>

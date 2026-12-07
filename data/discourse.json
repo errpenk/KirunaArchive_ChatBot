@@ -1,0 +1,2467 @@
+{
+  "charts": {
+    "xp-sent-donut": {
+      "labels": [
+        "Positive",
+        "Neutral",
+        "Negative"
+      ],
+      "datasets": [
+        {
+          "data": [
+            38,
+            103,
+            12
+          ]
+        }
+      ],
+      "measure": "count"
+    },
+    "xp-eng-bar": {
+      "labels": [
+        "Negative",
+        "Neutral",
+        "Positive"
+      ],
+      "datasets": [
+        {
+          "data": [
+            8,
+            42.5,
+            91.2
+          ]
+        }
+      ],
+      "measure": "Avg Likes"
+    },
+    "xp-year-bar": {
+      "labels": [
+        "2018",
+        "2019",
+        "2020",
+        "2021",
+        "2022",
+        "2023",
+        "2024",
+        "2025"
+      ],
+      "datasets": [
+        {
+          "label": "Positive",
+          "data": [
+            3,
+            4,
+            4,
+            1,
+            1,
+            1,
+            1,
+            21
+          ]
+        },
+        {
+          "label": "Neutral",
+          "data": [
+            8,
+            6,
+            42,
+            3,
+            3,
+            2,
+            1,
+            37
+          ]
+        },
+        {
+          "label": "Negative",
+          "data": [
+            0,
+            0,
+            4,
+            0,
+            0,
+            0,
+            0,
+            8
+          ]
+        }
+      ],
+      "measure": "count"
+    },
+    "xr-sent-donut": {
+      "labels": [
+        "Positive",
+        "Neutral",
+        "Negative"
+      ],
+      "datasets": [
+        {
+          "data": [
+            139,
+            576,
+            18
+          ]
+        }
+      ],
+      "measure": "count"
+    },
+    "xr-likes-bar": {
+      "labels": [
+        "Negative",
+        "Neutral",
+        "Positive"
+      ],
+      "datasets": [
+        {
+          "data": [
+            13.5,
+            43.5,
+            4.5
+          ]
+        }
+      ],
+      "measure": "Avg Likes"
+    },
+    "xr-year-line": {
+      "labels": [
+        "2019",
+        "2020",
+        "2021",
+        "2022",
+        "2023",
+        "2024",
+        "2025"
+      ],
+      "datasets": [
+        {
+          "label": "Positive",
+          "data": [
+            19,
+            3,
+            2,
+            0,
+            33,
+            28,
+            46
+          ]
+        },
+        {
+          "label": "Neutral",
+          "data": [
+            42,
+            20,
+            16,
+            63,
+            51,
+            23,
+            340
+          ]
+        },
+        {
+          "label": "Negative",
+          "data": [
+            5,
+            1,
+            1,
+            0,
+            1,
+            0,
+            9
+          ]
+        }
+      ],
+      "measure": "count"
+    },
+    "rp-sent-donut": {
+      "labels": [
+        "Positive",
+        "Neutral",
+        "Negative"
+      ],
+      "datasets": [
+        {
+          "data": [
+            14,
+            108,
+            9
+          ]
+        }
+      ],
+      "measure": "count"
+    },
+    "rp-replies-bar": {
+      "labels": [
+        "Negative",
+        "Neutral",
+        "Positive"
+      ],
+      "datasets": [
+        {
+          "data": [
+            12,
+            54.6,
+            54.9
+          ]
+        }
+      ],
+      "measure": "Avg Replies"
+    },
+    "rp-cat-sent-bar": {
+      "labels": [
+        [
+          "City/Church",
+          "Relocation"
+        ],
+        [
+          "Place, Photo",
+          "& Travel"
+        ],
+        "Other/Mixed"
+      ],
+      "datasets": [
+        {
+          "label": "Positive",
+          "data": [
+            5,
+            8,
+            1
+          ]
+        },
+        {
+          "label": "Neutral",
+          "data": [
+            58,
+            42,
+            8
+          ]
+        },
+        {
+          "label": "Negative",
+          "data": [
+            7,
+            2,
+            0
+          ]
+        }
+      ],
+      "measure": "count"
+    },
+    "rp-cat-donut": {
+      "labels": [
+        "City/Church Relocation",
+        "Place, Photo & Travel",
+        "Other/Mixed"
+      ],
+      "datasets": [
+        {
+          "data": [
+            70,
+            52,
+            9
+          ]
+        }
+      ],
+      "measure": "count"
+    },
+    "rr-sent-donut": {
+      "labels": [
+        "Positive",
+        "Neutral",
+        "Negative"
+      ],
+      "datasets": [
+        {
+          "data": [
+            222,
+            469,
+            216
+          ]
+        }
+      ],
+      "measure": "count"
+    },
+    "rr-likes-bar": {
+      "labels": [
+        "Negative",
+        "Neutral",
+        "Positive"
+      ],
+      "datasets": [
+        {
+          "data": [
+            25.14,
+            15.22,
+            17.13
+          ]
+        }
+      ],
+      "measure": "Avg Likes"
+    }
+  },
+  "keywords": {
+    "xp-kw-cloud": {
+      "All": [
+        {
+          "word": "kiruna",
+          "count": 171
+        },
+        {
+          "word": "relocation",
+          "count": 125
+        },
+        {
+          "word": "sweden",
+          "count": 74
+        },
+        {
+          "word": "town",
+          "count": 71
+        },
+        {
+          "word": "church",
+          "count": 58
+        },
+        {
+          "word": "city",
+          "count": 52
+        },
+        {
+          "word": "mining",
+          "count": 49
+        },
+        {
+          "word": "moving",
+          "count": 41
+        },
+        {
+          "word": "swedish",
+          "count": 34
+        },
+        {
+          "word": "moved",
+          "count": 27
+        },
+        {
+          "word": "mine",
+          "count": 27
+        },
+        {
+          "word": "world",
+          "count": 20
+        },
+        {
+          "word": "arctic",
+          "count": 20
+        },
+        {
+          "word": "iron",
+          "count": 18
+        },
+        {
+          "word": "miles",
+          "count": 17
+        },
+        {
+          "word": "entire",
+          "count": 16
+        },
+        {
+          "word": "ore",
+          "count": 16
+        },
+        {
+          "word": "project",
+          "count": 16
+        },
+        {
+          "word": "wooden",
+          "count": 12
+        },
+        {
+          "word": "historic",
+          "count": 12
+        }
+      ],
+      "Positive": [
+        {
+          "word": "kiruna",
+          "count": 45
+        },
+        {
+          "word": "relocation",
+          "count": 27
+        },
+        {
+          "word": "church",
+          "count": 26
+        },
+        {
+          "word": "sweden",
+          "count": 26
+        },
+        {
+          "word": "town",
+          "count": 18
+        },
+        {
+          "word": "historic",
+          "count": 12
+        },
+        {
+          "word": "moved",
+          "count": 10
+        },
+        {
+          "word": "city",
+          "count": 10
+        },
+        {
+          "word": "mining",
+          "count": 9
+        },
+        {
+          "word": "arctic",
+          "count": 8
+        },
+        {
+          "word": "landmark",
+          "count": 7
+        },
+        {
+          "word": "iron",
+          "count": 7
+        },
+        {
+          "word": "safely",
+          "count": 6
+        },
+        {
+          "word": "feat",
+          "count": 5
+        },
+        {
+          "word": "incredible",
+          "count": 4
+        }
+      ],
+      "Negative": [
+        {
+          "word": "city",
+          "count": 15
+        },
+        {
+          "word": "kiruna",
+          "count": 13
+        },
+        {
+          "word": "relocation",
+          "count": 12
+        },
+        {
+          "word": "sweden",
+          "count": 11
+        },
+        {
+          "word": "entire",
+          "count": 9
+        },
+        {
+          "word": "rare",
+          "count": 7
+        },
+        {
+          "word": "earths",
+          "count": 7
+        },
+        {
+          "word": "mining",
+          "count": 6
+        },
+        {
+          "word": "demolished",
+          "count": 5
+        },
+        {
+          "word": "dependency",
+          "count": 4
+        },
+        {
+          "word": "forced",
+          "count": 4
+        },
+        {
+          "word": "displaced",
+          "count": 4
+        },
+        {
+          "word": "crisis",
+          "count": 3
+        },
+        {
+          "word": "threat",
+          "count": 3
+        },
+        {
+          "word": "losing",
+          "count": 3
+        }
+      ],
+      "Neutral": [
+        {
+          "word": "kiruna",
+          "count": 113
+        },
+        {
+          "word": "relocation",
+          "count": 86
+        },
+        {
+          "word": "town",
+          "count": 53
+        },
+        {
+          "word": "mining",
+          "count": 40
+        },
+        {
+          "word": "sweden",
+          "count": 37
+        },
+        {
+          "word": "moving",
+          "count": 34
+        },
+        {
+          "word": "church",
+          "count": 32
+        },
+        {
+          "word": "swedish",
+          "count": 28
+        },
+        {
+          "word": "city",
+          "count": 27
+        },
+        {
+          "word": "iron",
+          "count": 14
+        },
+        {
+          "word": "ore",
+          "count": 13
+        },
+        {
+          "word": "arctic",
+          "count": 12
+        },
+        {
+          "word": "project",
+          "count": 11
+        },
+        {
+          "word": "ongoing",
+          "count": 10
+        },
+        {
+          "word": "urban",
+          "count": 9
+        }
+      ]
+    },
+    "xr-kw-cloud": {
+      "All (English)": [
+        {
+          "word": "kiruna",
+          "count": 58
+        },
+        {
+          "word": "church",
+          "count": 43
+        },
+        {
+          "word": "move",
+          "count": 30
+        },
+        {
+          "word": "town",
+          "count": 28
+        },
+        {
+          "word": "moving",
+          "count": 28
+        },
+        {
+          "word": "mine",
+          "count": 25
+        },
+        {
+          "word": "lkab",
+          "count": 25
+        },
+        {
+          "word": "amazing",
+          "count": 24
+        },
+        {
+          "word": "moved",
+          "count": 23
+        },
+        {
+          "word": "sweden",
+          "count": 20
+        },
+        {
+          "word": "old",
+          "count": 19
+        },
+        {
+          "word": "love",
+          "count": 18
+        },
+        {
+          "word": "beautiful",
+          "count": 17
+        },
+        {
+          "word": "home",
+          "count": 18
+        },
+        {
+          "word": "history",
+          "count": 13
+        },
+        {
+          "word": "city",
+          "count": 14
+        },
+        {
+          "word": "iron",
+          "count": 12
+        },
+        {
+          "word": "cost",
+          "count": 11
+        },
+        {
+          "word": "heritage",
+          "count": 9
+        },
+        {
+          "word": "miles",
+          "count": 9
+        }
+      ],
+      "Question_Curiosity": [
+        {
+          "word": "cost",
+          "count": 8
+        },
+        {
+          "word": "long",
+          "count": 6
+        },
+        {
+          "word": "much",
+          "count": 6
+        },
+        {
+          "word": "take",
+          "count": 5
+        },
+        {
+          "word": "kiruna",
+          "count": 5
+        },
+        {
+          "word": "church",
+          "count": 5
+        },
+        {
+          "word": "move",
+          "count": 5
+        },
+        {
+          "word": "mine",
+          "count": 4
+        },
+        {
+          "word": "far",
+          "count": 4
+        },
+        {
+          "word": "time",
+          "count": 4
+        }
+      ],
+      "Religious_Discussion": [
+        {
+          "word": "church",
+          "count": 35
+        },
+        {
+          "word": "kiruna",
+          "count": 10
+        },
+        {
+          "word": "moving",
+          "count": 7
+        },
+        {
+          "word": "old",
+          "count": 6
+        },
+        {
+          "word": "fire",
+          "count": 5
+        },
+        {
+          "word": "god",
+          "count": 5
+        },
+        {
+          "word": "man",
+          "count": 5
+        },
+        {
+          "word": "moved",
+          "count": 4
+        },
+        {
+          "word": "burn",
+          "count": 4
+        },
+        {
+          "word": "history",
+          "count": 4
+        }
+      ],
+      "Mining_Mineral": [
+        {
+          "word": "mine",
+          "count": 10
+        },
+        {
+          "word": "iron",
+          "count": 7
+        },
+        {
+          "word": "lkab",
+          "count": 6
+        },
+        {
+          "word": "ore",
+          "count": 5
+        },
+        {
+          "word": "rare",
+          "count": 5
+        },
+        {
+          "word": "kiruna",
+          "count": 5
+        },
+        {
+          "word": "earth",
+          "count": 5
+        },
+        {
+          "word": "mining",
+          "count": 4
+        },
+        {
+          "word": "cost",
+          "count": 4
+        },
+        {
+          "word": "town",
+          "count": 3
+        }
+      ],
+      "Positive_Reaction": [
+        {
+          "word": "amazing",
+          "count": 16
+        },
+        {
+          "word": "beautiful",
+          "count": 15
+        },
+        {
+          "word": "love",
+          "count": 8
+        },
+        {
+          "word": "city",
+          "count": 6
+        },
+        {
+          "word": "incredible",
+          "count": 4
+        },
+        {
+          "word": "great",
+          "count": 4
+        },
+        {
+          "word": "impressive",
+          "count": 3
+        },
+        {
+          "word": "wow",
+          "count": 3
+        },
+        {
+          "word": "awesome",
+          "count": 3
+        },
+        {
+          "word": "stunning",
+          "count": 2
+        }
+      ],
+      "Engineering_Reaction": [
+        {
+          "word": "move",
+          "count": 18
+        },
+        {
+          "word": "moving",
+          "count": 11
+        },
+        {
+          "word": "moved",
+          "count": 11
+        },
+        {
+          "word": "home",
+          "count": 5
+        },
+        {
+          "word": "house",
+          "count": 4
+        },
+        {
+          "word": "town",
+          "count": 4
+        },
+        {
+          "word": "good",
+          "count": 3
+        },
+        {
+          "word": "everything",
+          "count": 3
+        },
+        {
+          "word": "away",
+          "count": 4
+        },
+        {
+          "word": "hope",
+          "count": 4
+        }
+      ],
+      "Cultural_Heritage": [
+        {
+          "word": "history",
+          "count": 11
+        },
+        {
+          "word": "heritage",
+          "count": 8
+        },
+        {
+          "word": "church",
+          "count": 4
+        },
+        {
+          "word": "historical",
+          "count": 4
+        },
+        {
+          "word": "kiruna",
+          "count": 3
+        },
+        {
+          "word": "social",
+          "count": 3
+        },
+        {
+          "word": "matters",
+          "count": 2
+        },
+        {
+          "word": "preserve",
+          "count": 2
+        },
+        {
+          "word": "culture",
+          "count": 2
+        },
+        {
+          "word": "main",
+          "count": 2
+        }
+      ]
+    },
+    "rp-kw-cloud": {
+      "All": [
+        {
+          "word": "kiruna",
+          "count": 99
+        },
+        {
+          "word": "sweden",
+          "count": 86
+        },
+        {
+          "word": "church",
+          "count": 44
+        },
+        {
+          "word": "town",
+          "count": 41
+        },
+        {
+          "word": "city",
+          "count": 31
+        },
+        {
+          "word": "mine",
+          "count": 24
+        },
+        {
+          "word": "relocated",
+          "count": 24
+        },
+        {
+          "word": "northern",
+          "count": 23
+        },
+        {
+          "word": "entire",
+          "count": 21
+        },
+        {
+          "word": "swedish",
+          "count": 20
+        },
+        {
+          "word": "mining",
+          "count": 19
+        },
+        {
+          "word": "building",
+          "count": 16
+        },
+        {
+          "word": "moved",
+          "count": 15
+        },
+        {
+          "word": "relocation",
+          "count": 15
+        },
+        {
+          "word": "iron",
+          "count": 14
+        },
+        {
+          "word": "miles",
+          "count": 13
+        },
+        {
+          "word": "ore",
+          "count": 13
+        },
+        {
+          "word": "expansion",
+          "count": 12
+        },
+        {
+          "word": "moving",
+          "count": 10
+        },
+        {
+          "word": "arctic",
+          "count": 8
+        }
+      ],
+      "City/Church": [
+        {
+          "word": "kiruna",
+          "count": 52
+        },
+        {
+          "word": "church",
+          "count": 38
+        },
+        {
+          "word": "city",
+          "count": 27
+        },
+        {
+          "word": "moved",
+          "count": 22
+        },
+        {
+          "word": "mine",
+          "count": 20
+        },
+        {
+          "word": "relocated",
+          "count": 18
+        },
+        {
+          "word": "moving",
+          "count": 16
+        },
+        {
+          "word": "entire",
+          "count": 15
+        },
+        {
+          "word": "mining",
+          "count": 14
+        },
+        {
+          "word": "building",
+          "count": 12
+        }
+      ],
+      "Place & Travel": [
+        {
+          "word": "kiruna",
+          "count": 39
+        },
+        {
+          "word": "sweden",
+          "count": 36
+        },
+        {
+          "word": "northern",
+          "count": 19
+        },
+        {
+          "word": "north",
+          "count": 12
+        },
+        {
+          "word": "swedish",
+          "count": 11
+        },
+        {
+          "word": "europe",
+          "count": 10
+        },
+        {
+          "word": "arctic",
+          "count": 8
+        },
+        {
+          "word": "city",
+          "count": 8
+        },
+        {
+          "word": "town",
+          "count": 7
+        },
+        {
+          "word": "beautiful",
+          "count": 5
+        }
+      ],
+      "Positive Titles": [
+        {
+          "word": "love",
+          "count": 6
+        },
+        {
+          "word": "beautiful",
+          "count": 5
+        },
+        {
+          "word": "amazing",
+          "count": 4
+        },
+        {
+          "word": "incredible",
+          "count": 3
+        },
+        {
+          "word": "fascinating",
+          "count": 3
+        },
+        {
+          "word": "feat",
+          "count": 3
+        },
+        {
+          "word": "impressive",
+          "count": 2
+        },
+        {
+          "word": "stunning",
+          "count": 2
+        },
+        {
+          "word": "remarkable",
+          "count": 2
+        },
+        {
+          "word": "great",
+          "count": 2
+        }
+      ],
+      "Negative Titles": [
+        {
+          "word": "destructive",
+          "count": 5
+        },
+        {
+          "word": "torn",
+          "count": 4
+        },
+        {
+          "word": "hell",
+          "count": 3
+        },
+        {
+          "word": "forced",
+          "count": 3
+        },
+        {
+          "word": "environmentally",
+          "count": 3
+        },
+        {
+          "word": "money",
+          "count": 3
+        },
+        {
+          "word": "swallowed",
+          "count": 2
+        },
+        {
+          "word": "suffer",
+          "count": 2
+        },
+        {
+          "word": "destroyed",
+          "count": 2
+        },
+        {
+          "word": "lose",
+          "count": 2
+        }
+      ]
+    },
+    "rr-kw-cloud": {
+      "All Topics": [
+        {
+          "word": "kiruna",
+          "count": 164
+        },
+        {
+          "word": "mine",
+          "count": 156
+        },
+        {
+          "word": "sweden",
+          "count": 154
+        },
+        {
+          "word": "town",
+          "count": 127
+        },
+        {
+          "word": "church",
+          "count": 120
+        },
+        {
+          "word": "city",
+          "count": 119
+        },
+        {
+          "word": "mining",
+          "count": 100
+        },
+        {
+          "word": "move",
+          "count": 93
+        },
+        {
+          "word": "people",
+          "count": 82
+        },
+        {
+          "word": "moving",
+          "count": 81
+        },
+        {
+          "word": "moved",
+          "count": 77
+        },
+        {
+          "word": "north",
+          "count": 68
+        },
+        {
+          "word": "northern",
+          "count": 55
+        },
+        {
+          "word": "swedish",
+          "count": 55
+        },
+        {
+          "word": "winter",
+          "count": 50
+        },
+        {
+          "word": "ore",
+          "count": 48
+        },
+        {
+          "word": "ice",
+          "count": 48
+        },
+        {
+          "word": "lithium",
+          "count": 48
+        },
+        {
+          "word": "iron",
+          "count": 47
+        },
+        {
+          "word": "reindeer",
+          "count": 35
+        }
+      ],
+      "Relocation": [
+        {
+          "word": "church",
+          "count": 101
+        },
+        {
+          "word": "move",
+          "count": 70
+        },
+        {
+          "word": "moved",
+          "count": 67
+        },
+        {
+          "word": "moving",
+          "count": 63
+        },
+        {
+          "word": "city",
+          "count": 63
+        },
+        {
+          "word": "town",
+          "count": 49
+        },
+        {
+          "word": "mine",
+          "count": 30
+        },
+        {
+          "word": "buildings",
+          "count": 24
+        },
+        {
+          "word": "house",
+          "count": 20
+        },
+        {
+          "word": "forced",
+          "count": 18
+        }
+      ],
+      "Mining/Industry": [
+        {
+          "word": "mine",
+          "count": 111
+        },
+        {
+          "word": "mining",
+          "count": 57
+        },
+        {
+          "word": "ore",
+          "count": 45
+        },
+        {
+          "word": "iron",
+          "count": 39
+        },
+        {
+          "word": "town",
+          "count": 39
+        },
+        {
+          "word": "city",
+          "count": 29
+        },
+        {
+          "word": "mines",
+          "count": 21
+        },
+        {
+          "word": "rare",
+          "count": 18
+        },
+        {
+          "word": "company",
+          "count": 17
+        },
+        {
+          "word": "whole",
+          "count": 14
+        }
+      ],
+      "Climate/Nature": [
+        {
+          "word": "lithium",
+          "count": 33
+        },
+        {
+          "word": "winter",
+          "count": 27
+        },
+        {
+          "word": "brine",
+          "count": 27
+        },
+        {
+          "word": "snow",
+          "count": 22
+        },
+        {
+          "word": "summer",
+          "count": 19
+        },
+        {
+          "word": "sweden",
+          "count": 19
+        },
+        {
+          "word": "water",
+          "count": 17
+        },
+        {
+          "word": "mining",
+          "count": 17
+        },
+        {
+          "word": "ice",
+          "count": 16
+        },
+        {
+          "word": "mosquitos",
+          "count": 16
+        }
+      ],
+      "Tourism": [
+        {
+          "word": "northern",
+          "count": 22
+        },
+        {
+          "word": "lights",
+          "count": 21
+        },
+        {
+          "word": "went",
+          "count": 14
+        },
+        {
+          "word": "visited",
+          "count": 13
+        },
+        {
+          "word": "ice",
+          "count": 13
+        },
+        {
+          "word": "people",
+          "count": 12
+        },
+        {
+          "word": "sun",
+          "count": 11
+        },
+        {
+          "word": "trip",
+          "count": 10
+        },
+        {
+          "word": "tourists",
+          "count": 10
+        },
+        {
+          "word": "winter",
+          "count": 9
+        }
+      ],
+      "Sami Culture": [
+        {
+          "word": "reindeer",
+          "count": 29
+        },
+        {
+          "word": "moose",
+          "count": 16
+        },
+        {
+          "word": "meat",
+          "count": 9
+        },
+        {
+          "word": "road",
+          "count": 8
+        },
+        {
+          "word": "keep",
+          "count": 8
+        },
+        {
+          "word": "finnish",
+          "count": 7
+        },
+        {
+          "word": "good",
+          "count": 6
+        },
+        {
+          "word": "car",
+          "count": 6
+        },
+        {
+          "word": "sami",
+          "count": 5
+        },
+        {
+          "word": "swedes",
+          "count": 5
+        }
+      ],
+      "Aerospace": [
+        {
+          "word": "launch",
+          "count": 18
+        },
+        {
+          "word": "rocket",
+          "count": 15
+        },
+        {
+          "word": "space",
+          "count": 9
+        },
+        {
+          "word": "student",
+          "count": 6
+        },
+        {
+          "word": "kiruna",
+          "count": 6
+        },
+        {
+          "word": "time",
+          "count": 6
+        },
+        {
+          "word": "sweden",
+          "count": 6
+        },
+        {
+          "word": "little",
+          "count": 6
+        },
+        {
+          "word": "western",
+          "count": 6
+        },
+        {
+          "word": "expensive",
+          "count": 6
+        }
+      ],
+      "Positive": [
+        {
+          "word": "good",
+          "count": 30
+        },
+        {
+          "word": "beautiful",
+          "count": 30
+        },
+        {
+          "word": "nice",
+          "count": 23
+        },
+        {
+          "word": "place",
+          "count": 23
+        },
+        {
+          "word": "summer",
+          "count": 21
+        },
+        {
+          "word": "winter",
+          "count": 21
+        },
+        {
+          "word": "went",
+          "count": 20
+        },
+        {
+          "word": "northern",
+          "count": 20
+        },
+        {
+          "word": "lights",
+          "count": 18
+        },
+        {
+          "word": "visit",
+          "count": 15
+        }
+      ],
+      "Negative": [
+        {
+          "word": "move",
+          "count": 85
+        },
+        {
+          "word": "moving",
+          "count": 72
+        },
+        {
+          "word": "moved",
+          "count": 64
+        },
+        {
+          "word": "forced",
+          "count": 38
+        },
+        {
+          "word": "lithium",
+          "count": 32
+        },
+        {
+          "word": "brine",
+          "count": 27
+        },
+        {
+          "word": "destroy",
+          "count": 22
+        },
+        {
+          "word": "process",
+          "count": 17
+        },
+        {
+          "word": "extraction",
+          "count": 11
+        },
+        {
+          "word": "bad",
+          "count": 10
+        }
+      ],
+      "Neutral": [
+        {
+          "word": "swedish",
+          "count": 48
+        },
+        {
+          "word": "years",
+          "count": 48
+        },
+        {
+          "word": "north",
+          "count": 44
+        },
+        {
+          "word": "ore",
+          "count": 43
+        },
+        {
+          "word": "iron",
+          "count": 38
+        },
+        {
+          "word": "buildings",
+          "count": 35
+        },
+        {
+          "word": "new",
+          "count": 33
+        },
+        {
+          "word": "plan",
+          "count": 28
+        },
+        {
+          "word": "project",
+          "count": 25
+        },
+        {
+          "word": "company",
+          "count": 22
+        }
+      ]
+    }
+  },
+  "words": {
+    "xp-top-bars": [
+      {
+        "word": "kiruna",
+        "count": 171
+      },
+      {
+        "word": "relocation",
+        "count": 125
+      },
+      {
+        "word": "sweden",
+        "count": 74
+      },
+      {
+        "word": "town",
+        "count": 71
+      },
+      {
+        "word": "church",
+        "count": 58
+      },
+      {
+        "word": "city",
+        "count": 52
+      },
+      {
+        "word": "mining",
+        "count": 49
+      },
+      {
+        "word": "moving",
+        "count": 41
+      },
+      {
+        "word": "swedish",
+        "count": 34
+      },
+      {
+        "word": "urban",
+        "count": 20
+      },
+      {
+        "word": "moved",
+        "count": 27
+      },
+      {
+        "word": "mine",
+        "count": 27
+      },
+      {
+        "word": "world",
+        "count": 20
+      },
+      {
+        "word": "arctic",
+        "count": 20
+      },
+      {
+        "word": "iron",
+        "count": 18
+      },
+      {
+        "word": "miles",
+        "count": 17
+      },
+      {
+        "word": "entire",
+        "count": 16
+      },
+      {
+        "word": "ore",
+        "count": 16
+      },
+      {
+        "word": "project",
+        "count": 16
+      },
+      {
+        "word": "landmark",
+        "count": 10
+      },
+      {
+        "word": "wooden",
+        "count": 12
+      },
+      {
+        "word": "historic",
+        "count": 12
+      },
+      {
+        "word": "rare",
+        "count": 9
+      },
+      {
+        "word": "earths",
+        "count": 9
+      },
+      {
+        "word": "ongoing",
+        "count": 13
+      }
+    ],
+    "xr-pos-words": [
+      {
+        "word": "amazing",
+        "count": 24
+      },
+      {
+        "word": "love",
+        "count": 18
+      },
+      {
+        "word": "beautiful",
+        "count": 17
+      },
+      {
+        "word": "best",
+        "count": 13
+      },
+      {
+        "word": "church",
+        "count": 13
+      },
+      {
+        "word": "safe",
+        "count": 13
+      },
+      {
+        "word": "moving",
+        "count": 11
+      },
+      {
+        "word": "incredible",
+        "count": 10
+      },
+      {
+        "word": "good",
+        "count": 10
+      },
+      {
+        "word": "wow",
+        "count": 9
+      }
+    ],
+    "xr-neg-words": [
+      {
+        "word": "tragedy",
+        "count": 3
+      },
+      {
+        "word": "fire",
+        "count": 2
+      },
+      {
+        "word": "church",
+        "count": 2
+      },
+      {
+        "word": "mine",
+        "count": 2
+      },
+      {
+        "word": "cost",
+        "count": 2
+      },
+      {
+        "word": "city",
+        "count": 2
+      },
+      {
+        "word": "kiruna",
+        "count": 2
+      },
+      {
+        "word": "move",
+        "count": 2
+      },
+      {
+        "word": "memories",
+        "count": 2
+      },
+      {
+        "word": "away",
+        "count": 2
+      }
+    ],
+    "xr-top-bars": [
+      {
+        "word": "kiruna",
+        "count": 58
+      },
+      {
+        "word": "church",
+        "count": 43
+      },
+      {
+        "word": "move",
+        "count": 30
+      },
+      {
+        "word": "town",
+        "count": 28
+      },
+      {
+        "word": "moving",
+        "count": 28
+      },
+      {
+        "word": "mine",
+        "count": 25
+      },
+      {
+        "word": "lkab",
+        "count": 25
+      },
+      {
+        "word": "amazing",
+        "count": 24
+      },
+      {
+        "word": "moved",
+        "count": 23
+      },
+      {
+        "word": "sweden",
+        "count": 20
+      },
+      {
+        "word": "old",
+        "count": 19
+      },
+      {
+        "word": "love",
+        "count": 18
+      },
+      {
+        "word": "beautiful",
+        "count": 17
+      },
+      {
+        "word": "home",
+        "count": 18
+      },
+      {
+        "word": "history",
+        "count": 13
+      },
+      {
+        "word": "city",
+        "count": 14
+      },
+      {
+        "word": "iron",
+        "count": 12
+      },
+      {
+        "word": "cost",
+        "count": 11
+      },
+      {
+        "word": "heritage",
+        "count": 9
+      },
+      {
+        "word": "miles",
+        "count": 9
+      },
+      {
+        "word": "ore",
+        "count": 8
+      },
+      {
+        "word": "dutch",
+        "count": 8
+      },
+      {
+        "word": "mammoet",
+        "count": 7
+      },
+      {
+        "word": "safe",
+        "count": 13
+      },
+      {
+        "word": "incredible",
+        "count": 10
+      }
+    ],
+    "rp-pos-words": [
+      {
+        "word": "love",
+        "count": 6
+      },
+      {
+        "word": "beautiful",
+        "count": 5
+      },
+      {
+        "word": "amazing",
+        "count": 4
+      },
+      {
+        "word": "incredible",
+        "count": 3
+      },
+      {
+        "word": "fascinating",
+        "count": 3
+      },
+      {
+        "word": "feat",
+        "count": 3
+      },
+      {
+        "word": "impressive",
+        "count": 2
+      },
+      {
+        "word": "stunning",
+        "count": 2
+      },
+      {
+        "word": "remarkable",
+        "count": 2
+      }
+    ],
+    "rp-neg-words": [
+      {
+        "word": "destructive",
+        "count": 5
+      },
+      {
+        "word": "torn",
+        "count": 4
+      },
+      {
+        "word": "forced",
+        "count": 3
+      },
+      {
+        "word": "environmentally",
+        "count": 3
+      },
+      {
+        "word": "hell",
+        "count": 3
+      },
+      {
+        "word": "swallowed",
+        "count": 2
+      },
+      {
+        "word": "suffer",
+        "count": 2
+      },
+      {
+        "word": "destroyed",
+        "count": 2
+      },
+      {
+        "word": "lose",
+        "count": 2
+      }
+    ],
+    "rp-top-bars": [
+      {
+        "word": "kiruna",
+        "count": 99
+      },
+      {
+        "word": "sweden",
+        "count": 86
+      },
+      {
+        "word": "church",
+        "count": 44
+      },
+      {
+        "word": "town",
+        "count": 41
+      },
+      {
+        "word": "city",
+        "count": 31
+      },
+      {
+        "word": "mine",
+        "count": 24
+      },
+      {
+        "word": "relocated",
+        "count": 24
+      },
+      {
+        "word": "northern",
+        "count": 23
+      },
+      {
+        "word": "entire",
+        "count": 21
+      },
+      {
+        "word": "swedish",
+        "count": 20
+      },
+      {
+        "word": "mining",
+        "count": 19
+      },
+      {
+        "word": "building",
+        "count": 16
+      },
+      {
+        "word": "moved",
+        "count": 15
+      },
+      {
+        "word": "relocation",
+        "count": 15
+      },
+      {
+        "word": "iron",
+        "count": 14
+      },
+      {
+        "word": "miles",
+        "count": 13
+      },
+      {
+        "word": "ore",
+        "count": 13
+      },
+      {
+        "word": "expansion",
+        "count": 12
+      },
+      {
+        "word": "moving",
+        "count": 10
+      },
+      {
+        "word": "old",
+        "count": 9
+      },
+      {
+        "word": "relocating",
+        "count": 9
+      },
+      {
+        "word": "arctic",
+        "count": 8
+      },
+      {
+        "word": "ground",
+        "count": 8
+      },
+      {
+        "word": "underneath",
+        "count": 8
+      },
+      {
+        "word": "year",
+        "count": 8
+      }
+    ],
+    "rr-top-bars": [
+      {
+        "word": "kiruna",
+        "count": 164
+      },
+      {
+        "word": "mine",
+        "count": 156
+      },
+      {
+        "word": "sweden",
+        "count": 154
+      },
+      {
+        "word": "town",
+        "count": 127
+      },
+      {
+        "word": "church",
+        "count": 120
+      },
+      {
+        "word": "city",
+        "count": 119
+      },
+      {
+        "word": "mining",
+        "count": 100
+      },
+      {
+        "word": "move",
+        "count": 93
+      },
+      {
+        "word": "people",
+        "count": 82
+      },
+      {
+        "word": "moving",
+        "count": 81
+      },
+      {
+        "word": "moved",
+        "count": 77
+      },
+      {
+        "word": "north",
+        "count": 68
+      },
+      {
+        "word": "years",
+        "count": 63
+      },
+      {
+        "word": "northern",
+        "count": 55
+      },
+      {
+        "word": "swedish",
+        "count": 55
+      },
+      {
+        "word": "live",
+        "count": 41
+      },
+      {
+        "word": "winter",
+        "count": 50
+      },
+      {
+        "word": "ore",
+        "count": 48
+      },
+      {
+        "word": "ice",
+        "count": 48
+      },
+      {
+        "word": "lithium",
+        "count": 48
+      },
+      {
+        "word": "iron",
+        "count": 47
+      },
+      {
+        "word": "buildings",
+        "count": 36
+      },
+      {
+        "word": "train",
+        "count": 40
+      },
+      {
+        "word": "lights",
+        "count": 36
+      },
+      {
+        "word": "reindeer",
+        "count": 35
+      }
+    ]
+  },
+  "tables": {
+    "xrTagCounts": [
+      {
+        "topic": "Question_Curiosity",
+        "count": 153
+      },
+      {
+        "topic": "Religious_Discussion",
+        "count": 101
+      },
+      {
+        "topic": "Mining_Mineral",
+        "count": 79
+      },
+      {
+        "topic": "Comparison",
+        "count": 67
+      },
+      {
+        "topic": "Positive_Reaction",
+        "count": 48
+      },
+      {
+        "topic": "Engineering_Reaction",
+        "count": 44
+      },
+      {
+        "topic": "Cultural_Heritage",
+        "count": 20
+      },
+      {
+        "topic": "Kiruna_Relocation",
+        "count": 20
+      },
+      {
+        "topic": "Cost_Question",
+        "count": 20
+      },
+      {
+        "topic": "Engineering_Move",
+        "count": 19
+      },
+      {
+        "topic": "Sami_Indigenous",
+        "count": 17
+      },
+      {
+        "topic": "Distance_Location",
+        "count": 15
+      }
+    ],
+    "xrTagSent": [
+      {
+        "topic": "Positive_Reaction",
+        "total": 54,
+        "positive": 52,
+        "negative": 0,
+        "neutral": 2
+      },
+      {
+        "topic": "Engineering_Reaction",
+        "total": 44,
+        "positive": 14,
+        "negative": 2,
+        "neutral": 28
+      },
+      {
+        "topic": "Engineering_Move",
+        "total": 19,
+        "positive": 6,
+        "negative": 2,
+        "neutral": 11
+      },
+      {
+        "topic": "Cultural_Heritage",
+        "total": 20,
+        "positive": 3,
+        "negative": 0,
+        "neutral": 17
+      },
+      {
+        "topic": "Mining_Mineral",
+        "total": 79,
+        "positive": 10,
+        "negative": 2,
+        "neutral": 67
+      },
+      {
+        "topic": "Religious_Discussion",
+        "total": 101,
+        "positive": 7,
+        "negative": 3,
+        "neutral": 91
+      },
+      {
+        "topic": "Comparison",
+        "total": 67,
+        "positive": 14,
+        "negative": 1,
+        "neutral": 52
+      },
+      {
+        "topic": "Question_Curiosity",
+        "total": 153,
+        "positive": 2,
+        "negative": 1,
+        "neutral": 150
+      },
+      {
+        "topic": "Sami_Indigenous",
+        "total": 17,
+        "positive": 1,
+        "negative": 2,
+        "neutral": 14
+      },
+      {
+        "topic": "Distance_Location",
+        "total": 15,
+        "positive": 6,
+        "negative": 1,
+        "neutral": 8
+      }
+    ],
+    "xrViewTag": [
+      {
+        "topic": "Kiruna_Tourism",
+        "views": 708
+      },
+      {
+        "topic": "Church_Building",
+        "views": 486
+      },
+      {
+        "topic": "Sweden_Dutch",
+        "views": 478
+      },
+      {
+        "topic": "Sweden_Context",
+        "views": 433
+      },
+      {
+        "topic": "Move_Reaction",
+        "views": 341
+      },
+      {
+        "topic": "Distance_Location",
+        "views": 306
+      },
+      {
+        "topic": "Cost_Question",
+        "views": 265
+      },
+      {
+        "topic": "Engineering_Technical",
+        "views": 261
+      },
+      {
+        "topic": "Cultural_Heritage",
+        "views": 242
+      },
+      {
+        "topic": "Engineering_Move",
+        "views": 237
+      },
+      {
+        "topic": "Heritage_Value",
+        "views": 233
+      },
+      {
+        "topic": "Kiruna_Relocation",
+        "views": 217
+      }
+    ],
+    "rpSubData": [
+      {
+        "subreddit": "r/europe",
+        "count": 13
+      },
+      {
+        "subreddit": "r/pics",
+        "count": 9
+      },
+      {
+        "subreddit": "r/interestingasfuck",
+        "count": 9
+      },
+      {
+        "subreddit": "r/sweden",
+        "count": 7
+      },
+      {
+        "subreddit": "r/urbanplanning",
+        "count": 6
+      },
+      {
+        "subreddit": "r/CityPorn",
+        "count": 6
+      },
+      {
+        "subreddit": "r/Damnthatsinteresting",
+        "count": 6
+      },
+      {
+        "subreddit": "r/environment",
+        "count": 4
+      },
+      {
+        "subreddit": "r/TillSverige",
+        "count": 4
+      },
+      {
+        "subreddit": "r/architecture",
+        "count": 3
+      }
+    ],
+    "rrTopicData": {
+      "Relocation": {
+        "total": 252,
+        "positive": 25,
+        "negative": 145,
+        "neutral": 82,
+        "compound": -0.315
+      },
+      "Place name": {
+        "total": 215,
+        "positive": 59,
+        "negative": 17,
+        "neutral": 139,
+        "compound": 0.16
+      },
+      "Mining/Industry": {
+        "total": 149,
+        "positive": 22,
+        "negative": 36,
+        "neutral": 91,
+        "compound": -0.082
+      },
+      "Climate/Nature": {
+        "total": 142,
+        "positive": 52,
+        "negative": 25,
+        "neutral": 65,
+        "compound": 0.111
+      },
+      "Tourism": {
+        "total": 78,
+        "positive": 31,
+        "negative": 6,
+        "neutral": 41,
+        "compound": 0.282
+      },
+      "Sami Culture": {
+        "total": 36,
+        "positive": 12,
+        "negative": 3,
+        "neutral": 21,
+        "compound": 0.25
+      },
+      "Aerospace": {
+        "total": 29,
+        "positive": 8,
+        "negative": 6,
+        "neutral": 15,
+        "compound": 0.073
+      },
+      "N. Sweden Life": {
+        "total": 6,
+        "positive": 5,
+        "negative": 0,
+        "neutral": 1,
+        "compound": 0.512
+      }
+    }
+  }
+}

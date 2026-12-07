@@ -59,8 +59,6 @@
         white-space: nowrap;
       }
 
-
-
       .yb-filter-btn:hover { border-color: var(--g3); background: var(--g6); }
       .yb-filter-btn.open { border-color: var(--b); background: var(--g6); }
       .yf-dot { width: 14px; height: 14px; border-radius: 50%; background: var(--g4); flex-shrink: 0; transition: background .2s var(--ease); }

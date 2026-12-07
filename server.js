@@ -1,6 +1,8 @@
+import { loadArchiveData } from "./lib/archive-data.mjs";
+import { routeState } from "./lib/route-state.mjs";
 import express from "express";
 import {
-  PUBLIC_DIR, INDEX_FILE, PORT, RAW_ARK_API_KEY, ARK_API_KEY,
+  PUBLIC_DIR, INDEX_FILE, PORT, ARK_API_KEY,
   ARK_BASE_URL, MODEL, MAX_ARCHIVE_HITS, MAX_SOURCE_CARDS
 } from "./server/config.js";
 import { normalizeWhitespace, uniqueBy, getSourceTargetKey } from "./server/shared.js";
@@ -14,8 +16,26 @@ import {
   getErrorMessage, generateArchiveHitAnswer, generateArchiveEnhancedAnswer, generateAnswer
 } from "./server/answer.js";
 
+const routes = routeState("http://archive.local/", (await loadArchiveData()).inside.RANGE);
 const app = express();
 app.use(express.json({ limit: "1mb" }));
+app.use('/api', (req, res, next) => {
+  const endpoint = req.path.toLowerCase().replace(/\/$/, '');
+  if (req.method !== 'POST' || !['/chat','/archive-answer','/weak-web-search'].includes(endpoint)) return next();
+  if (typeof req.body?.question !== 'string' || !req.body.question.trim() || req.body.question.length > 4000) {
+    return res.status(400).json({error:'Question must be a non-empty string of at most 4000 characters.'});
+  }
+  if (req.body.history !== undefined && (!Array.isArray(req.body.history) || req.body.history.length > 48 ||
+      req.body.history.some(turn => !turn || !['user','assistant'].includes(turn.role) || typeof turn.text !== 'string' || turn.text.length > 12000))) {
+    return res.status(400).json({error:'History must contain at most 48 user/assistant turns with text of at most 12000 characters.'});
+  }
+  if (req.body.sources !== undefined && (!Array.isArray(req.body.sources) || req.body.sources.length > MAX_SOURCE_CARDS ||
+      req.body.sources.some(source => !source || typeof source !== 'object' || Array.isArray(source)))) {
+    return res.status(400).json({error:`Sources must contain at most ${MAX_SOURCE_CARDS} source objects.`});
+  }
+  next();
+});
+
 app.use(express.static(PUBLIC_DIR, { index: false }));
 
 app.get("/api/health", (_req, res) => {
@@ -26,8 +46,6 @@ app.get("/api/health", (_req, res) => {
     hasArkKey: Boolean(ARK_API_KEY),
     hasArkModel: Boolean(MODEL),
     arkBaseUrl: ARK_BASE_URL || null,
-    arkKeyHasWhitespace: /\s/.test(RAW_ARK_API_KEY),
-    arkKeyLooksLikeArkKey: /^ark-[A-Za-z0-9-]+$/.test(ARK_API_KEY),
     archiveChunks: archiveChunkCount()
   });
 });
@@ -35,9 +53,6 @@ app.get("/api/health", (_req, res) => {
 app.post("/api/weak-web-search", async (req, res) => {
   const question = normalizeWhitespace(req.body?.question || "");
 
-  if (!question) {
-    return res.status(400).json({ error: "Question is required." });
-  }
 
   try {
     const sources = await searchWeakWeb(question);
@@ -59,9 +74,6 @@ app.post("/api/archive-answer", async (req, res) => {
   const history = Array.isArray(req.body?.history) ? req.body.history : [];
   const sources = Array.isArray(req.body?.sources) ? req.body.sources : [];
 
-  if (!question) {
-    return res.status(400).json({ error: "Question is required." });
-  }
 
   try {
     const result = await generateArchiveEnhancedAnswer(question, history, sources);
@@ -85,11 +97,7 @@ app.post("/api/archive-answer", async (req, res) => {
       error_detail: errorMessage || undefined,
       answer: buildProvidedArchiveAnswer(
         question,
-        safeSources,
-        errorMessage
-          ? `The live model request failed (${errorMessage}), so this is a local archive fallback.`
-          : "The live model request failed, so this is a local archive fallback."
-      ),
+        safeSources),
       sources: safeSources.map(stripSourceAnswerText),
       mode: "archive-fallback",
       used_ai: false
@@ -101,9 +109,6 @@ app.post("/api/chat", async (req, res) => {
   const question = normalizeWhitespace(req.body?.question || "");
   const history = Array.isArray(req.body?.history) ? req.body.history : [];
 
-  if (!question) {
-    return res.status(400).json({ error: "Question is required." });
-  }
 
   try {
     const archiveHits = searchArchive(question, MAX_ARCHIVE_HITS);
@@ -140,11 +145,7 @@ app.post("/api/chat", async (req, res) => {
       error_detail: errorMessage || undefined,
       answer: buildArchiveOnlyAnswer(
         question,
-        archiveHits,
-        errorMessage
-          ? `The live model request failed (${errorMessage}), so this is a local archive fallback.`
-          : "The live model request failed, so this is a local archive fallback."
-      ),
+        archiveHits),
       sources: archiveHits.map(toArchiveSource).slice(0, MAX_SOURCE_CARDS),
       mode: "archive-fallback",
       used_ai: false
@@ -152,8 +153,19 @@ app.post("/api/chat", async (req, res) => {
   }
 });
 
-app.get("*", (_req, res) => {
+app.use('/api', (_req, res) => res.status(404).json({error:'Unknown API endpoint.'}));
+app.get('*', (req, res) => {
+  const url = new URL(req.originalUrl, 'http://archive.local');
+  if (!routes.isKnown(url)) return res.status(404).send('Not found.');
+  const canonical = routes.format(routes.parse(url));
+  if (canonical !== req.originalUrl) return res.redirect(308, canonical);
   res.sendFile(INDEX_FILE);
+});
+app.use((error, _req, res, _next) => {
+  if (error.type === 'entity.parse.failed') return res.status(400).json({error:'Invalid JSON request body.'});
+  if (error.type === 'entity.too.large') return res.status(413).json({error:'Request body is too large.'});
+  console.error(error);
+  res.status(500).json({error:'Internal server error.'});
 });
 
 

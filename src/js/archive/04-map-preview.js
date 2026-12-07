@@ -1,12 +1,12 @@
 /* ── Timeline Overview: sliding density-bar rail ──────────────── */
-const TL2OV_START    = 1900;
-const TL2OV_END      = 2035;
+const TL2OV_START    = ARCHIVE_RANGE.start;
+const TL2OV_END      = ARCHIVE_RANGE.end;
 const TL2OV_SPAN     = TL2OV_END - TL2OV_START;
 const TL2OV_PAD      = 6;
 const TL2OV_ZOOM_WIN = 28;
 const TL2OV_BAR_MIN  = 3;
 const TL2OV_BAR_MAX  = 32;
-const TL2OV_ANCHORS  = [1900, 1950, 2000, 2035];
+const TL2OV_ANCHORS  = [ARCHIVE_RANGE.start, 1950, 2000, ARCHIVE_RANGE.end];
 
 let _tl2ovRailW    = 0;
 let _tl2ovActiveId = null;
@@ -241,26 +241,26 @@ function flashGalleryMapMarker(id){
 }
 
 function buildMapPopupHtml(ev,filtered){
-  const tagsHtml=(ev.tags||[]).map(t=>`<span class="popup-expand-tag">${t}</span>`).join('');
+  const tagsHtml=(ev.tags||[]).map(t=>`<span class="popup-expand-tag">${window.KirunaText.escape(t)}</span>`).join('');
   const stakeholders=ev.stakeholders||((ev.sources||[]).map(s=>s.t.split(/[,.(]/)[0].trim()).filter(Boolean));
-  const stakeholdersHtml=stakeholders.length?`<div class="popup-stakeholder-label">Stakeholders</div><div class="popup-stakeholders-row">${stakeholders.map(s=>`<span class="popup-stakeholder-pill">${s}</span>`).join('')}</div>`:'';
+  const stakeholdersHtml=stakeholders.length?`<div class="popup-stakeholder-label">Stakeholders</div><div class="popup-stakeholders-row">${stakeholders.map(s=>`<span class="popup-stakeholder-pill">${window.KirunaText.escape(s)}</span>`).join('')}</div>`:'';
   const related=relatedMapEvents(ev,filtered);
-  const relatedHtml=related.length?`<div class="popup-related"><div class="popup-related-heading">Related by topic</div>${related.map(({event,topic})=>`<button class="popup-related-link" type="button" onclick="event.stopPropagation();window._selectEv(${event.id})"><span>${event.year} · ${event.title}</span><small>${topic} →</small></button>`).join('')}</div>`:'';
+  const relatedHtml=related.length?`<div class="popup-related"><div class="popup-related-heading">Related by topic</div>${related.map(({event,topic})=>`<button class="popup-related-link" type="button" onclick="event.stopPropagation();window._selectEv(${event.id})"><span>${event.year} · ${window.KirunaText.escape(event.title)}</span><small>${window.KirunaText.escape(topic)} →</small></button>`).join('')}</div>`:'';
   const pid=`ppx-${ev.id}`;
   return `
 <div class="popup-inner">
   <div class="popup-yr">${ev.year} · ${CL[ev.cat]}</div>
-  <div class="popup-title">${ev.title}</div>
-  <div class="popup-cat">${ev.loc||ev.docType||''}</div>
-  <div class="popup-short-desc">${ev.desc}</div>
+  <div class="popup-title">${window.KirunaText.escape(ev.title)}</div>
+  <div class="popup-cat">${window.KirunaText.escape(ev.loc||ev.docType||'')}</div>
+  <div class="popup-short-desc">${window.KirunaText.escape(ev.desc)}</div>
   ${relatedHtml}
 </div>
 <div class="popup-expand" id="${pid}">
   <div class="popup-expand-inner">
-    <div class="popup-expand-desc">${ev.desc}</div>
+    <div class="popup-expand-desc">${window.KirunaText.escape(ev.desc)}</div>
     <div class="popup-expand-loc">
       <span style="font-size:14px;flex-shrink:0">◎</span>
-      <div><div class="popup-expand-loc-name">${ev.docType||ev.loc}</div><div class="popup-expand-loc-coords">${ev.coords}</div></div>
+      <div><div class="popup-expand-loc-name">${window.KirunaText.escape(ev.docType||ev.loc)}</div><div class="popup-expand-loc-coords">${ev.coords}</div></div>
     </div>
     ${stakeholdersHtml}
     <div class="popup-expand-tags">${tagsHtml}</div>

@@ -1,17 +1,39 @@
+import { spawnSync } from "node:child_process";
+import { fileURLToPath } from "node:url";
 import { mkdir, readdir, readFile, writeFile } from "node:fs/promises";
+import { loadArchiveData, archiveSummary } from "../lib/archive-data.mjs";
 import { loadArchiveChunks } from "../server/archive.js";
 
 const sourceRoot = new URL("../src/js/", import.meta.url);
 const output = new URL("../public/js/generated/", import.meta.url);
 await mkdir(output, { recursive: true });
+const data = await loadArchiveData();
+const summary = archiveSummary(data);
+const template = await readFile(new URL("../src/index.html", import.meta.url), "utf8");
+const html = template.replace(/\{\{archive\.(\w+)\}\}/g, (_match, key) => {
+  if (!Object.hasOwn(summary, key)) throw new Error(`Unknown archive summary field: ${key}`);
+  return String(summary[key]);
+});
+await writeFile(new URL("../public/index.html", import.meta.url), html);
+
+await writeFile(new URL("data.js", output), `window.KirunaArchiveData=${JSON.stringify(data.inside)};\nwindow.KirunaOutsideData=${JSON.stringify(data.outside)};\nwindow.KirunaDiscourseData=${JSON.stringify(data.discourse)};\n`);
+
 
 for (const name of ["archive", "chat", "discourse", "timeline", "outside-map", "gallery"]) {
   const source = new URL(`${name}/`, sourceRoot);
   const parts = (await readdir(source)).filter(file => /^\d\d-.*\.js$/.test(file)).sort();
   if (!parts.length) throw new Error(`No source parts for ${name}`);
   const code = (await Promise.all(parts.map(file => readFile(new URL(file, source), "utf8")))).join("");
-  await writeFile(new URL(`${name}.js`, output), code);
+  const file = new URL(`${name}.js`, output);
+  await writeFile(file, code);
+  const check = spawnSync(process.execPath, ["--check", fileURLToPath(file)], {encoding:"utf8"});
+  if (check.status !== 0) throw new Error(check.stderr || `Invalid JavaScript bundle: ${name}`);
 }
+
+// Keep legacy data URLs usable for already-open/cached pages; JSON remains the only source.
+await writeFile(new URL("../public/js/archive-data.js", import.meta.url), `// Generated compatibility asset. Edit data/inside.json.\nwindow.KirunaArchiveData=${JSON.stringify(data.inside)};\n`);
+const legacyOutside = {...data.outside, RAW:data.outside.DOCS.map(doc => [doc.rawDate,doc.title,doc.actor,doc.field,doc.label,doc.desc,doc.hasImg,doc.id])};
+await writeFile(new URL("../public/js/outside-data.js", import.meta.url), `// Generated compatibility asset. Edit data/outside.json.\nwindow.KirunaOutsideData=${JSON.stringify(legacyOutside)};\n`);
 
 const entries = (await loadArchiveChunks()).map(({headingTokens, bodyTokens, ...entry}) => entry);
 await writeFile(new URL("archive-index.js", output), `window.KirunaArchiveIndex=${JSON.stringify(entries)};\n`);

@@ -42,42 +42,15 @@
 }
 
 /* ── Smooth compose expand / collapse for mobile ── */
-/* When animating geometry, we add .chat-panel-animating to enable geometric transitions */
-#chat-panel.chat-panel-animating{
-  will-change:left,top,width,height,border-radius,box-shadow;
-  transition:
-    left .38s cubic-bezier(.32,.72,0,1),
-    top .38s cubic-bezier(.32,.72,0,1),
-    width .38s cubic-bezier(.32,.72,0,1),
-    height .38s cubic-bezier(.32,.72,0,1),
-    border-radius .38s cubic-bezier(.32,.72,0,1),
-    box-shadow .38s cubic-bezier(.32,.72,0,1),
-    opacity .28s cubic-bezier(.22,1,.36,1),
-    transform .32s cubic-bezier(.22,1,.36,1),
-    visibility 0s linear 0s !important;
-}
-/* Compose-expand: panel snaps to full screen with animation */
-html.phone-app.chat-compose-expanding #chat-panel,
-html.phone-app.chat-compose-active:not(.chat-compose-collapsing) #chat-panel{
-  left:0!important;
-  top:0!important;
-  width:100%!important;
-  max-width:none!important;
-  height:var(--chat-live-vh-px,100svh)!important;
-  max-height:none!important;
-  border-color:transparent!important;
-  border-radius:0!important;
-  box-shadow:none!important;
-  transform:none!important;
-}
-/* Compose-collapsing: going back to float — geometry comes from JS inline styles */
-html.phone-app.chat-compose-collapsing #chat-panel{
-  border-radius:20px!important;
-  border-color:var(--chat-panel-border)!important;
-}
 
-/* Fade-in the chat hero when compose exits */
-html.phone-app:not(.chat-compose-active):not(.chat-compose-expanding) #page-chat .chat-page-hero{
+
+/* Compose-expand: panel snaps to full screen with animation */
+
+/* Compose-collapsing: going back to float — geometry comes from JS inline styles */
+
+
+/* Retain the existing override weight after removing the retired compose-state exclusions. */
+html.phone-app.phone-app.phone-app #page-chat .chat-page-hero{
   animation:chatHeroFadeIn .32s cubic-bezier(.22,1,.36,1) both;
 }
 @keyframes chatHeroFadeIn{

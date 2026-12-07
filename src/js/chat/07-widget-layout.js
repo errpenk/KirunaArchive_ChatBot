@@ -122,7 +122,6 @@
   }
 
   function positionPanel(){
-    if(document.documentElement.classList.contains('chat-compose-active')) return;
     const viewport=getVisualViewportMetrics();
     const adaptive=isAdaptiveTouchChatLayout();
     const keyboardLikelyOpen=adaptive && !!getFocusedChatInput() && (window.innerHeight-viewport.height>120);
@@ -205,7 +204,6 @@
     state.panelOpen=true;
     document.documentElement.classList.add('chat-widget-open');
     acknowledgeChatFabNotice();
-    syncChatComposeViewportVars(false);
     positionPanel();
     preparePanelOpenAnimation();
     els.panel.classList.add('open');
@@ -223,7 +221,6 @@
     const shouldAnimate=state.panelOpen&&preparePanelCloseAnimation();
     state.panelOpen=false;
     document.documentElement.classList.remove('chat-widget-open');
-    exitChatComposeMode();
     els.panel.classList.remove('open');
     els.fab.classList.remove('open');
     els.panel.classList.remove('chat-empty-overlap-hidden');

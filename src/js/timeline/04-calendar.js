@@ -43,11 +43,11 @@ function animateStaggerIn(nodes, opts = {}){
 }
 
 function formatEventDate(ev){
-  return ev.dateLabel || formatDateLabelFromParts(ev.year, ev.month || 1, ev.day || 1, ev.datePrecision || 'year');
+  return ev.dateLabel;
 }
 
 const BLOCK_SIZE = 35;
-let cpYear = 1900;
+let cpYear = YR_MIN;
 let cpSel = null;
 let cpActiveId = null;
 let lastCalBlockStart = null;
@@ -161,7 +161,7 @@ function renderCalPage(dir){
     _animCellContent(cell, container => {
       let evHtml = '';
       evs.slice(0,2).forEach(ev => {
-        evHtml += `<span class="cp-ev-tag" style="color:${CC[ev.cat]}">${ev.title.split(' ').slice(0,4).join(' ')}</span>`;
+        evHtml += `<span class="cp-ev-tag" style="color:${CC[ev.cat]}">${window.KirunaText.escape(ev.title.split(' ').slice(0,4).join(' '))}</span>`;
       });
       if(evs.length > 2) evHtml += `<span class="cp-more">+${evs.length - 2} more</span>`;
 
@@ -242,9 +242,9 @@ function renderCpeList(evs, sel){
       <div class="cpe-ev-row">
         <div class="cpe-ev-d" style="background:${CC[ev.cat]}"></div>
         <div class="cpe-ev-main">
-          <div class="cpe-ev-title">${ev.title}${ev.featured ? '<span class="cpe-ev-feat">★ Featured</span>' : ''}</div>
+          <div class="cpe-ev-title">${window.KirunaText.escape(ev.title)}${ev.featured ? '<span class="cpe-ev-feat">★ Featured</span>' : ''}</div>
           <div class="cpe-ev-meta">${ev.year} · ${CL[ev.cat]}</div>
-          <div class="cpe-ev-desc">${ev.desc}</div>
+          <div class="cpe-ev-desc">${window.KirunaText.escape(ev.desc)}</div>
         </div>
       </div>
     </div>

@@ -64,15 +64,15 @@ test("external engine search opens only after consent and keeps the original que
 
 test("static chat indexes every shared record and retrieves page statistics and chart values without an API", async () => {
   const context = {window: {}};
-  for (const file of ['archive-data.js', 'outside-data.js', 'generated/archive-index.js']) {
+  for (const file of ['generated/data.js', 'generated/archive-index.js']) {
     vm.runInNewContext(await readFile(new URL('../public/js/' + file, import.meta.url), 'utf8'), context);
   }
   const entries = context.window.KirunaArchiveIndex;
   for (const event of context.window.KirunaArchiveData.EVENTS) {
     assert.ok(entries.some(entry => entry.sourceType === 'event' && entry.eventId === event.id), event.title);
   }
-  for (const row of context.window.KirunaOutsideData.RAW) {
-    assert.ok(entries.some(entry => entry.sourceType === 'outside-doc' && entry.docIdx === row[7]), row[1]);
+  for (const row of context.window.KirunaOutsideData.DOCS) {
+    assert.ok(entries.some(entry => entry.sourceType === 'outside-doc' && entry.docIdx === row.id), row.title);
   }
   const index = createArchiveIndex(entries);
   const serverIndex = await loadArchiveChunks();
@@ -154,19 +154,19 @@ test("module URLs round-trip and reject unsupported route values", async()=>{
 
 test("shared archive records keep fixed IDs across views", async()=>{
   const context={window:{}};
-  vm.runInNewContext(await readFile(new URL('../public/js/archive-data.js',import.meta.url),'utf8'),context);
-  vm.runInNewContext(await readFile(new URL('../public/js/outside-data.js',import.meta.url),'utf8'),context);
-  const {CORE_EVENTS,DOCS,EVENTS}=context.window.KirunaArchiveData;
+  vm.runInNewContext(await readFile(new URL('../public/js/generated/data.js',import.meta.url),'utf8'),context);
+  const {EVENTS}=context.window.KirunaArchiveData;
   const ids=EVENTS.map(event=>event.id);
-  const outsideIds=context.window.KirunaOutsideData.RAW.map(row=>row[7]);
+  const outsideIds=context.window.KirunaOutsideData.DOCS.map(row=>row.id);
   assert.equal(new Set(ids).size,ids.length);
-  assert.equal(EVENTS.length,CORE_EVENTS.length+DOCS.length);
+  assert.ok(EVENTS.some(event=>event.kind==='event'));
+  assert.ok(EVENTS.some(event=>event.kind==='document'));
   assert.equal(new Set(outsideIds).size,outsideIds.length);
-  assert.equal(DOCS.find(event=>event.id===114)?.title,'Adjusted development plan (47)');
+  assert.equal(EVENTS.find(event=>event.id===114)?.title,'Adjusted development plan (47)');
   assert.equal(outsideIds[3],4);
   for(const file of ['index.html','timeline.html']){
     const html=await readFile(new URL('../public/'+file,import.meta.url),'utf8');
-    assert.match(html,/js\/archive-data\.js/);
+    assert.match(html,/js\/generated\/data\.js/);
   }
 });
 
@@ -195,6 +195,26 @@ test("split archive data is available to chat", async () => {
     }
     assert.equal(health?.ok, true);
     assert.ok(health.archiveChunks >= 100);
+    for (const body of [{question:{text:'Kiruna'}},{question:'Kiruna',history:[null]},{question:'Kiruna',sources:[null]}]) {
+      const invalid = await fetch(`http://127.0.0.1:${port}/api/chat`, {
+        method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify(body)
+      });
+      assert.equal(invalid.status,400);
+    }
+    for (const endpoint of ['/api/chat/','/API/CHAT']) {
+      const invalid = await fetch(`http://127.0.0.1:${port}${endpoint}`, {
+        method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({question:{text:'Kiruna'}})
+      });
+      assert.equal(invalid.status,400);
+    }
+    const unknownApi = await fetch(`http://127.0.0.1:${port}/api/no-such-endpoint`);
+    assert.equal(unknownApi.status,404);
+    assert.match(unknownApi.headers.get('content-type'), /application\/json/);
+    assert.equal((await fetch(`http://127.0.0.1:${port}/no-such-page`)).status,404);
+    const canonical = await fetch(`http://127.0.0.1:${port}/discourse`,{redirect:'manual'});
+    assert.equal(canonical.status,308);
+    assert.equal(canonical.headers.get('location'),'/discourse/x/posts');
+
 
     const mapPage = await fetch(`http://127.0.0.1:${port}/map`);
     assert.equal(mapPage.status, 200);
@@ -327,6 +347,7 @@ test("discourse entrypoint avoids regex syntax unsupported by older iPad Safari"
 test("discourse keeps Chart.js animation fields needed by color interpolation", async () => {
   const animation = {duration: 1000, type: undefined, fn: undefined, delay: 0};
   const context = {
+    window:{KirunaDiscourseData:{}},
     Chart: {defaults: {font: {}, animation}, overrides: {pie: {}, doughnut: {}}},
     document: {getElementById() {throw new Error('stop after chart configuration');}}
   };
