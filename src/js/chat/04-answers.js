@@ -39,7 +39,7 @@
 
   async function requestAssistantPayload(endpoint,body){
     const controller=new AbortController();
-    const timer=setTimeout(()=>controller.abort(),12000);
+    const timer=setTimeout(()=>controller.abort(),30000);
     try{
       const response=await fetch(endpoint,{
         method:'POST',
