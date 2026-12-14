@@ -165,16 +165,33 @@
     // ─── Card Viewport Logic ───────────────────────────
     function initCardDrag() {
       const vp = document.getElementById("cards-vp");
-      let dragging = false, startX = 0, startScroll = 0;
+      let drag = null;
 
       vp.addEventListener("mousedown", e => {
         if (e.button !== 0) return;
-        dragging = true; startX = e.clientX; startScroll = vp.scrollLeft;
+        const front = e.target.closest(".card-front");
+        drag = { front, x: e.clientX, y: e.clientY, left: vp.scrollLeft, top: front?.scrollTop, axis: null };
         vp.classList.add("dragging");
         document.body.style.userSelect = "none";
       });
-      window.addEventListener("mousemove", e => { if (dragging) vp.scrollLeft = startScroll - (e.clientX - startX); });
-      window.addEventListener("mouseup", () => { dragging = false; vp.classList.remove("dragging"); document.body.style.userSelect = ""; });
+      window.addEventListener("mousemove", e => {
+        if (!drag) return;
+        const dx = e.clientX - drag.x, dy = e.clientY - drag.y;
+        if (!drag.axis) {
+          if (Math.hypot(dx, dy) <= 5) return;
+          drag.axis = drag.front && Math.abs(dy) > Math.abs(dx) ? "y" : "x";
+        }
+        if (drag.axis === "y") drag.front.scrollTop = drag.top - dy;
+        else vp.scrollLeft = drag.left - dx;
+      });
+      function endDrag() {
+        if (!drag) return;
+        drag = null;
+        vp.classList.remove("dragging");
+        document.body.style.userSelect = "";
+      }
+      window.addEventListener("mouseup", endDrag);
+      window.addEventListener("blur", endDrag);
       vp.addEventListener("scroll", checkCardViewportStates, {passive: true});
     }
 

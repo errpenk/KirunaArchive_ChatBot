@@ -1,0 +1,102 @@
+/* The header aligns with the right edge of the 780px title column. */
+.chat-page-guide{
+  --guide-duration:3s;
+  --guide-ink:#426886;
+  --guide-ease:cubic-bezier(.22,1,.36,1);
+  position:absolute;
+  right:max(0px,calc(50% - 390px));
+  top:0;
+  width:min(360px,100% - 325px);
+  color:var(--b);
+}
+.chat-page-copy{min-height:116px}
+.board-expanded .chat-page-guide{visibility:hidden}
+.guide-header,.guide-controls{display:flex;align-items:center}
+.guide-header{height:12px;gap:14px;color:var(--guide-ink)}
+.guide-label{
+  height:26px;
+  font:500 11px/12px ui-monospace,Menlo,monospace;
+  letter-spacing:.02em;
+  color:#768797;
+}
+.guide-label b{color:#293e51;font-weight:600}
+.guide-controls button{
+  position:relative;
+  width:30px;
+  height:26px;
+  border-radius:4px;
+}
+.guide-header button:focus-visible{outline:2px solid currentColor;outline-offset:-2px}
+.guide-controls button::before,
+.guide-controls button[aria-current]::after{
+  content:"";
+  position:absolute;
+  inset:calc(50% - 1.5px) 3px auto;
+  height:3px;
+  border-radius:3px;
+  background:#dce4ec;
+}
+.guide-controls button[aria-current]::before,
+.guide-controls button:hover::before{background:#a7bbce}
+.guide-controls button[aria-current]::after{
+  background:currentColor;
+  transform-origin:left;
+  animation:guideProgress var(--guide-duration) linear both;
+}
+.guide-step{animation:guideReveal var(--guide-duration) var(--guide-ease) both}
+.guide-step h2{
+  margin:11px 0 5px;
+  font:400 26px/1.18 var(--chat-display);
+  letter-spacing:-.025em;
+}
+.guide-step p{font:400 13px/1.4 var(--sans);color:#586474;letter-spacing:-.01em}
+.guide-example{
+  margin-top:10px;
+  font:400 17px/1.4 Georgia,serif;
+  letter-spacing:-.01em;
+}
+.guide-query{font-style:italic}
+.guide-query span span{animation:guideType .08s calc(.23s + var(--letter)*.05s) both}
+.guide-source,.guide-return{color:var(--guide-ink)}
+.guide-source span{
+  background:linear-gradient(currentColor,currentColor) left bottom / 100% 1px no-repeat;
+  padding-bottom:2px;
+  animation:guideUnderline 1s .7s var(--guide-ease) both;
+}
+.guide-example mark{
+  background:linear-gradient(#fff1a8,#fff1a8) left center / 100% 100% no-repeat;
+  color:inherit;
+  border-radius:3px;
+  padding:.08em .2em;
+  animation:guideMark 1.05s .65s var(--guide-ease) both;
+}
+.guide-return span{display:inline-block;margin:0 6px;animation:guideBack 1.6s .45s ease-in-out both}
+@keyframes guideProgress{from{transform:scaleX(0)}to{transform:scaleX(1)}}
+@keyframes guideReveal{
+  from{opacity:0;transform:translateY(5px)}
+  10%,96%{opacity:1;transform:none}
+  to{opacity:0;transform:translateY(-3px)}
+}
+@keyframes guideType{from{opacity:0}to{opacity:1}}
+@keyframes guideUnderline{from{background-size:0 1px}to{background-size:100% 1px}}
+@keyframes guideMark{from{background-size:0 100%}to{background-size:100% 100%}}
+@keyframes guideBack{30%,65%{transform:translateX(-5px)}}
+.chat-page-guide.is-paused .guide-controls button[aria-current]::after,
+.chat-page-guide.is-paused .guide-step,.chat-page-guide.is-paused .guide-step *{animation:none}
+#page-chat.off .chat-page-guide *,#page-chat.off .chat-page-guide *::after,
+.board-expanded .chat-page-guide *,.board-expanded .chat-page-guide *::after{animation-play-state:paused}
+
+@media(max-width:800px){
+  .chat-page-guide{position:static;justify-self:start;width:min(100%,360px);min-height:116px}
+  .chat-page-copy{min-height:0}
+}
+@media(max-width:380px){
+  .guide-controls button{width:24px}
+  .guide-step h2{font-size:23px}
+  .guide-step p{font-size:12px}
+  .guide-example{font-size:16px}
+}
+@media(max-height:480px) and (max-width:800px){
+  .chat-page-guide{display:none}
+  .chat-page-hero{gap:0}
+}

@@ -86,10 +86,7 @@ html.embedded-phone .event-card{
   min-width:var(--card-w)!important;
 }
 html.embedded-phone .card-head{
-  padding:14px 16px 10px!important;
-}
-html.embedded-phone .card-head-top{
-  margin-bottom:10px!important;
+  padding:14px 16px 0!important;
 }
 html.embedded-phone .card-head-left{
   gap:7px!important;
@@ -97,15 +94,6 @@ html.embedded-phone .card-head-left{
 html.embedded-phone .card-mo-day,
 html.embedded-phone .card-index{
   font-size:0.52rem!important;
-}
-html.embedded-phone .card-year-row{
-  gap:8px!important;
-}
-html.embedded-phone .card-year{
-  font-size:2.55rem!important;
-}
-html.embedded-phone .card-month-abbr{
-  font-size:0.68rem!important;
 }
 html.embedded-phone .card-body{
   padding:12px 16px 14px!important;
@@ -132,70 +120,6 @@ html.embedded-phone .card-desc{
   font-size:0.73rem!important;
   line-height:1.42!important;
   padding-right:2px!important;
-}
-html.embedded-phone .event-card.card-compact .card-year{
-  font-size:2.28rem!important;
-}
-html.embedded-phone .event-card.card-compact .card-title{
-  font-size:0.75rem!important;
-  line-height:1.18!important;
-}
-html.embedded-phone .event-card.card-compact .card-actor{
-  font-size:0.52rem!important;
-  margin-bottom:8px!important;
-}
-html.embedded-phone .event-card.card-compact .card-desc{
-  font-size:0.69rem!important;
-  line-height:1.34!important;
-}
-html.embedded-phone .event-card.card-dense .card-head{
-  padding:12px 14px 8px!important;
-}
-html.embedded-phone .event-card.card-dense .card-body{
-  padding:10px 14px 12px!important;
-}
-html.embedded-phone .event-card.card-dense .card-year{
-  font-size:2.08rem!important;
-}
-html.embedded-phone .event-card.card-dense .card-month-abbr{
-  font-size:0.62rem!important;
-}
-html.embedded-phone .event-card.card-dense .pill{
-  font-size:0.52rem!important;
-  padding:2px 7px!important;
-}
-html.embedded-phone .event-card.card-dense .card-title{
-  font-size:0.71rem!important;
-  line-height:1.14!important;
-  margin-bottom:8px!important;
-}
-html.embedded-phone .event-card.card-dense .card-actor{
-  font-size:0.5rem!important;
-  padding:2px 7px!important;
-  margin-bottom:8px!important;
-}
-html.embedded-phone .event-card.card-dense .card-desc{
-  font-size:0.65rem!important;
-  line-height:1.28!important;
-  mask-image:none!important;
-  -webkit-mask-image:none!important;
-}
-html.embedded-phone .card-desc,
-html.embedded-phone .event-card.card-compact .card-desc,
-html.embedded-phone .event-card.card-dense .card-desc{
-  flex:0 1 auto!important;
-  min-height:64px!important;
-  max-height:clamp(86px,22svh,150px)!important;
-  overflow-y:scroll!important;
-  overflow-x:hidden!important;
-  padding-right:12px!important;
-  scrollbar-gutter:stable!important;
-  scrollbar-width:thin!important;
-  scrollbar-color:rgba(29,29,31,.42) transparent!important;
-  mask-image:none!important;
-  -webkit-mask-image:none!important;
-  overscroll-behavior-y:contain!important;
-  -webkit-overflow-scrolling:touch!important;
 }
 /* ── phone/tablet: hide "or use ←→" hint ── */
 html.embedded-phone .drag-hint-line2{display:none!important;}
@@ -279,34 +203,4 @@ html.embedded-phone .node::before{
   height:58px!important;
   transform:translateX(-50%)!important;
   pointer-events:none!important;
-}
-html.embedded-phone .card-desc{
-  flex:0 1 auto!important;
-  min-height:64px!important;
-  max-height:clamp(86px,22svh,150px)!important;
-  overflow-y:scroll!important;
-  overflow-x:hidden!important;
-  padding-right:12px!important;
-  scrollbar-gutter:stable!important;
-  scrollbar-width:thin!important;
-  scrollbar-color:rgba(29,29,31,.42) transparent!important;
-  mask-image:none!important;
-  -webkit-mask-image:none!important;
-  overscroll-behavior-y:contain!important;
-  -webkit-overflow-scrolling:touch!important;
-}
-html.embedded-phone .card-desc::-webkit-scrollbar{
-  display:block!important;
-  width:4px!important;
-  height:4px!important;
-}
-html.embedded-phone .card-desc::-webkit-scrollbar-track{
-  display:block!important;
-  background:transparent!important;
-  margin:2px 0!important;
-}
-html.embedded-phone .card-desc::-webkit-scrollbar-thumb{
-  display:block!important;
-  background:rgba(29,29,31,.38)!important;
-  border-radius:999px!important;
 }

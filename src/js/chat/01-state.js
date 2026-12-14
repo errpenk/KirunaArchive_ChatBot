@@ -1,4 +1,4 @@
-import { createArchiveIndex, searchArchiveIndex, archiveSourceFromHit, archiveExcerpts, isLocatableArchiveSource } from "../archive-search.js";
+import { createArchiveIndex, searchArchiveIndex, archiveSourceFromHit, archiveExcerpts, localizeForQuestion, isLocatableArchiveSource } from "../archive-search.js";
 
 (function(){
   const CHAT_HISTORY_KEY='kiruna_chat_history_v1';

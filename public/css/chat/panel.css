@@ -113,7 +113,6 @@ html.phone-app.phone-app.phone-app #page-chat .chat-page-hero{
 /* ── Responsive ── */
 @media(max-width:800px){
   .chat-page-hero{grid-template-rows:auto auto;gap:8px}
-  .chat-page-guide{position:static;transform:none;justify-self:end}
 }
 @media(max-width:980px){
   #page-chat .chat-page-shell{padding-top:28px}

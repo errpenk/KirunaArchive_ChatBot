@@ -129,11 +129,6 @@
   min-height:0;
   transition:opacity .3s ease, padding .42s cubic-bezier(.22,1,.36,1);
 }
-.chat-page-guide{
-  position:absolute;top:calc(50% - 12px);right:max(0px,calc(50% - 390px));
-  width:min(360px,100%);height:auto;transform:translateY(-50%);
-  object-fit:contain;pointer-events:none;
-}
 .chat-page-shell.board-expanded .chat-page-hero{
   opacity:0;
   padding-bottom:0;

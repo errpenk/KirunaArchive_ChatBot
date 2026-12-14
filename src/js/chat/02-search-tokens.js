@@ -58,29 +58,12 @@
     clearArchiveInlineHighlight();
   }
 
-  function containsCjk(value){
-    return /[\u3400-\u9fff]/.test(String(value||''));
-  }
-
-  function detectQuestionLanguage(value){
-    const text=normalizeSearchText(value).toLowerCase();
-    if(containsCjk(text)) return 'zh';
-    const italianMatches=text.match(/\b(il|lo|la|gli|le|un|uno|una|che|chi|come|dove|quando|quale|quali|per|con|senza|sono|sei|siamo|voglio|vorrei|mostra|dimmi|trova|spiega|recenti|ultimi|ultime|relazione|spostamento|discorso|dati|mappa|tempo|fuori|archivio)\b/g)||[];
-    if(italianMatches.length>=2||/[àèéìòù]/.test(text)) return 'it';
-    return 'en';
-  }
-
-  function localizeForQuestion(question,messages){
-    const language=detectQuestionLanguage(question);
-    return messages[language]||messages.en;
-  }
-
   function isAffirmativeReply(value){
-    return /^(yes|y|yeah|yep|sure|ok|okay|please do|go ahead|si|sì|certo|va bene|mostra|procedi|是|对|好|好的|可以|行|要|想|同意|确认|確認)$/i.test(normalizeSearchText(value));
+    return /^(yes|y|yeah|yep|sure|ok|okay|please do|go ahead|si|sì|certo|va bene|mostra|procedi|是|是的|对|好|好的|可以|行|要|想|同意|确认|確認)$/i.test(normalizeSearchText(value).replace(/[。.!！]+$/, ''));
   }
 
   function isNegativeReply(value){
-    return /^(no|n|nope|nah|not now|non ora|no grazie|不是|否|不要|不用|不想|不对|不是这个|不同意|拒绝|拒絕)$/i.test(normalizeSearchText(value));
+    return /^(no|n|nope|nah|no,? thanks|not now|non ora|no,? grazie|不是|否|不要|不用|不用了|不想|不对|不是这个|不同意|拒绝|拒絕)$/i.test(normalizeSearchText(value).replace(/[。.!！]+$/, ''));
   }
 
   function jumpToArchiveEvent(eventId){

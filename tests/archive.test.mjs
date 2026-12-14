@@ -9,7 +9,7 @@ import { tmpdir } from "node:os";
 import path from "node:path";
 import vm from "node:vm";
 import { loadArchiveChunks } from "../server/archive.js";
-import { createArchiveIndex, searchArchiveIndex, archiveSourceFromHit, archiveExcerpts, extractQuestionYears, selectArchiveExcerpt, isLocatableArchiveSource } from "../public/js/archive-search.js";
+import { createArchiveIndex, searchArchiveIndex, archiveSourceFromHit, archiveExcerpts, localizeForQuestion, extractQuestionYears, selectArchiveExcerpt, isLocatableArchiveSource } from "../public/js/archive-search.js";
 
 test("chat answers and locates locally, otherwise replies with AI before offering only Google search", async()=>{
   let healthChecks=0;
@@ -17,7 +17,7 @@ test("chat answers and locates locally, otherwise replies with AI before offerin
   const opened=[];
   const source={title:'Local budget',snippet:'The budget is 22.5B kr.',locator:{type:'text',pageId:'page-home',sectionId:'home-stats'}};
   const context={
-    URL,isLocatableArchiveSource,
+    URL,isLocatableArchiveSource,localizeForQuestion,
     state:{turns:[],requestInFlight:false},els:{},CHAT_MAX_TURNS:48,MAX_SOURCE_CARDS:6,
     CHAT_API_ENDPOINT:'/api/chat',window:{KirunaText:{escape:value=>value},open:(...args)=>opened.push(args)},
     clearChatActiveTurn(){},markChatThinking(){},startLoadingTimer(){},stopLoadingTimer(){},
@@ -73,7 +73,7 @@ test("external engine search opens only after consent and keeps the original que
   const opened=[];
   let apiChecks=0;
   const context={
-    URL,isLocatableArchiveSource,
+    URL,isLocatableArchiveSource,localizeForQuestion,
     state:{turns:[],requestInFlight:false}, els:{}, CHAT_MAX_TURNS:48, MAX_SOURCE_CARDS:6,
     window:{open:(...args)=>opened.push(args)},
     document:{documentElement:{classList:{contains:()=>false}}},
@@ -119,6 +119,23 @@ test("external engine search opens only after consent and keeps the original que
   assert.equal(context.state.turns.find(turn=>turn.id===stalePrompt.id).actions.length,0);
   await context.submitQuestion('同意');
   assert.equal(new URL(opened[1][0]).searchParams.get('q'),'kiruna 2001');
+
+  for(const [question,promptPattern,decline,cancelPattern,accept,openedPattern] of [
+    ['基律纳明天天气如何？',/输入“是”或“否”/,'不用了。',/不进行外部搜索/,'是的！',/已在新标签页打开/],
+    ['Meteo a Kiruna domani?',/scrivi Sì \/ No/,'No, grazie.',/nessuna ricerca esterna/,'Sì',/Ricerca Google aperta/]
+  ]){
+    const count=opened.length;
+    await context.submitQuestion(question);
+    assert.match(context.state.turns.at(-1).text,promptPattern);
+    await context.submitQuestion(decline);
+    assert.match(context.state.turns.at(-1).text,cancelPattern);
+    assert.equal(opened.length,count);
+    await context.submitQuestion(question);
+    await context.submitQuestion(accept);
+    assert.equal(opened.length,count+1);
+    assert.equal(new URL(opened.at(-1)[0]).searchParams.get('q'),question);
+    assert.match(context.state.turns.at(-1).text,openedPattern);
+  }
 });
 
 test("static chat indexes every shared record and retrieves page statistics and chart values without an API", async () => {
@@ -144,6 +161,19 @@ test("static chat indexes every shared record and retrieves page statistics and 
       searchArchiveIndex(question, serverIndex).map(hit => hit.sectionId)
     );
   }
+  for (const [question, equivalent] of [
+    ['Chiesa di Kiruna', 'Kiruna church'],
+    ['Quando è stata spostata la chiesa di Kiruna?', '基律纳教堂什么时候搬迁？'],
+    ['Perché Kiruna si sposta?', '为什么基律纳要搬迁？'],
+    ['Cos’è Kiruna?', 'What is Kiruna?'],
+    ['Cosa è successo nel 2023?', '2023年发生了什么？'],
+    ['Quante risposte negative ci sono su Reddit?', 'How many negative Reddit replies are there?']
+  ]) {
+    const hits = searchArchiveIndex(question, index);
+    assert.ok(hits.length, question);
+    assert.equal(hits[0].heading, searchArchiveIndex(equivalent, index)[0].heading, question);
+  }
+  assert.equal(searchArchiveIndex('Meteo a Kiruna domani?', index).length, 0);
   const budget = searchArchiveIndex('搬迁预算是多少？', index);
   assert.equal(budget[0].sectionId, 'home-stats');
   assert.match(archiveExcerpts('搬迁预算是多少？', budget.map(archiveSourceFromHit)), /22\.5B kr Relocation Budget/);

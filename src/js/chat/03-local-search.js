@@ -25,8 +25,8 @@
   function offerEngineSearch(question,turnId,answer=''){
     const query=getExternalSearchQuery(question);
     const prompt=localizeForQuestion(question,{
-      zh:'是否在新标签页用 Google 搜索“'+query+'”？同意后才会将这些关键词发送给 Google。可点击下方按钮，或输入 Yes / No。',
-      it:'Vuoi cercare "'+query+'" su Google in una nuova scheda? Le parole saranno inviate a Google solo se accetti. Scegli qui sotto o scrivi Yes / No.',
+      zh:'是否在新标签页用 Google 搜索“'+query+'”？同意后才会将这些关键词发送给 Google。可点击下方按钮，或输入“是”或“否”。',
+      it:'Vuoi cercare "'+query+'" su Google in una nuova scheda? Le parole saranno inviate a Google solo se accetti. Scegli qui sotto o scrivi Sì / No.',
       en:'Search Google for "'+query+'" in a new tab? These keywords will be sent to Google only if you agree. Choose below or type Yes / No.'
     });
     const lead=String(answer||'').trim()||localizeForQuestion(question,{
@@ -40,8 +40,8 @@
       text:lead+'\n\n'+prompt,
       sources:[],
       actions:[
-        {kind:'engine-search-choice',value:'Yes',style:'primary',label:localizeForQuestion(question,{zh:'是，使用 Google 搜索 ↗',it:'Sì, cerca su Google ↗',en:'Yes, search Google ↗'})},
-        {kind:'engine-search-choice',value:'No',label:localizeForQuestion(question,{zh:'不用了',it:'No, grazie',en:'No, thanks'})}
+        {kind:'engine-search-choice',value:localizeForQuestion(question,{zh:'是',it:'Sì',en:'Yes'}),style:'primary',label:localizeForQuestion(question,{zh:'是，使用 Google 搜索 ↗',it:'Sì, cerca su Google ↗',en:'Yes, search Google ↗'})},
+        {kind:'engine-search-choice',value:localizeForQuestion(question,{zh:'否',en:'No'}),label:localizeForQuestion(question,{zh:'不用了',it:'No, grazie',en:'No, thanks'})}
       ]
     });
   }

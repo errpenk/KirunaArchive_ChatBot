@@ -155,20 +155,6 @@
       }, 200);
     }
 
-    function fitRenderedCardDensity(vp) {
-      if (!vp) return;
-      vp.querySelectorAll(".event-card").forEach(card => {
-        card.classList.remove("card-compact", "card-dense");
-        const front = card.querySelector(".card-front");
-        const desc = card.querySelector(".card-desc");
-        if (!front || !desc) return;
-        const isOverflowing = () => (front.scrollHeight - front.clientHeight) > 2 || (desc.scrollHeight - desc.clientHeight) > 2;
-        if (!isOverflowing()) return;
-        card.classList.add("card-compact");
-        if (isOverflowing()) card.classList.add("card-dense");
-      });
-    }
-
     function _injectCards(vp, docs, dir) {
       const suppressEntrance = !!S.suppressCardEntranceOnce;
       vp.classList.toggle("gallery-arrival-prep", suppressEntrance);
@@ -196,15 +182,15 @@
         }
 
         const fm = FIELD_META[doc.field];
+        card.style.setProperty("--field-color", fm.color);
         card.innerHTML = `
           <div class="card-flip-inner">
             <div class="card-front">
               <div class="card-head">
                 <div class="card-head-top">
-                  <span class="card-head-left"><span class="card-field-dot" style="background:${fm.color}"></span><span class="card-mo-day">${MONTH_FULL[doc.month]}</span></span>
+                  <span class="card-head-left"><span class="card-field-dot"></span><span class="card-mo-day">${MONTH_FULL[doc.month]}</span></span>
                   <span class="card-index">№ ${String(doc.idx).padStart(3,"0")}</span>
                 </div>
-                <div class="card-year-row"><span class="card-year">${doc.year}</span><span class="card-month-abbr">${MONTH_SHORT[doc.month]}</span></div>
               </div>
               <div class="card-body">
                 <div class="card-pills"><span class="pill pill-field">${window.KirunaText.escape(doc.field)}</span><span class="pill pill-label">${window.KirunaText.escape(doc.label)}</span></div>
@@ -221,14 +207,14 @@
             </div>
           </div>`;
 
-        let startX = 0;
-        card.onmousedown  = (e) => { startX = e.clientX; card.classList.add("is-pressing"); };
+        let startX = 0, startY = 0;
+        card.onmousedown  = (e) => { startX = e.clientX; startY = e.clientY; card.classList.add("is-pressing"); };
         card.onmouseleave = ()  => card.classList.remove("is-pressing");
         card.onmouseup    = ()  => card.classList.remove("is-pressing");
-        card.ontouchstart = (e) => { startX = e.touches[0].clientX; card.classList.add("is-pressing"); };
-        card.ontouchend   = ()  => card.classList.remove("is-pressing");
+        card.ontouchstart = (e) => { startX = e.touches[0].clientX; startY = e.touches[0].clientY; card.classList.add("is-pressing"); };
+        card.ontouchend = card.ontouchcancel = ()  => card.classList.remove("is-pressing");
         card.onclick = (e) => {
-          if (Math.abs(e.clientX - startX) > 5) return;
+          if (Math.hypot(e.clientX - startX, e.clientY - startY) > 5) return;
           // If clicking the gallery button on back, let it handle itself
           if (e.target.closest(".card-back-btn")) return;
           card.classList.remove("is-pressing");
@@ -253,7 +239,6 @@
 
       requestAnimationFrame(() => {
         requestAnimationFrame(() => {
-          fitRenderedCardDensity(vp);
           applyCardFocus();
           checkCardViewportStates();
           if (suppressEntrance) {

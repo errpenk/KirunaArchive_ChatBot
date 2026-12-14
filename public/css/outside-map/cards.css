@@ -96,28 +96,17 @@
       }
 
       .card-accent { height: 3px; width: 100%; flex-shrink: 0; }
-      .card-head { padding: 20px 22px 14px; border-bottom: .5px solid var(--g5); background: var(--w); }
-      .card-head-top { display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; }
+      .card-head { padding: 20px 22px 0; background: var(--w); }
+      .card-head-top { display: flex; justify-content: space-between; align-items: center; }
       .card-head-left { display: flex; align-items: center; gap: 9px; }
-      .card-field-dot { width: 8px; height: 8px; border-radius: 50%; flex-shrink: 0; transition: transform .3s var(--ease-spring); }
-      .card-mo-day { font-family: var(--mono); font-size: 0.6rem; color: var(--g3); letter-spacing: .02em; }
+      .card-field-dot { background: var(--field-color); width: 8px; height: 8px; border-radius: 50%; flex-shrink: 0; transition: transform .3s var(--ease-spring); }
+      .card-mo-day { font-family: var(--mono); font-size: 0.6rem; color: #000; letter-spacing: .02em; }
       .card-index { font-family: var(--mono); font-size: 0.58rem; color: var(--g4); letter-spacing: .04em; }
-      .card-year-row { display: flex; align-items: baseline; gap: 10px; }
-      .card-year { font-family: var(--serif); font-size: 3.2rem; font-weight: 400; letter-spacing: -.05em; line-height: .95; color: var(--b); }
-      .card-month-abbr { font-family: var(--mono); font-size: 0.78rem; color: var(--g2); letter-spacing: -.01em; }
-
-      .card-body { position: relative; padding: 16px 22px 22px; flex: 1; display: flex; flex-direction: column; min-height: 0; }
+      .card-body { position: relative; padding: 16px 22px 22px; display: flex; flex-direction: column; }
       .card-pills { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 12px; }
       .pill { display: inline-flex; align-items: center; font-size: 0.62rem; font-weight: 600; letter-spacing: -.01em; padding: 3px 9px; border-radius: 100px; line-height: 1.5; }
-      .pill-field { background: var(--b); color: var(--w); font-weight: 500; }
+      .pill-field { background: var(--field-color); color: var(--w); font-weight: 500; }
       .pill-label { background: transparent; border: .5px solid var(--g4); color: var(--g3); }
-      .card-bg-year {
-        position: absolute; bottom: 34px; right: 14px;
-        font-family: var(--serif); font-size: 4.8rem; font-weight: 700;
-        letter-spacing: -.06em; line-height: 1;
-        color: rgba(29,29,31,0.04); pointer-events: none; user-select: none;
-      }
-
       .card-title { font-size: 0.95rem; font-weight: 600; letter-spacing: -.015em; line-height: 1.32; color: var(--b); margin-bottom: 12px; }
       .card-actor {
         display: inline-flex; align-items: center; gap: 6px; font-family: var(--mono); font-size: 0.64rem;
@@ -128,11 +117,8 @@
 
       .card-desc {
         font-family: var(--sans); font-style: normal; font-weight: 300; font-size: 0.82rem; line-height: 1.6;
-        color: var(--g2); letter-spacing: -.005em; flex: 1; min-height: 0; overflow-y: auto; overflow-x: hidden; padding-right: 6px;
-        scrollbar-width: none; mask-image: linear-gradient(to bottom, black calc(100% - 16px), transparent 100%);
-        -webkit-mask-image: linear-gradient(to bottom, black calc(100% - 16px), transparent 100%);
+        color: var(--g2); letter-spacing: -.005em; overflow-wrap: anywhere;
       }
-      .card-desc::-webkit-scrollbar { display: none; }
       .card-no-desc { flex: 1; min-height: 10px; }
 
       /* ── Card flip ── */
@@ -149,7 +135,11 @@
         border-radius: 22px; overflow: hidden;
         display: flex; flex-direction: column;
       }
-      .card-front { background: var(--w); }
+      .card-front {
+        display: block; background: var(--w);
+        overflow-y: auto; overscroll-behavior-y: contain;
+        scrollbar-width: thin; scrollbar-color: var(--g4) transparent;
+      }
       .card-back {
         transform: rotateY(180deg);
         background: #fff;

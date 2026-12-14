@@ -1,7 +1,15 @@
 // Shared by the static chat and the server; no network or model is needed.
 const STOPWORDS = new Set(('about after again also amid among been being before between both city from have into just more most only over same such than that their them then there these they this through very what when where which while with would your happened happen tell show find look inside index html content question answer please how why does did was were are can could many much the and for who explain give know ' +
-  'che chi come dove quando quale quali per con sono una uno gli vorrei mostra dimmi trova spiega').split(' '));
+  'che chi come dove quando qual quale quali per con sono una uno gli vorrei mostra dimmi trova spiega ' +
+  'perche cosa cos quanto quanta quanti quante nel nella del della delle degli sul sulla stata stato successo').split(' '));
 const CONTEXT_TOKENS = new Set(['kiruna', 'kirunavaara', 'lkab', 'norrbotten', 'sweden', 'swedish']);
+const ITALIAN_ALIASES = {
+  spostamento:'relocation', trasferimento:'relocation', trasloco:'relocation',
+  sposta:'relocation', spostata:'relocation', spostato:'relocation', trasferita:'relocation', trasferito:'relocation',
+  chiesa:'church', miniera:'mining', miniere:'mining', patrimonio:'heritage',
+  risposte:'reply', commenti:'reply', sentimento:'sentiment', dati:'data',
+  popolazione:'resident', abitanti:'resident', bilancio:'budget', costo:'cost', costa:'cost'
+};
 const ALIASES = {
   raddit:'reddit', redddit:'reddit', redit:'reddit', subreddits:'subreddit',
   twiter:'twitter', tweets:'twitter', tweet:'twitter', xcom:'twitter',
@@ -10,11 +18,22 @@ const ALIASES = {
   replies:'reply', replys:'reply', posts:'post', keywords:'keyword',
   mines:'mining', mine:'mining', relocation:'relocation', relocated:'relocation', moving:'relocation', moved:'relocation',
   residents:'resident', buildings:'building', likes:'like', years:'year',
-  spostamento:'relocation', trasferimento:'relocation', trasloco:'relocation',
-  chiesa:'church', miniera:'mining', miniere:'mining', patrimonio:'heritage',
-  risposte:'reply', commenti:'reply', sentimento:'sentiment', dati:'data',
-  popolazione:'resident', abitanti:'resident', bilancio:'budget', costo:'cost'
+  ...ITALIAN_ALIASES
 };
+
+// Short questions often contain only one Italian topic word and a place name.
+const ITALIAN_WORDS = new Set(('che chi dove quando qual quale quali quanto quanta quanti quante perche cosa cos ' +
+  'senza sono sei siamo voglio vorrei mostra dimmi trova spiega recenti ultimi ultime relazione discorso mappa tempo fuori archivio meteo domani').split(' ').concat(Object.keys(ITALIAN_ALIASES)));
+
+export function localizeForQuestion(question, messages) {
+  const text = String(question || '').toLowerCase();
+  if (/[\u3400-\u9fff]/.test(text)) return messages.zh || messages.en;
+  const words = text.split(/[^a-z]+/);
+  const italian = /[àèéìòù]/.test(text) || words.some(word => ITALIAN_WORDS.has(word)) ||
+    (text.match(/\b(il|lo|la|gli|le|un|uno|una|come|per|con|di|del|della)\b/g) || []).length >= 2;
+  return (italian && messages.it) || messages.en;
+}
+
 // shortcut: topic mappings cover common archive questions, extend them for new languages/topics.
 const TOPICS = [
   [/基律纳|基鲁纳|基律納/g, 'kiruna'], [/瑞典/g, 'sweden'],

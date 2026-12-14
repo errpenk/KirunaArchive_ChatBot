@@ -324,11 +324,23 @@ function syncTimelineHeaderMetaVisibility(){
   return changed;
 }
 
+// The outside view lives in a separate frame. Only its year and hint follow the tabs.
+function alignOutsideTimelineGuide(){
+  const tabs=document.getElementById('map-tabs');
+  const frame=document.getElementById('outside-frame');
+  const root=frame?.contentDocument?.documentElement;
+  if(!root || !tabs || !document.getElementById('map-tab-outside').classList.contains('on')) return;
+  const rect=tabs.getBoundingClientRect();
+  const offset=rect.left+rect.width/2-window.innerWidth/2;
+  root.style.setProperty('--map-tabs-offset',offset+'px');
+}
+
 function alignHeaderCenterToParentTabs(){
   const setParentOffset=(value)=>{
     const next=Number.isFinite(value)?value:0;
     document.documentElement.style.setProperty('--parent-nav-offset',next.toFixed(2)+'px');
     document.querySelector('.hdr-center')?.style.setProperty('--parent-nav-offset',next.toFixed(2)+'px');
+    alignOutsideTimelineGuide();
   };
   if(document.documentElement.classList.contains('embedded-phone') || document.documentElement.classList.contains('embedded-tablet')){
     setParentOffset(0);

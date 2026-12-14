@@ -1,4 +1,4 @@
-import { archiveSourceFromHit, archiveExcerpts } from "../public/js/archive-search.js";
+import { archiveSourceFromHit, archiveExcerpts, localizeForQuestion } from "../public/js/archive-search.js";
 import { MODEL, MAX_HISTORY_TURNS, MAX_SOURCE_CARDS, client } from "./config.js";
 import {
   normalizeWhitespace, safeDomain, isBlockedWebDomain, uniqueBy, getSourceTargetKey, needsFreshWebContext
@@ -17,28 +17,6 @@ function buildConversationContext(history) {
     })
     .filter(Boolean)
     .join("\n");
-}
-
-function containsCjk(value) {
-  return /[\u3040-\u30ff\u3400-\u4dbf\u4e00-\u9fff\uf900-\ufaff]/.test(String(value || ""));
-}
-
-function detectResponseLanguage(question) {
-  const text = normalizeWhitespace(question).toLowerCase();
-  if (containsCjk(text)) return "zh";
-  const italianMatches =
-    text.match(
-      /\b(il|lo|la|gli|le|un|uno|una|che|chi|come|dove|quando|quale|quali|per|con|senza|sono|sei|siamo|voglio|vorrei|mostra|dimmi|trova|spiega|recenti|ultimi|ultime|relazione|spostamento|discorso|dati|mappa|tempo|fuori|archivio)\b/g
-    ) || [];
-  if (italianMatches.length >= 2 || /[àèéìòù]/.test(text)) {
-    return "it";
-  }
-  return "en";
-}
-
-function localizeForQuestion(question, messages) {
-  const language = detectResponseLanguage(question);
-  return messages[language] || messages.en;
 }
 
 function buildResponseStyleRules(question) {

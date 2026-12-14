@@ -914,7 +914,37 @@ import { animate, svg, utils } from './vendor/anime.esm.min.js';
             <div class="chat-page-eyebrow">CHAT · COMPREHENSIVE SEARCH BOT</div>
             <h1 class="chat-page-title">Chat</h1>
           </div>
-          <img class="chat-page-guide" src="./images/chat-guide-v6.gif" alt="Chat guide: ask a question, click an archive link, find the yellow highlighted match, then return to the conversation" onerror="this.remove()">
+          <section class="chat-page-guide" aria-label="Chat guide" data-step="1">
+            <div class="guide-header">
+              <button type="button" class="guide-label" aria-label="Pause guide"><b>01</b> / 04</button>
+              <div class="guide-controls">
+                <button type="button" aria-label="Step 1, search the archive" aria-current="step"></button>
+                <button type="button" aria-label="Step 2, open a source"></button>
+                <button type="button" aria-label="Step 3, find the highlight"></button>
+                <button type="button" aria-label="Step 4, return to chat"></button>
+              </div>
+            </div>
+            <div class="guide-step">
+              <h2>Search the archive</h2>
+              <p>Type a few keywords to find a record.</p>
+              <div class="guide-example guide-query"><span>kiruna church relocation</span></div>
+            </div>
+            <div class="guide-step" hidden>
+              <h2>Open a source</h2>
+              <p>Choose an archive link in the reply.</p>
+              <div class="guide-example guide-source"><span>kiruna church relocation</span> →</div>
+            </div>
+            <div class="guide-step" hidden>
+              <h2>Find the highlight</h2>
+              <p>The page jumps to the passage marked in yellow.</p>
+              <div class="guide-example"><mark>kiruna church relocation</mark></div>
+            </div>
+            <div class="guide-step" hidden>
+              <h2>Return to chat</h2>
+              <p>Use the back arrow to continue the conversation.</p>
+              <div class="guide-example guide-return"><span>↩</span> Back to chat</div>
+            </div>
+          </section>
         </div>
         <div class="chat-page-board">
           <button class="chat-board-toggle" id="chat-board-toggle" type="button" aria-label="Expand chat" title="Expand chat">
@@ -1107,6 +1137,7 @@ import { animate, svg, utils } from './vendor/anime.esm.min.js';
 <link rel="stylesheet" href="./css/chat/base.css">
 <link rel="stylesheet" href="./css/chat/fab.css">
 <link rel="stylesheet" href="./css/chat/panel.css">
+<link rel="stylesheet" href="./css/chat/guide.css">
 <link rel="stylesheet" href="./css/mobile-layout.css" id="mobile-layout-fixes">
 <button id="chat-fab" type="button" aria-label="Open chat" title="Open chat"><span class="chat-fab-status" aria-hidden="true"></span></button>
 <aside id="chat-welcome" aria-label="Chat introduction" hidden>

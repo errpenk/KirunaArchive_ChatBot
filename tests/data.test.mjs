@@ -99,6 +99,9 @@ test('canonical URLs reject unsafe IDs, retain base paths and extend to new data
 test('AI prompt construction and web URL handling preserve their contracts',()=>{
   assert.match(buildModelInput('What is the latest Kiruna news?',[],[]),/recent or current information/);
   assert.doesNotMatch(buildModelInput('Kiruna in 2024',[],[]),/explicitly asks for recent or current/);
+  for (const [question, language] of [['Chiesa di Kiruna', 'Italian'], ['基律纳教堂', 'Chinese'], ['Kiruna church', 'English']]) {
+    assert.ok(buildModelInput(question,[],[]).includes('Answer in ' + language), question);
+  }
   const target='https://archive.example/a%2Fb?q=100%25';
   const wrapped='https://duckduckgo.com/l/?uddg='+encodeURIComponent(target);
   assert.equal(decodeDuckDuckGoUrl(wrapped),target);

@@ -2,6 +2,7 @@
 (function() {
   var wrap = document.getElementById('outside-frame-wrap');
   var shell = document.getElementById('shell');
+  document.getElementById('outside-frame').addEventListener('load', function(){ window.alignHeaderCenterToParentTabs?.(); });
 
   document.addEventListener('mapViewChange', function(e) {
     var isOutside = e.detail && e.detail.view === 'outside';

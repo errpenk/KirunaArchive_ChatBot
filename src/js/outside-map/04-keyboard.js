@@ -99,6 +99,9 @@
       const vp = document.getElementById("cards-vp");
       container.addEventListener("wheel", e => {
         if (S.view !== "expanded") return;
+        const front = e.target.closest(".card-front");
+        // Keep vertical trackpad and wheel motion inside a long card, even at its edges.
+        if (front && front.scrollHeight > front.clientHeight && Math.abs(e.deltaY) > Math.abs(e.deltaX)) return;
         const delta = Math.abs(e.deltaX) >= Math.abs(e.deltaY) ? e.deltaX : e.deltaY;
         if (!delta) return;
         e.preventDefault();

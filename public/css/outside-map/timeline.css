@@ -43,11 +43,11 @@
       }
 
       .watermark {
-        position: absolute; left: 50%; top: 0; bottom: 0;
+        position: absolute; left: calc(50% + var(--map-tabs-offset, 0px)); top: 0; bottom: 0;
         transform: translateX(-50%);
         font-family: var(--sans);
         font-style: normal;
-        font-size: max(27vh, 190px);
+        font-size: min(42vw, max(27vh, 190px));
         font-weight: 800;
         color: var(--g6);
         pointer-events: none;
@@ -110,7 +110,8 @@
       }
 
       .drag-hint-row {
-        margin-top: 12px;
+        width: max-content; margin: 12px auto 0;
+        transform: translateX(var(--map-tabs-offset, 0px));
         display: flex; flex-direction: column; align-items: center; justify-content: center;
         gap: 6px;
         opacity: .65;
