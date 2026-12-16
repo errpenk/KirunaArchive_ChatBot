@@ -199,11 +199,11 @@ html.tablet-app #page-timeline #dtl-text-body .txt-yr{
   line-height:1!important;
 }
 html.tablet-app #page-timeline #dtl-text-body .txt-title{
-  font-size:10px!important;
+  font-size:var(--text-compact)!important;
   line-height:1.3!important;
 }
 html.tablet-app #page-timeline #dtl-text-body .txt-cat{
-  font-size:9px!important;
+  font-size:var(--text-small)!important;
   margin-top:1px!important;
 }
 html.tablet-app #page-timeline .phase-era-block{

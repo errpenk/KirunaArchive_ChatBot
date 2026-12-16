@@ -33,28 +33,19 @@
     if(!page||!content){
       return;
     }
-    if(!isAdaptiveTouchChatLayout()){
+    const viewport=getVisualViewportMetrics();
+    const tablet=document.documentElement.classList.contains('tablet-app');
+    // Without a keyboard, let CSS fill the viewport. The entrance animation moves
+    // the shell, so measuring it here can leave a permanent gap on phones.
+    if(!isAdaptiveTouchChatLayout()||window.innerHeight-viewport.height<=(tablet?120:1)){
       page.style.removeProperty('--chat-page-visible-height');
       page.style.removeProperty('height');
       return;
     }
-    const viewport=getVisualViewportMetrics();
     const contentRect=content.getBoundingClientRect();
-    if(document.documentElement.classList.contains('tablet-app')){
-      // Safari can keep the textarea focused after dismissing the keyboard.
-      const keyboardOpen=window.innerHeight-viewport.height>120;
-      if(!keyboardOpen){
-        page.style.removeProperty('--chat-page-visible-height');
-        page.style.removeProperty('height');
-        return;
-      }
-      const visibleHeight=Math.max(260,viewport.bottom-contentRect.top);
-      page.style.setProperty('--chat-page-visible-height',visibleHeight+'px');
-      page.style.height=visibleHeight+'px';
-      return;
-    }
-    const visibleHeight=clamp(viewport.bottom-contentRect.top, 260, Math.max(260, contentRect.height));
-    page.style.setProperty('--chat-page-visible-height', visibleHeight+'px');
+    const height=viewport.bottom-contentRect.top;
+    const visibleHeight=tablet?Math.max(260,height):clamp(height,260,Math.max(260,contentRect.height));
+    page.style.setProperty('--chat-page-visible-height',visibleHeight+'px');
     page.style.height=visibleHeight+'px';
   }
 
@@ -330,6 +321,12 @@
       return;
     }
     if(state.activeTurnId&&!opts?.force) return;
-    thread.scrollTop=thread.scrollHeight;
+    // Keep the answer in view even when its source cards fill several screens.
+    const reply=thread.lastElementChild;
+    const question=reply?.previousElementSibling;
+    const start=question&&question.offsetHeight<thread.clientHeight/3?question:reply;
+    // Align the question bubble with its marker below the previous jump target.
+    const inset=thread===els.pageThread&&start===question&&question?.previousElementSibling?30:8;
+    thread.scrollTop=start?Math.max(0,start.offsetTop-inset):thread.scrollHeight;
     syncRailActive(thread, thread._chatRail);
   }

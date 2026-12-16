@@ -12,14 +12,15 @@
 .chat-page-copy{min-height:116px}
 .board-expanded .chat-page-guide{visibility:hidden}
 .guide-header,.guide-controls{display:flex;align-items:center}
-.guide-header{height:12px;gap:14px;color:var(--guide-ink)}
-.guide-label{
-  height:26px;
-  font:500 11px/12px ui-monospace,Menlo,monospace;
-  letter-spacing:.02em;
-  color:#768797;
+.guide-header{height:14px;gap:4px;color:var(--guide-ink)}
+.guide-toggle{width:26px;height:26px;display:grid;place-items:center}
+.guide-toggle::before{
+  content:"";width:4px;height:10px;border-inline:2px solid currentColor;
 }
-.guide-label b{color:#293e51;font-weight:600}
+.is-paused .guide-toggle::before{
+  width:0;height:0;border:5px solid transparent;border-left:8px solid currentColor;
+  border-right:0;
+}
 .guide-controls button{
   position:relative;
   width:30px;
@@ -49,7 +50,7 @@
   font:400 26px/1.18 var(--chat-display);
   letter-spacing:-.025em;
 }
-.guide-step p{font:400 13px/1.4 var(--sans);color:#586474;letter-spacing:-.01em}
+.guide-step p{font:400 13px/1.4 var(--font-text);color:#586474;letter-spacing:-.01em}
 .guide-example{
   margin-top:10px;
   font:400 17px/1.4 Georgia,serif;
@@ -96,7 +97,9 @@
   .guide-step p{font-size:12px}
   .guide-example{font-size:16px}
 }
-@media(max-height:480px) and (max-width:800px){
+@media(max-height:480px){
   .chat-page-guide{display:none}
-  .chat-page-hero{gap:0}
+  .chat-page-copy{min-height:0}
+  .chat-page-title{font-size:26px;margin:0}
+  .chat-page-hero{gap:0;padding-bottom:0}
 }

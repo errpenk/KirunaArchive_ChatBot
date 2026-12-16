@@ -11,7 +11,7 @@ import vm from "node:vm";
 import { loadArchiveChunks } from "../server/archive.js";
 import { createArchiveIndex, searchArchiveIndex, archiveSourceFromHit, archiveExcerpts, localizeForQuestion, extractQuestionYears, selectArchiveExcerpt, isLocatableArchiveSource } from "../public/js/archive-search.js";
 
-test("chat answers and locates locally, otherwise replies with AI before offering only Google search", async()=>{
+test("chat uses AI with archive links, falls back to local excerpts on failure and asks before opening Google", async()=>{
   let healthChecks=0;
   const requests=[];
   const opened=[];
@@ -32,15 +32,17 @@ test("chat answers and locates locally, otherwise replies with AI before offerin
   context.hasLiveChatApi=async()=>{healthChecks++;return true;};
   context.requestAssistantPayload=async(endpoint,body)=>{
     requests.push({endpoint,question:body.question});
+    if(body.question==='budget') return {response:{ok:true},payload:{answer:'AI budget answer.',used_ai:true,mode:'archive',sources:[source]}};
     return {response:{ok:true},payload:{answer:'AI fallback answer.',used_ai:true,mode:'hybrid',sources:body.question==='no locator'?[{title:'External source',url:'https://example.com/kiruna'}]:[]}};
   };
   await context.submitQuestion('budget');
-  assert.equal(healthChecks,0);
-  assert.equal(requests.length,0);
-  assert.equal(context.state.turns.at(-1).text,'The budget is 22.5B kr.');
+  assert.equal(healthChecks,1);
+  assert.deepEqual(requests.splice(0),[{endpoint:'/api/chat',question:'budget'}]);
+  assert.equal(context.state.turns.at(-1).text,'AI budget answer.');
+  assert.equal(context.state.pendingEngineSearch,undefined);
   assert.equal(context.state.turns.at(-1).sources[0].locator.sectionId,'home-stats');
   await context.submitQuestion('unmatched question');
-  assert.equal(healthChecks,1);
+  assert.equal(healthChecks,2);
   assert.deepEqual(requests,[{endpoint:'/api/chat',question:'unmatched question'}]);
   const answer=context.state.turns.at(-1);
   assert.match(answer.text,/^AI fallback answer\.\n\nSearch Google for/);
@@ -64,9 +66,30 @@ test("chat answers and locates locally, otherwise replies with AI before offerin
   assert.equal(opened[0][2],'noopener,noreferrer');
 
   context.requestAssistantPayload=async()=>{throw new Error('API unavailable');};
+  await context.submitQuestion('budget');
+  assert.equal(context.state.turns.at(-1).text,'The budget is 22.5B kr.');
+  assert.equal(context.state.turns.at(-1).sources[0].locator.sectionId,'home-stats');
   await context.submitQuestion('failed request');
   assert.match(context.state.turns.at(-1).text,/Search Google for/);
   assert.equal(context.state.turns.at(-1).actions[0].kind,'engine-search-choice');
+});
+
+test("a failed health check does not disable AI for later turns", async()=>{
+  let calls=0;
+  const context={
+    URL,AbortController,setTimeout,clearTimeout,
+    document:{baseURI:'https://archive.example/'},navigator:{onLine:true},
+    window:{location:new URL('https://archive.example/chat'),KirunaText:{escape:value=>value}},
+    fetch:async()=>{
+      if(++calls===1) throw new Error('Temporary outage');
+      return {ok:true,json:async()=>({hasArkKey:true,hasArkModel:true})};
+    }
+  };
+  vm.runInNewContext(await readFile(new URL('../src/js/chat/04-answers.js',import.meta.url),'utf8'),context);
+  assert.equal(await context.hasLiveChatApi(),false);
+  assert.equal(await context.hasLiveChatApi(),true);
+  assert.equal(await context.hasLiveChatApi(),true);
+  assert.equal(calls,2);
 });
 
 test("external engine search opens only after consent and keeps the original query", async () => {
@@ -174,6 +197,12 @@ test("static chat indexes every shared record and retrieves page statistics and 
     assert.equal(hits[0].heading, searchArchiveIndex(equivalent, index)[0].heading, question);
   }
   assert.equal(searchArchiveIndex('Meteo a Kiruna domani?', index).length, 0);
+  for (const question of ['Kiruna 教堂搬迁的日期是哪天？','基律纳教堂什么时候搬的？','When was the Kiruna church moved?', 'Quando è stata spostata la chiesa di Kiruna?']) {
+    assert.equal(searchArchiveIndex(question,index)[0].docIdx,103);
+  }
+  for (const question of ['基律纳搬迁费用是多少？','How much did it cost to move Kiruna?']) {
+    assert.equal(searchArchiveIndex(question,index)[0].sectionId,'home-stats');
+  }
   const budget = searchArchiveIndex('搬迁预算是多少？', index);
   assert.equal(budget[0].sectionId, 'home-stats');
   assert.match(archiveExcerpts('搬迁预算是多少？', budget.map(archiveSourceFromHit)), /22\.5B kr Relocation Budget/);
@@ -265,7 +294,7 @@ test("shared archive records keep fixed IDs across views", async()=>{
   }
 });
 
-test("API answers local matches without calling configured AI, then uses AI for an unmatched question", async () => {
+test("API sends archive matches and history to AI, retains locators and keeps archive-answer local", async () => {
   const listener = net.createServer();
   listener.listen(0, "127.0.0.1");
   await once(listener, "listening");
@@ -335,15 +364,18 @@ test("API answers local matches without calling configured AI, then uses AI for 
     const response = await fetch(`http://127.0.0.1:${port}/api/chat`, {
       method: "POST",
       headers: { "content-type": "application/json" },
-      body: JSON.stringify({ question: "What is Vision 2099?" })
+      body: JSON.stringify({ question: "What is Vision 2099?", history:[{role:"user",text:"Tell me about urban planning."}] })
     });
     const result = await response.json();
     assert.equal(response.status, 200);
     assert.equal(result.sources[0]?.title, "Vision 2099");
     assert.equal(result.sources[0]?.locator?.docIdx, 4);
-    assert.equal(result.used_ai, false);
-    assert.equal(result.mode, 'archive-only');
-    assert.match(result.answer, /Century-long urban vision/);
+    assert.equal(result.used_ai, true);
+    assert.equal(result.answer, 'Mock AI fallback answer.');
+    assert.equal(providerRequests.length,1);
+    const input=providerRequests[0].body.input[0].content[0].text;
+    assert.match(input, /Century-long urban vision/);
+    assert.match(input, /Tell me about urban planning/);
 
     for (const [question, expected] of [
       ['搬迁预算是多少？', /22\.5B kr/],
@@ -354,8 +386,9 @@ test("API answers local matches without calling configured AI, then uses AI for 
       });
       const local = await localResponse.json();
       assert.equal(localResponse.status, 200);
-      assert.equal(local.used_ai, false);
-      assert.match(local.answer, expected);
+      assert.equal(local.used_ai, true);
+      assert.match(providerRequests.at(-1).body.input[0].content[0].text, expected);
+      assert.ok(isLocatableArchiveSource(local.sources[0]));
     }
 
     const insideResponse=await fetch(`http://127.0.0.1:${port}/api/chat`,{
@@ -381,7 +414,7 @@ test("API answers local matches without calling configured AI, then uses AI for 
     assert.equal(archiveAnswer.mode,"archive-only");
     assert.equal(archiveAnswer.sources[0]?.title,"Vision 2099");
     assert.equal(archiveAnswer.used_ai,false);
-    assert.equal(providerRequests.length,0);
+    assert.equal(providerRequests.length,4);
 
     const aiResponse=await fetch(`http://127.0.0.1:${port}/api/chat`,{
       method:'POST',headers:{'content-type':'application/json'},
@@ -391,7 +424,7 @@ test("API answers local matches without calling configured AI, then uses AI for 
     assert.equal(aiResponse.status,200);
     assert.equal(ai.used_ai,true);
     assert.equal(ai.answer,'Mock AI fallback answer.');
-    assert.equal(providerRequests.length,1);
+    assert.equal(providerRequests.length,5);
     assert.equal(providerRequests[0].path,'/api/v3/responses');
     assert.equal(providerRequests[0].body.model,'test-model');
   } finally {
@@ -428,8 +461,11 @@ test("tablet chat releases keyboard height even while the textarea stays focused
   context.syncPageChatViewport();
   assert.equal(properties.has('--chat-page-visible-height'),false);
   assert.equal(page.style.height,undefined);
-  // Phone sizing retains its existing container clamp.
+  // A phone must not keep the smaller bounds measured during the intro animation.
   device='phone-app';
+  context.syncPageChatViewport();
+  assert.equal(properties.has('--chat-page-visible-height'),false);
+  context.window.visualViewport.height=800;
   context.syncPageChatViewport();
   assert.equal(properties.get('--chat-page-visible-height'),'420px');
 });
@@ -494,6 +530,7 @@ test("chat source rail omits the archive heading and keeps source links", async(
   context.state.turns=[{id:'answer-1',role:'assistant',sources:[{title:'Vision 2099'}]}];
   context.renderPageSourceRail();
   assert.doesNotMatch(rail.innerHTML,/IN THE ARCHIVE|chat-source-rail-heading/);
+  assert.doesNotMatch(rail.innerHTML,/chat-source-rail-number/);
   assert.match(rail.innerHTML,/class="chat-source-rail-link"/);
   assert.match(rail.innerHTML,/Vision 2099/);
 });
@@ -524,4 +561,19 @@ test("question rail synchronization preserves a smooth jump and still follows ma
   rail.scrollTop=700;
   railEvents.scroll();
   assert.equal(thread.scrollTop,700);
+});
+
+test("the previous question remains reachable above the active marker during long answers", async()=>{
+  const context={clamp:(value,min,max)=>Math.max(min,Math.min(max,value))};
+  vm.runInNewContext(await readFile(new URL('../src/js/chat/08-turn-rails.js',import.meta.url),'utf8'),context);
+  const marker=(center,active=false)=>({center,btn:{classList:{contains:()=>active}}});
+  const first=marker(10,true);
+  context.pinQuestionPair([first],0,300);
+  assert.equal(first.center,16);
+  const positions=[marker(10),marker(410),marker(800,true),marker(1460)];
+  context.pinQuestionPair(positions,1000,300);
+  assert.deepEqual(positions.map(item=>item.center),[10,1016,1052,1460]);
+  const visible=[marker(40),marker(170,true)];
+  context.pinQuestionPair(visible,0,300);
+  assert.deepEqual(visible.map(item=>item.center),[40,170]);
 });

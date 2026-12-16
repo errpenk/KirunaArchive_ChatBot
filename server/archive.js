@@ -150,7 +150,7 @@ function buildTimelineOutsideEntries({DOCS}) {
     text:[doc.rawDate,doc.actor,doc.field,doc.label,doc.desc].join(" · "),
     pageId:"page-timeline2",sectionId:`outside-doc-${doc.id}`,
     locationLabel:`Time · Outside Map · ${doc.rawDate}`,
-    sourceType:"outside-doc",docIdx:doc.id,year:doc.year
+    sourceType:"outside-doc",docIdx:doc.id,year:doc.year,dataKind:doc.label.toLowerCase()
   }));
 }
 

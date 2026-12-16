@@ -30,7 +30,7 @@
   line-height:1;
 }
 .era-title-years{
-  font-family:var(--mono);font-size:10px;color:var(--g3);
+  font-family:var(--mono);font-size:var(--text-small);color:var(--g3);
   letter-spacing:.15em;text-transform:uppercase;font-weight:600;
   margin-top:8px;
 }
@@ -72,7 +72,7 @@
   transform:translateX(-50%);
 }
 .ov-label-text{
-  font-family:var(--sans);font-size:11px;font-weight:600;
+  font-family:var(--font-text);font-size:var(--text-small);font-weight:600;
   letter-spacing:-.01em;line-height:1.25;
   background:var(--w);padding:4px 8px;border-radius:4px;
   border:.5px solid var(--g4);
@@ -85,7 +85,7 @@
 }
 .ov-label-text:hover{border-color:var(--b);box-shadow:0 4px 12px rgba(0,0,0,.08)}
 .ov-label-yr{
-  font-family:var(--mono);font-size:9px;color:var(--g3);
+  font-family:var(--mono);font-size:var(--text-small);color:var(--g3);
   letter-spacing:.05em;font-weight:700;margin-bottom:2px;
   display:block;
 }
@@ -108,13 +108,13 @@
 }
 .ov-hlabel{
   position:absolute;bottom:8px;
-  font-family:var(--mono);font-size:9px;color:var(--g3);
+  font-family:var(--mono);font-size:var(--text-small);color:var(--g3);
   font-weight:600;letter-spacing:.05em;
   transform:translateX(-50%);
 }
 .ov-hmeta{
   position:absolute;top:-2px;left:50%;transform:translateX(-50%);
-  font-family:var(--mono);font-size:8px;color:var(--g3);
+  font-family:var(--mono);font-size:var(--text-small);color:var(--g3);
   font-weight:700;opacity:0;transition:opacity .2s;
 }
 .ov-hbar:hover .ov-hmeta{opacity:1}
@@ -122,7 +122,7 @@
 /* Density title */
 .ov-density-title{
   position:absolute;bottom:calc(15% + 84px);left:32px;
-  font-family:var(--mono);font-size:9px;color:var(--g3);
+  font-family:var(--mono);font-size:var(--text-small);color:var(--g3);
   letter-spacing:.1em;text-transform:uppercase;font-weight:600;
   pointer-events:none;
 }
@@ -192,7 +192,7 @@
 /* ─── Era labels (visible in timeline) ─── */
 .era-label{
   position:absolute;bottom:28px;
-  font-family:var(--mono);font-size:9px;letter-spacing:.12em;
+  font-family:var(--mono);font-size:var(--text-small);letter-spacing:.12em;
   text-transform:uppercase;font-weight:700;color:var(--g4);
   transform:translateX(-50%);
   transition:opacity .35s ease;pointer-events:none;z-index:2;
@@ -208,7 +208,7 @@
 }
 .yr-label{
   position:absolute;bottom:18px;
-  font-family:var(--mono);font-size:10px;color:var(--g3);font-weight:500;
+  font-family:var(--mono);font-size:var(--text-small);color:var(--g3);font-weight:500;
   transform:translateX(-50%);pointer-events:none;
   transition:opacity .4s ease,font-size .4s ease;z-index:2;
 }

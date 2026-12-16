@@ -178,7 +178,7 @@ html.tablet-app .stat-n{
   font-size:28px;
 }
 html.tablet-app .stat-l{
-  font-size:10px;
+  font-size:var(--text-small);
 }
 html.tablet-app .htl-section-outer{
   padding:0 0 18px;

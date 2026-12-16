@@ -87,13 +87,13 @@
 
 /* Lightbox title strip */
 #dc-lightbox-title{
-  font-family:-apple-system,BlinkMacSystemFont,'SF Pro Text','Helvetica Neue',sans-serif;
+  font-family:var(--font-text);
   font-size:13px;font-weight:600;letter-spacing:-.01em;color:#1c2028;
   margin-bottom:6px;padding-right:40px;
 }
 #dc-lightbox-desc{
-  font-family:var(--sans);
-  font-size:9px;color:#96a0aa;letter-spacing:.03em;
+  font-family:var(--font-text);
+  font-size:var(--text-small);color:#96a0aa;letter-spacing:.03em;
   margin-bottom:24px;line-height:1.6;
 }
 
@@ -190,7 +190,7 @@
   grid-template-columns:repeat(auto-fit,minmax(180px,1fr));
 }
 #dc-lightbox-content .dc-wf-label{font-size:12px;}
-#dc-lightbox-content .dc-wf-count{font-size:11px;}
+#dc-lightbox-content .dc-wf-count{font-size:var(--text-small);}
 /* Rank grid & pill grid in lightbox */
 #dc-lightbox-content .dc-rank-grid,
 #dc-lightbox-content .xr-vt-row{pointer-events:none;}
@@ -242,12 +242,12 @@ body > button[aria-label="Next chart"]:hover{
 /* Spotlight removed */
 .dc-pill-wrap::before{display:none;}
 .dc-pill-card-title{
-  font-family:-apple-system,BlinkMacSystemFont,"SF Pro Text","Helvetica Neue",sans-serif;
+  font-family:var(--font-text);
   font-size:12px;font-weight:600;letter-spacing:-.01em;color:var(--dp);
   margin-bottom:4px;
 }
 .dc-pill-card-desc{
-  font-family:var(--mono-d);font-size:9.5px;color:var(--dp3);
+  font-family:var(--mono-d);font-size:var(--text-small);color:var(--dp3);
   letter-spacing:.03em;line-height:1.6;margin-bottom:18px;
 }
 

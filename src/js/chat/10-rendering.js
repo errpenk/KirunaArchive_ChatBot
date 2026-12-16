@@ -9,9 +9,9 @@
 
   function emptyStateMarkup(thread){
     const description=thread===els.pageThread
-      ? 'Searches site text, archive records and chart data, even without an AI connection. Answers quote the original material. Open a source to locate the matching content, <span class="chat-lead-highlight">highlighted in yellow</span>, then return to the conversation.'
+      ? 'When AI is available, it uses your question, recent conversation and archive records to answer. Otherwise, you’ll see original excerpts. Open a source to locate the matching content, <span class="chat-lead-highlight">highlighted in yellow</span>, then return to the conversation.'
       : 'Use the floating dot on any page or type here. Questions and replies are temporary and disappear after refresh.';
-    return '<div class="chat-empty"><div class="chat-empty-card"><div class="chat-empty-eyebrow">Chat History</div><div class="chat-empty-title">Ask anything</div><div class="chat-empty-copy">'+description+'</div></div></div>';
+    return '<div class="chat-empty"><div class="chat-empty-card"><div class="chat-empty-title">Ask anything</div><div class="chat-empty-copy">'+description+'</div></div></div>';
   }
 
   function renderSourceCard(source,turnId,sourceIndex){
@@ -179,35 +179,20 @@
         });
         return;
       }
-      const archiveCandidateSources=searchLocalArchive(question).filter(isLocatableArchiveSource);
-      if(archiveCandidateSources.length){
-        updateTurn(pendingTurn.id,{
-          pending:false,
-          text:buildLocalAnswer(question,archiveCandidateSources),
-          sources:archiveCandidateSources
-        });
-        return;
+      if(await hasLiveChatApi()){
+        const result=await requestAssistantPayload(CHAT_API_ENDPOINT,{question,history}).catch(()=>null);
+        const payload=result?.payload;
+        if(result?.response.ok&&hasAiAnswerPayload(payload)){
+          const sources=trimSourcesForTurn(payload.sources,MAX_SOURCE_CARDS).filter(isLocatableArchiveSource);
+          if(sources.length){
+            updateTurn(pendingTurn.id,{pending:false,text:payload.answer,sources});
+          }else{
+            offerEngineSearch(question,pendingTurn.id,payload.answer);
+          }
+          return;
+        }
       }
-      const liveApiAvailable=await hasLiveChatApi();
-      if(!liveApiAvailable){
-        offerEngineSearch(question,pendingTurn.id);
-        return;
-      }
-      const {response,payload}=await requestAssistantPayload(CHAT_API_ENDPOINT,{question,history});
-      const serverSources=trimSourcesForTurn(payload?.sources,MAX_SOURCE_CARDS).filter(isLocatableArchiveSource);
-      if(response.ok&&payload?.used_ai===false&&serverSources.length&&String(payload.answer||'').trim()){
-        updateTurn(pendingTurn.id,{
-          pending:false,text:String(payload.answer),sources:serverSources
-        });
-        return;
-      }
-      if(response.ok&&hasAiAnswerPayload(payload)){
-        offerEngineSearch(question,pendingTurn.id,payload.answer);
-        return;
-      }
-      offerEngineSearch(question,pendingTurn.id);
-    }catch(error){
-      offerEngineSearch(question,pendingTurn.id);
+      showArchiveFallback(question,pendingTurn.id);
     }finally{
       state.requestInFlight=false;
       stopLoadingTimer();

@@ -23,8 +23,8 @@ function initDiscourse(){
   const cNegA  = 'rgba(192,122,106,.12)';
 
   Chart.defaults.color = textC;
-  Chart.defaults.font.family = '-apple-system,BlinkMacSystemFont,"SF Pro Text","Helvetica Neue",sans-serif';
-  Chart.defaults.font.size = 11;
+  Chart.defaults.font.family = '"Times New Roman",Times,serif';
+  Chart.defaults.font.size = 12;
   Object.assign(Chart.defaults.animation, { duration: 820, easing: 'easeOutQuart' });
   Chart.defaults.animations = {
     numbers: { type:'number', properties:['x','y','borderWidth','pointRadius','tension'] },
@@ -58,7 +58,7 @@ function initDiscourse(){
         x:{ grid:{ display:false }, ticks:{ maxRotation:0, color:textC } },
         y:{ grid:{ color:gridC, drawBorder:false }, border:{ display:false },
             ticks:{ color:textC },
-            ...(yLabel ? { title:{ display:true, text:yLabel, color:textC, font:{ size:10 } } } : {}) }
+            ...(yLabel ? { title:{ display:true, text:yLabel, color:textC, font:{ size:12 } } } : {}) }
       }
     };
   }
@@ -69,7 +69,7 @@ function initDiscourse(){
       plugins:{ legend:{ display:false } },
       scales:{
         x:{ grid:{ color:gridC, drawBorder:false }, border:{ display:false }, ticks:{ color:textC } },
-        y:{ grid:{ display:false }, ticks:{ color:textC, font:{ size:10 } } }
+        y:{ grid:{ display:false }, ticks:{ color:textC, font:{ size:12 } } }
       }
     };
   }
@@ -98,6 +98,9 @@ function initDiscourse(){
 
   /* ── Platform tab switching ── */
   const page=document.getElementById('page-discourse');
+  const heroSample=[...page.querySelectorAll('.dc-hs')].map(stat=>
+    stat.querySelector('.dc-hs-n').textContent+' '+stat.querySelector('.dc-hs-l').textContent
+  ).join(' · ');
   const dcNav=document.querySelector('.dc-nav');
   const dcNavInner=document.querySelector('.dc-nav-inner');
   const dataAside=document.getElementById('dc-data-aside');
@@ -167,25 +170,22 @@ function initDiscourse(){
 
     let readings,metadata,scope,index;
     if(isHero){
-      const stats=[...page.querySelectorAll('.dc-hero .dc-hs')]
-        .map(stat=>({value:stat.querySelector('.dc-hs-n').textContent,
-          label:stat.querySelector('.dc-hs-l').textContent}));
       readings=[
         {title:'A shared story',copy:'Kiruna is discussed through both engineering achievement and contested displacement.'},
         {title:'Replies carry the debate',copy:'The four groups include 1,640 replies and 284 original posts; reactions make up most of the material.'},
         {title:'Compare the platforms',copy:'X/Twitter and Reddit are separated into posts and replies so their tones can be read independently.'}
       ];
       metadata=[
-        {title:'Coverage',copy:page.querySelector('.dc-hero-eyebrow').textContent.trim()},
+        {title:'Coverage',copy:'2014–2026'},
         {title:'Source platforms',copy:'X/Twitter and Reddit · original posts and replies'},
-        {title:'Sample',copy:stats.map(stat=>stat.value+' '+stat.label.toLowerCase()).join(' · ')}
+        {title:'Sample',copy:heroSample}
       ];
       const hero=page.querySelector('.dc-hero').getBoundingClientRect();
       index=Math.min(readings.length-1,Math.floor(
         Math.max(0,Math.min(.999,page.scrollTop/Math.max(1,hero.height-180)))*readings.length));
       scope='hero';
     }else{
-      const label=section.querySelector('.dc-label')?.textContent.trim()||'Overview';
+      const label=section.dataset.label||'Overview';
       const prose=section.querySelector('.dc-p')?.textContent.trim()||'';
       // A lookbehind literal prevents older iPad Safari from parsing this entire script.
       const sentences=prose.replace(/([.!?])\s+(?=[A-Z])/g,'$1\n').split('\n').filter(Boolean);

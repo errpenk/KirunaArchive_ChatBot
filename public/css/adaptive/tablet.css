@@ -172,7 +172,7 @@ html.tablet-app .stat-n{
   font-size:22px!important;
 }
 html.tablet-app .stat-l{
-  font-size:9px!important;
+  font-size:var(--text-small)!important;
   letter-spacing:.09em!important;
 }
 html.tablet-app .htl-section-outer{
@@ -413,7 +413,7 @@ html.tablet-app .cp-yr-label{
   font-size:14px!important;
 }
 html.tablet-app .cp-ev-tag{
-  font-size:9px!important;
+  font-size:var(--text-small)!important;
   line-height:1.2!important;
 }
 html.tablet-app .cpevs-panel{

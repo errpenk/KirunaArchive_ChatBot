@@ -1,6 +1,6 @@
 # Kiruna Archive
 
-A geographic archive with Map, Time, Gallery, Discourse, and Chat views. Chat answers from the local archive first. An optional Express backend provides Ark answers and web search only when no reliable local match is found.
+A geographic archive with Map, Time, Gallery, Discourse, and Chat views. Chat uses Ark to answer questions with relevant archive records when configured. Static and offline sessions can still search the archive.
 
 ## Start locally
 
@@ -49,9 +49,9 @@ Use the actual ID printed by `add` when updating or deleting. IDs are permanent 
 
 Chat searches page text/statistics, all Inside/Outside records, and Discourse chart/table data. Browser and server share the search and excerpt logic in `public/js/archive-search.js`. Source cards locate and highlight the matching event, document, section, or chart.
 
-Queries support keywords, years, common word forms, and limited Chinese/Italian topic mappings. Local answers quote the original archive language and require a supported location target. When no locatable local answer is available, chat first requests an AI answer, then asks whether to search Google for the original question. AI replies are shown even without source cards. The old external-source and weak-web disclosure prompts are removed. Google opens in a new tab only after consent; results are viewed on Google and are not scraped back into chat.
+Queries support keywords, years, common word forms, and limited Chinese/Italian topic mappings. With a configured same-origin API, the browser sends the question and recent conversation to the server. The server retrieves relevant records and includes them in the Ark request, even on a direct match. Web search is available to the model for missing or current information. Replies retain links to the matching archive records. The legacy `/api/archive-answer` endpoint still returns excerpts only.
 
-Local matches return archive excerpts and source links immediately, without an API health check or AI request. Only a question without a locatable local answer triggers the same-origin API health check (cached for the page load) and, when available, an AI request. The server also returns locatable local matches without invoking AI; the legacy `/api/archive-answer` endpoint returns excerpts only. If AI is unavailable or cannot answer, chat offers the same Google search choice without claiming an AI answer. Refresh after changing API settings. Already-loaded local chat can work with the network disconnected; cold offline loading of the entire site, CDN resources, and map tiles is outside this feature.
+If the API is missing, offline, or fails, the browser labels and displays original-language archive excerpts when possible. A reply without locatable archive sources offers a Google search for the original question. Google opens only after consent. Already-loaded local chat works offline. Cold offline loading of the entire site, CDN resources and map tiles is outside this feature.
 
 ## URLs and deployment
 

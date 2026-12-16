@@ -44,11 +44,11 @@
           <div class="cmp-viz-label">${sec.label}</div>
           ${sec.sets.map(set=>`
             <div style="margin-bottom:14px">
-              <div style="font-size:9px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:#909098;margin-bottom:8px">${set.name}</div>
+              <div style="font-size:var(--text-small);font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:#909098;margin-bottom:8px">${set.name}</div>
               <div class="cmp-bubble-row">
                 ${set.words.map((w,wi)=>`
                   <span class="cmp-pill" style="background:${set.color};color:#fff;opacity:${(0.35+w.c/set.words[0].c*0.65).toFixed(2)}">
-                    ${w.w} <span style="opacity:.7;font-size:9px">${w.c}</span>
+                    ${w.w} <span style="opacity:.7;font-size:var(--text-small)">${w.c}</span>
                   </span>`).join('')}
               </div>
             </div>`).join('')}

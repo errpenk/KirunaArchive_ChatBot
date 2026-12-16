@@ -52,7 +52,7 @@
   /* Chat page: comfortable reading width */
   .chat-page-shell{ padding:clamp(20px,3vw,36px) clamp(14px,2.5vw,32px) clamp(14px,2vw,24px); }
   .chat-page-title{ font-size:clamp(1.8rem,5vw,2.8rem); }
-  .chat-page-board{ border-radius:clamp(16px,2.5vw,28px); }
+  .chat-page-board{ border-radius:clamp(16px,2.5vw,28px) clamp(16px,2.5vw,28px) 0 0; }
 
   /* Gallery grid: 3-col on medium tablets */
   #page-gallery .gallery-grid{ grid-template-columns:repeat(3,minmax(0,1fr)); }
@@ -95,8 +95,19 @@ html.phone-app #page-home .hero-inner{
   grid-template-columns:1fr!important;
   gap:0!important;
 }
-html.phone-app #page-home .hero-viz-col{
-  display:none!important;
+@media(max-width:640px), (max-height:540px) and (pointer:coarse){
+  #page-home .hero-viz-col{
+    display:flex;
+    min-width:0;
+    justify-content:center;
+    margin-top:12px;
+    --compact-diagram:1;
+  }
+  #page-home .h1,
+  #page-discourse .dc-hero h1,
+  #page-chat .chat-page-hero{text-align:center}
+  #page-chat .chat-page-guide{justify-self:center}
+  #page-chat .guide-header{justify-content:center}
 }
 html.phone-app #page-home .h1{
   font-size:clamp(24px,8vw,38px)!important;
@@ -113,16 +124,28 @@ html.phone-app #page-home .btn-dark,
 html.phone-app #page-home .btn-outline{
   padding:9px 16px!important;font-size:13px!important;
 }
+/* Give the longer second label room and share the last row between three cells. */
 html.phone-app #page-home .stats-inner{
+  display:flex!important;
   flex-wrap:wrap!important;
 }
 html.phone-app #page-home .stat-cell{
-  min-width:50%!important;flex:0 0 50%!important;
-  padding:12px 8px!important;
+  min-width:0!important;
+  flex:1 0 22%!important;
+  padding:12px 3px!important;
   border-bottom:.5px solid var(--g5)!important;
 }
-html.phone-app #page-home .stat-cell:nth-child(2n){
-  border-right:none!important;
+html.phone-app #page-home .stat-cell:nth-child(2){flex-basis:30%!important}
+html.phone-app #page-home .stat-cell:nth-last-child(-n+3){flex-basis:30%!important}
+html.phone-app #page-home .stat-l{
+  font-size:var(--text-compact)!important;
+  letter-spacing:.015em!important;
+  hyphens:manual;
+  max-width:100%;
+  overflow-wrap:anywhere;
+}
+@media(max-width:359px){
+  html.phone-app #page-home .stat-l{text-transform:none}
 }
 html.phone-app #page-home .stat-n{
   font-size:19px!important;
@@ -152,7 +175,7 @@ html.phone-app #page-home .card-yr{
 }
 html.phone-app #page-home .card-era{ grid-column:2!important;grid-row:1!important; }
 html.phone-app #page-home .card-title{ grid-column:2!important;grid-row:2!important;font-size:12px!important; }
-html.phone-app #page-home .card-desc{ grid-column:2!important;grid-row:3!important;font-size:11px!important; }
+html.phone-app #page-home .card-desc{ grid-column:2!important;grid-row:3!important;font-size:var(--text-small)!important; }
 html.phone-app #page-home .card-arr{ display:none!important; }
 
 /* ── Archive (Map) on phones ── */
@@ -181,7 +204,7 @@ html.phone-app .leaflet-popup-content{
 html.phone-app #page-timeline2 .tl2-back-floating{
   top:8px!important;left:8px!important;
   padding:6px 12px 6px 8px!important;
-  font-size:11px!important;
+  font-size:var(--text-small)!important;
 }
 
 /* ── Gallery on phones ── */
@@ -206,7 +229,7 @@ html.phone-app #page-discourse .dc-nav-inner{
 html.phone-app #page-discourse .dc-ptab{
   flex:0 0 auto!important;
   padding:12px 14px!important;
-  font-size:11px!important;
+  font-size:var(--text-small)!important;
   white-space:nowrap!important;
 }
 html.phone-app #page-discourse .dc-section{
@@ -332,7 +355,7 @@ html.tablet-app #nav{
 
 /* ── Prevent text overflow on small screens ── */
 html.phone-app .ntab{
-  font-size:10.5px!important;
+  font-size:var(--text-compact)!important;
   padding:0 clamp(4px,1.5vw,8px)!important;
 }
 html.phone-app .nav-tabs{

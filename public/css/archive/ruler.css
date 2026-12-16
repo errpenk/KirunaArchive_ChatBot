@@ -12,7 +12,7 @@
 .ruler-tick:hover{opacity:.8}
 .ruler-tick-line{width:2px;height:12px;background:rgba(29,29,31,.6);margin-bottom:5px;transition:height .2s;border-radius:1px}
 .ruler-tick.active .ruler-tick-line{height:18px;}
-.ruler-yr{font-size:10px;font-weight:600;color:rgba(66,66,69,.75);letter-spacing:-.01em;font-variant-numeric:tabular-nums;transition:all .2s;position:absolute;bottom:26px;left:50%;transform:translateX(-50%);white-space:nowrap}
+.ruler-yr{font-size:var(--text-small);font-weight:600;color:rgba(66,66,69,.75);letter-spacing:-.01em;font-variant-numeric:tabular-nums;transition:all .2s;position:absolute;bottom:26px;left:50%;transform:translateX(-50%);white-space:nowrap}
 .ruler-dot{width:9px;height:9px;border-radius:50%;transition:all .2s;position:absolute;bottom:0;left:50%;transform:translateX(-50%);box-shadow:0 0 0 2px rgba(255,255,255,.95),0 1px 4px rgba(0,0,0,.18)}
 .ruler-tick.active .ruler-dot{width:10px;height:10px;bottom:-1.5px}
 .ruler-tick.ruler-dim{opacity:.3;transition:opacity .4s ease}
@@ -104,7 +104,7 @@
   margin-bottom:0;cursor:pointer;
 }
 .panel-header-label{
-  font-size:10px;font-weight:600;letter-spacing:.1em;text-transform:uppercase;
+  font-size:var(--text-small);font-weight:600;letter-spacing:.1em;text-transform:uppercase;
   color:var(--g3);
 }
 .panel-chevron-btn{

@@ -74,8 +74,8 @@
 }
 
 .dc-toc-label{
-  font-family:-apple-system,BlinkMacSystemFont,"SF Pro Text","Helvetica Neue",sans-serif;
-  font-size:10.5px;font-weight:500;letter-spacing:-.01em;
+  font-family:var(--font-text);
+  font-size:var(--text-small);font-weight:500;letter-spacing:-.01em;
   color:rgba(28,28,30,.58);white-space:nowrap;text-align:right;
   transition:color .18s, transform .22s cubic-bezier(.4,0,.2,1);
   transform:translateX(6px);
@@ -89,7 +89,7 @@
 /* active: brand blue, matching the lighter report TOC typography */
 .dc-toc-item.dc-toc-active .dc-toc-label{
   color:#5d7a96;
-  font-size:10.5px;
+  font-size:var(--text-small);
   font-weight:500;
   text-shadow:none;
   transform:translateX(0);
@@ -199,8 +199,8 @@ body:not(.on-discourse) #dc-toc-tab,
   box-shadow:-3px 0 18px rgba(26,111,168,.4);
 }
 .dc-toc-tab-label{
-  font-family:-apple-system,BlinkMacSystemFont,"SF Pro Text","Helvetica Neue",sans-serif;
-  font-size:9px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;
+  font-family:var(--font-text);
+  font-size:var(--text-small);font-weight:700;letter-spacing:.12em;text-transform:uppercase;
   color:rgba(255,255,255,.9);
   writing-mode:vertical-rl;text-orientation:mixed;
   transform:rotate(180deg);white-space:nowrap;
@@ -224,8 +224,8 @@ body:not(.on-discourse) #dc-toc-tab,
 
 /* ── Discourse TOC index label ── */
 .dc-toc-index-label{
-  font-family:-apple-system,BlinkMacSystemFont,"SF Pro Text","Helvetica Neue",sans-serif;
-  font-size:8px;font-weight:700;letter-spacing:.14em;text-transform:uppercase;
+  font-family:var(--font-text);
+  font-size:var(--text-small);font-weight:700;letter-spacing:.14em;text-transform:uppercase;
   color:rgba(28,28,30,.4);text-align:right;padding:0 16px 12px 0;
   text-shadow:none;
   transform:translateX(24px);
@@ -276,7 +276,6 @@ body.overlay-open #dc-toc-panel{
   .dc-hero{padding:52px 24px 44px;}
   .dc-nav-inner{padding:0 24px;}
   .dc-section{padding:52px 24px 0;}
-  .dc-hero-stats{grid-template-columns:repeat(3,1fr);}
   .dc-two-col{grid-template-columns:1fr;}
   .dc-two-col .dc-chart-card{border-right:none;border-bottom:1px solid var(--db);}
   .dc-two-col .dc-chart-card:last-child{border-bottom:none;}
@@ -289,12 +288,13 @@ body.overlay-open #dc-toc-panel{
   .dc-hero h1{font-size:clamp(1.8rem,5.5vw,2.6rem);}
   .dc-hero-lead{font-size:.95rem;}
   .dc-nav-inner{padding:0 16px;}
-  .dc-ptab{padding:14px 16px;font-size:11px;gap:6px;}
-  .dc-ptab .dc-ptab-icon{width:18px;height:18px;font-size:9px;}
+  .dc-ptab{padding:14px 16px;font-size:var(--text-small);gap:6px;}
+  .dc-ptab .dc-ptab-icon{width:18px;height:18px;font-size:var(--text-small);}
   .dc-section{padding:44px 18px 0;}
   .dc-h2{font-size:clamp(1.2rem,4.5vw,1.7rem);}
   .dc-p{font-size:.93rem;line-height:1.8;}
-  .dc-hero-stats{grid-template-columns:repeat(3,1fr);}
+  .dc-hero-stats{grid-template-columns:repeat(2,minmax(0,1fr));}
+  .dc-hs:last-child{grid-column:1/-1;}
   .dc-hs{padding:14px 10px;}
   .dc-hs-n{font-size:1.4rem;}
   .dc-cards{grid-template-columns:1fr 1fr;}

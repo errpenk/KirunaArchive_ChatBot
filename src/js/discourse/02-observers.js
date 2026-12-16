@@ -49,7 +49,7 @@
       let staggerIdx = 0;
       Array.from(sec.children).forEach(child=>{
         if(child.classList.contains('dc-rv')) return; // already marked
-        if(child.matches('.dc-label,.dc-h2,.dc-p,.dc-cards,.dc-chart-card,.dc-pill-wrap,.dc-two-col,.dc-two-col-chart-table,.dc-three-col-wrap,.dc-kw-wrap,.dc-col-scroll-wrap')){
+        if(child.matches('.dc-h2,.dc-p,.dc-cards,.dc-chart-card,.dc-pill-wrap,.dc-two-col,.dc-two-col-chart-table,.dc-three-col-wrap,.dc-kw-wrap,.dc-col-scroll-wrap')){
           child.classList.add('dc-rv');
           /* Assign stagger delay: each element 65ms after the previous */
           child.dataset.rvStagger = staggerIdx;

@@ -16,7 +16,7 @@ const ALIASES = {
   discource:'discourse', discussion:'discourse', discussions:'discourse',
   dataset:'data', datasets:'data', statistic:'data', statistics:'data', stats:'data', records:'data',
   replies:'reply', replys:'reply', posts:'post', keywords:'keyword',
-  mines:'mining', mine:'mining', relocation:'relocation', relocated:'relocation', moving:'relocation', moved:'relocation',
+  mines:'mining', mine:'mining', move:'relocation', relocation:'relocation', relocated:'relocation', moving:'relocation', moved:'relocation',
   residents:'resident', buildings:'building', likes:'like', years:'year',
   ...ITALIAN_ALIASES
 };
@@ -37,7 +37,7 @@ export function localizeForQuestion(question, messages) {
 // shortcut: topic mappings cover common archive questions, extend them for new languages/topics.
 const TOPICS = [
   [/基律纳|基鲁纳|基律納/g, 'kiruna'], [/瑞典/g, 'sweden'],
-  [/搬迁|搬遷|迁移|遷移|搬家|迁城/g, 'relocation'], [/教堂/g, 'church'],
+  [/搬迁|搬遷|迁移|遷移|搬家|迁城|搬(?=[到走离去的了吗呢？?]|$)/g, 'relocation'], [/教堂/g, 'church'],
   [/市政厅|市政廳/g, 'city hall'], [/采矿|採礦|矿山|礦山|矿业|礦業/g, 'mining'],
   [/铁矿|鐵礦/g, 'iron ore'], [/铁路|鐵路/g, 'railway'],
   [/萨米|薩米|原住民/g, 'sami'], [/遗产|遺產/g, 'heritage'],
@@ -87,6 +87,9 @@ export function searchArchiveIndex(question, index, limit = 6, options = {}) {
   const recordTypes = ['post', 'reply'].filter(token => query.includes(token));
   const discourseIntent = query.some(token => ['reddit','twitter','reply','post','sentiment','keyword','data','discourse','subreddit'].includes(token));
   const wantsCount = /how many|number of|多少|数量|數量|quanti|quante/i.test(question);
+  const wantsDate = /\b(when|date|quando|data in cui)\b|什么时候|何时|哪年|哪天|几月|日期/i.test(question);
+  // A budget is context for cost questions, but is not evidence of final spending.
+  const asksRelocationCost = !discourseIntent && query.includes('relocation') && query.includes('cost');
   const hits = index.map(entry => {
     if (years.length && !years.some(year => extractQuestionYears(entry.heading + ' ' + entry.text).includes(year))) return null;
     if (!query.length && entry.year && !years.includes(Number(entry.year))) return null;
@@ -95,7 +98,8 @@ export function searchArchiveIndex(question, index, limit = 6, options = {}) {
       if (platforms.length === 1 && !dataset.includes(platforms[0])) return null;
       if (recordTypes.length === 1 && !dataset.includes(recordTypes[0])) return null;
     }
-    const matched = query.filter(token => entry.headingTokens.has(token) || entry.bodyTokens.has(token));
+    const matched = query.filter(token => entry.headingTokens.has(token) || entry.bodyTokens.has(token) ||
+      (asksRelocationCost && token === 'cost' && entry.bodyTokens.has('budget')));
     const minimum = options.allowFallback ? 1 : Math.min(2, query.length);
     if (matched.length < minimum || (query.length && matched.length / query.length < .5)) return null;
     let score = years.length ? 18 : 0;
@@ -107,6 +111,8 @@ export function searchArchiveIndex(question, index, limit = 6, options = {}) {
     if (entry.heading.toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim() === tokenize(question).join(' ')) score += 20;
     if (years.includes(Number(entry.year))) score += 12;
     if (wantsCount && entry.dataKind === 'chart' && entry.measure === 'count') score += 12;
+    // When a study and the actual event both match, prefer the completed milestone for dates.
+    if (wantsDate && entry.dataKind === 'milestone' && matched.length === query.length) score += 8;
     if (entry.pageId === 'page-discourse' && !discourseIntent) score *= .45;
     return {...entry, score};
   }).filter(Boolean).sort((a, b) => b.score - a.score);

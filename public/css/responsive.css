@@ -23,7 +23,7 @@
   .nav-r{gap:6px;}
   .nav-search-input{width:112px;max-width:112px;}
   .nav-r .nbadge:not(.filled){display:none;}
-  .nav-r .nbadge.filled{padding:6px 12px;font-size:11px;}
+  .nav-r .nbadge.filled{padding:6px 12px;font-size:var(--text-small);}
 }
 
 /* ── 900px ── */
@@ -35,7 +35,7 @@
   .ntab{padding:0 9px;font-size:12px;}
   .nav-r .nbadge:not(.filled){display:none;}
   .nav-search-input{display:none;}
-  .nav-r .nbadge.filled{font-size:11px;padding:5px 14px;}
+  .nav-r .nbadge.filled{font-size:var(--text-small);padding:5px 14px;}
 
   /* Home */
   .hero-inner{grid-template-columns:1fr;gap:0;padding:40px 18px 32px;}
@@ -64,7 +64,7 @@
   }
   .era-panel-title{display:none;}
   .era-filter{flex-direction:row;flex-wrap:wrap;gap:3px;flex:1;}
-  .era-opt{font-size:10px;padding:3px 9px;width:auto;}
+  .era-opt{font-size:var(--text-small);padding:3px 9px;width:auto;}
   .era-opt.on{background:var(--b);}
   .legend{display:none;}
   /* Ruler stays visible */
@@ -100,7 +100,7 @@
   .hero-inner{padding:28px 14px 22px;}
   .h1{font-size:clamp(26px,8vw,40px);margin-bottom:10px;}
   .sub{font-size:13px;margin-bottom:20px;}
-  .eyebrow{font-size:9.5px;margin-bottom:10px;}
+  .eyebrow{font-size:var(--text-small);margin-bottom:10px;}
   .btn-dark,.btn-outline{padding:10px 16px;font-size:13px;}
   .btn-row{gap:8px;}
 
@@ -110,21 +110,21 @@
   .stat-cell:nth-child(n){border-right:.5px solid var(--g5);}
   .stat-cell:nth-child(2n){border-right:none;}
   .stat-n{font-size:20px;}
-  .stat-l{font-size:8.5px;}
+  .stat-l{font-size:var(--text-small);}
 
   /* Section */
   .section-inner{padding:0 12px;}
   .sec-header{padding:24px 0 14px;}
   .sec-title{font-size:clamp(16px,5vw,22px);}
-  .sec-link{font-size:11px;}
+  .sec-link{font-size:var(--text-small);}
 
   /* Mini-timeline: touch-scrollable, no overflow */
   .htl-section-outer{overflow:hidden;}
   .htl-section-outer::after{width:48px;}
   .htl-node{padding:0 14px;min-width:58px;}
   .htl-dot{width:8px;height:8px;}
-  .htl-name{font-size:9px;max-width:72px;}
-  .htl-yr{font-size:8px;}
+  .htl-name{font-size:var(--text-small);max-width:72px;}
+  .htl-yr{font-size:var(--text-small);}
   .htl-track{padding-top:60px;padding-bottom:60px;}
 
   /* Cards: single column, no overflow */
@@ -144,13 +144,13 @@
   }
   .card-era{grid-column:2;grid-row:1;margin-bottom:2px;}
   .card-title{grid-column:2;grid-row:2;font-size:12px;margin-bottom:3px;}
-  .card-desc{grid-column:2;grid-row:3;-webkit-line-clamp:2;font-size:11px;}
+  .card-desc{grid-column:2;grid-row:3;-webkit-line-clamp:2;font-size:var(--text-small);}
   .card-arr{display:none;}
 
   /* Archive */
   #sidebar{max-height:32vh;}
   .tl-row{padding:9px 12px;}
-  .tl-row-title{font-size:11px;}
+  .tl-row-title{font-size:var(--text-small);}
 
   /* Map popup: full-width on mobile */
   .leaflet-popup-content-wrapper{
@@ -170,12 +170,12 @@
   .cph{padding:8px 12px 6px;flex-wrap:wrap;gap:4px;align-items:center;}
   .cph-left{flex:1;min-width:0;}
   .cph-title{font-size:clamp(16px,5.5vw,22px);letter-spacing:-.03em;}
-  .cph-sub{font-size:8.5px;margin-top:2px;}
+  .cph-sub{font-size:var(--text-small);margin-top:2px;}
   .cph-right{gap:4px;}
-  .cpn-yr{min-width:54px;font-size:10px;}
+  .cpn-yr{min-width:54px;font-size:var(--text-small);}
   .cp-back{display:none;}
   .cp-day{min-height:36px;padding:5px 4px 3px;gap:1px;}
-  .cp-yr-label{font-size:10px;}
+  .cp-yr-label{font-size:var(--text-small);}
   /* Hide event text, dot only */
   .cp-ev-tag,.cp-more{display:none;}
   .cp-day.cp-milestone::after{
@@ -190,21 +190,21 @@
   /* Timeline */
   .tlp-header{padding:10px 12px 8px;flex-wrap:wrap;gap:5px;}
   .tlp-title{font-size:clamp(14px,4.5vw,19px);}
-  .tlp-hint{font-size:9px;margin-top:2px;}
+  .tlp-hint{font-size:var(--text-small);margin-top:2px;}
   /* Images-On view hidden — phase view default on mobile */
   #tlpv-combined{display:none!important;}
   .tlp-vbtn .tlpv-label{display:none;}
-  .tlp-vbtn{font-size:10px;padding:5px 8px;}
-  .tlp-back{font-size:11px;padding:7px 10px;}
+  .tlp-vbtn{font-size:var(--text-small);padding:5px 8px;}
+  .tlp-back{font-size:var(--text-small);padding:7px 10px;}
   /* Phase view: clean single-col */
   .phase-outer{padding:8px 10px 24px;gap:8px;}
   .peb-head{padding:12px 14px;}
   .peb-era-name{font-size:16px;}
-  .peb-era-range{font-size:10px;}
+  .peb-era-range{font-size:var(--text-small);}
   .peb-events{grid-template-columns:1fr!important;gap:.5px!important;}
   .peb-event{padding:10px 14px;gap:10px;align-items:flex-start;}
-  .peb-evt-title{font-size:11px;white-space:normal;word-break:break-word;overflow:visible;line-height:1.4;}
-  .peb-evt-yr{font-size:8.5px;}
+  .peb-evt-title{font-size:var(--text-small);white-space:normal;word-break:break-word;overflow:visible;line-height:1.4;}
+  .peb-evt-yr{font-size:var(--text-small);}
   .phase-era-block{border-radius:12px;overflow:visible;}
 }
 
@@ -215,7 +215,7 @@
   .logo{--logo-w:89px;--logo-h:16px;font-size:13.5px;}
   /* Nav tabs: stay centered and scrollable when space is tight */
   .nav-tabs{justify-content:center;max-width:calc(100vw - 24px);height:48px;}
-  .ntab{height:48px;padding:0 6px;font-size:10px;white-space:nowrap;}
+  .ntab{height:48px;padding:0 6px;font-size:var(--text-compact);white-space:nowrap;}
   .ntab::after{display:none;}
   .ntab.on{font-weight:700;color:var(--b);}
   /* Hide Explore button to save space */
@@ -229,17 +229,17 @@
   .cal-label{font-size:12px;}
   .day-grid{gap:1px;}
   /* Override aspect-ratio so cells don't bloat */
-  .day-cell{aspect-ratio:unset!important;height:26px;font-size:9px;font-weight:600;border-radius:4px;}
+  .day-cell{aspect-ratio:unset!important;height:26px;font-size:var(--text-small);font-weight:600;border-radius:4px;}
   .day-cell.has-ev::after{width:3px;height:3px;bottom:1px;}
   .cal-ev-list{padding:0 8px 8px;}
-  .cal-ev-title{font-size:10px;}
-  .cal-ev-yr{font-size:8.5px;}
+  .cal-ev-title{font-size:var(--text-small);}
+  .cal-ev-yr{font-size:var(--text-small);}
 
   /* Map: back button + era panel no overlap */
   #sidebar{max-height:28vh;}
   #map-back-btn{
     top:8px!important;left:8px!important;
-    font-size:11px!important;padding:5px 10px!important;
+    font-size:var(--text-small)!important;padding:5px 10px!important;
   }
   /* On mobile, hide era panel in map — accessed via sidebar */
   .era-panel,
@@ -248,7 +248,7 @@
   #map-ruler{height:48px;}
   #map-ruler::before{bottom:14px;}
   .ruler-tick{min-width:46px;}
-  .ruler-yr{font-size:8px;bottom:20px;}
+  .ruler-yr{font-size:var(--text-small);bottom:20px;}
   .ruler-tick-line{height:10px;margin-bottom:3px;}
 
   /* Calendar full page */
@@ -256,9 +256,9 @@
   .cph-title{font-size:clamp(15px,5vw,20px);}
   .cph-sub{display:none;}
   .cp-day{min-height:42px;}
-  .cp-yr-label{font-size:10px;}
+  .cp-yr-label{font-size:var(--text-small);}
   .cpn-btn{width:26px;height:26px;font-size:13px;}
-  .cpn-yr{min-width:48px;font-size:9.5px;}
+  .cpn-yr{min-width:48px;font-size:var(--text-small);}
 
   /* Home */
   .hero-inner{padding:22px 12px 18px;}
@@ -277,13 +277,13 @@
 /* ── 380px: Small phone ── */
 @media(max-width:380px){
   .logo{--logo-w:79px;--logo-h:14px;font-size:12px;margin-right:4px;}
-  .ntab{padding:0 4px;font-size:9.5px;}
+  .ntab{padding:0 4px;font-size:var(--text-compact);}
   .h1{font-size:clamp(22px,9vw,32px);}
   .hero-inner{padding:18px 10px 14px;}
   .sub{font-size:12px;}
   .stat-n{font-size:17px;}
   .section-inner{padding:0 10px;}
   .cp-day{min-height:38px;}
-  .cp-yr-label{font-size:9.5px;}
+  .cp-yr-label{font-size:var(--text-small);}
   .dtl-col,.txt-col{width:124px;}
 }

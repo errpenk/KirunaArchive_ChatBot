@@ -90,13 +90,13 @@ function renderCmpBody(key, prevKey){
         <div class="cmp-viz-label">${sec.label}</div>
         ${sec.sets.map(set=>`
           <div style="margin-bottom:12px">
-            <div style="font-size:9px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:#909098;margin-bottom:6px">${set.name}</div>
+            <div style="font-size:var(--text-small);font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:#909098;margin-bottom:6px">${set.name}</div>
             <div class="cmp-bubble-row">
               ${set.words.map((w,wi)=>`
                 <span class="cmp-pill" style="background:${set.color};color:#fff;opacity:${(0.35+w.c/set.words[0].c*0.65).toFixed(2)};
                   transform:translateY(6px) scale(.9);transition:opacity .28s ease ${wi*40}ms,transform .28s cubic-bezier(.4,0,.2,1) ${wi*40}ms"
                   data-cmp-pill-delay="${wi*40}" data-cmp-pill-op="${(0.35+w.c/set.words[0].c*0.65).toFixed(2)}">
-                  ${window.KirunaText.escape(w.w)} <span style="opacity:.7;font-size:8px">${w.c}</span>
+                  ${window.KirunaText.escape(w.w)} <span style="opacity:.7;font-size:var(--text-small)">${w.c}</span>
                 </span>`).join('')}
             </div>
           </div>`).join('')}

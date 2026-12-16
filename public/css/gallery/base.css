@@ -55,7 +55,7 @@
 }
 .gallery-rail-node.active .gallery-rail-dot{background:var(--b);}
 .gallery-rail-year{
-  font-family:var(--mono);font-size:10px;color:var(--g3);
+  font-family:var(--mono);font-size:var(--text-small);color:var(--g3);
   letter-spacing:-.01em;white-space:nowrap;
   line-height:1;
   transition:color .15s;
@@ -72,7 +72,7 @@
 /* Gallery layout */
 .gallery-year-group{margin-bottom:48px;}
 .gallery-year-label{
-  font-family:var(--mono);font-size:11px;font-weight:700;letter-spacing:.12em;
+  font-family:var(--mono);font-size:var(--text-small);font-weight:700;letter-spacing:.12em;
   text-transform:uppercase;color:var(--g3);
   margin-bottom:16px;padding-bottom:10px;
   border-bottom:.5px solid var(--g5);
@@ -112,11 +112,11 @@
 .gallery-tile:hover .gallery-tile-label,
 .gallery-tile.gallery-focused .gallery-tile-label{opacity:1;}
 .gallery-tile-title{
-  font-size:11px;font-weight:600;color:#fff;line-height:1.35;
+  font-size:var(--text-small);font-weight:600;color:#fff;line-height:1.35;
   text-shadow:0 1px 4px rgba(0,0,0,.5);
 }
 .gallery-tile-meta{
-  font-size:9.5px;color:rgba(255,255,255,.78);margin-top:2px;font-family:var(--mono);
+  font-size:var(--text-small);color:rgba(255,255,255,.78);margin-top:2px;font-family:var(--mono);
 }
 .gallery-tile-source-dot{display:none;}
 
@@ -318,13 +318,13 @@
   display:flex;align-items:center;justify-content:center;
   padding:0;cursor:pointer;
   font-size:28px;line-height:1;
-  font-family:var(--sans);
+  font-family:var(--font-text);
 }
 .gif-zoom-btn:hover{background:rgba(240,238,230,.28);}
 .gif-zoom-btn:active{transform:scale(.94);}
 .gif-zoom-label{
   min-width:54px;text-align:center;
-  font:500 24px/1 var(--sans);
+  font:500 24px/1 var(--font-text);
   letter-spacing:.02em;color:#000;
 }
 
@@ -339,7 +339,7 @@
   color:#fff;letter-spacing:-.015em;line-height:1.35;margin-bottom:4px;
 }
 .glb-meta{
-  font-size:10px;color:rgba(255,255,255,.4);
+  font-size:var(--text-small);color:rgba(255,255,255,.4);
   font-family:var(--mono);letter-spacing:.04em;
 }
 .glb-actions{
@@ -352,7 +352,7 @@
   background:#fff;color:#1c1c1e;
   border:none;font-size:12px;font-weight:600;letter-spacing:-.01em;
   cursor:pointer;transition:background .15s;
-  font-family:var(--sans);
+  font-family:var(--font-text);
 }
 .glb-action-btn:hover{background:#d0d0d5;}
 .glb-action-btn-sec{
@@ -440,7 +440,7 @@
   bottom:28px;left:50%;transform:translateX(-50%);
   background:rgba(0,0,0,.55);
   backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);
-  color:rgba(255,255,255,.85);font-family:var(--mono);font-size:11px;font-weight:500;
+  color:rgba(255,255,255,.85);font-family:var(--mono);font-size:var(--text-small);font-weight:500;
   letter-spacing:.06em;padding:5px 14px;border-radius:999px;
   pointer-events:none;
 }

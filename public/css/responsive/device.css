@@ -255,7 +255,7 @@ html:not(.embedded-phone) .cpe-fullscreen-btn{
   html:not(.tablet-app) #page-cal .cpevs-panel.cpe-fullscreen .cpe-head,
   html:not(.embedded-tablet) .cpevs-panel.cpe-fullscreen .cpe-head{
     padding:8px 0 14px!important;
-    border-bottom:1px solid rgba(29,29,31,.1)!important;
+    border-bottom:none!important;
   }
 
   html:not(.tablet-app) #page-cal .cpevs-panel.cpe-fullscreen .cpe-list,
@@ -334,7 +334,7 @@ html:not(.embedded-phone) .cpe-fullscreen-btn{
   html.tablet-app #page-cal .cpevs-panel.cpe-fullscreen .cpe-head,
   html.embedded-tablet .cpevs-panel.cpe-fullscreen .cpe-head{
     padding:8px 0 14px!important;
-    border-bottom:1px solid rgba(29,29,31,.1)!important;
+    border-bottom:none!important;
   }
 
   html.tablet-app #page-cal .cpevs-panel.cpe-fullscreen .cpe-list,
@@ -410,7 +410,7 @@ html.embedded-phone:not(.embedded-tablet) .cpevs-panel.cpe-fullscreen.cpe-fullsc
 html.phone-app:not(.tablet-app) #page-cal .cpevs-panel.cpe-fullscreen .cpe-head,
 html.embedded-phone:not(.embedded-tablet) .cpevs-panel.cpe-fullscreen .cpe-head{
   padding:8px 0 14px!important;
-  border-bottom:1px solid rgba(29,29,31,.1)!important;
+  border-bottom:none!important;
 }
 
 html.phone-app:not(.tablet-app) #page-cal .cpevs-panel.cpe-fullscreen .cpe-list,

@@ -84,7 +84,7 @@ html.phone-app .stat-n{
   letter-spacing:-.03em!important;
 }
 html.phone-app .stat-l{
-  font-size:8px!important;
+  font-size:var(--text-small)!important;
   letter-spacing:.08em!important;
   margin-top:4px!important;
 }
@@ -195,7 +195,7 @@ html.phone-app .tlp-title{
   font-size:clamp(17px,4.9vw,21px)!important;
 }
 html.phone-app .tlp-hint{
-  font-size:10px!important;
+  font-size:var(--text-small)!important;
 }
 html:is(.phone-app,.tablet-app) .tlp-controls > span{
   display:none!important;
@@ -272,7 +272,7 @@ html:is(.phone-app,.tablet-app) #dtl-text-body .txt-label{
   gap:4px!important;
 }
 html:is(.phone-app,.tablet-app) #dtl-text-body .txt-yr{
-  font-size:11px!important;
+  font-size:var(--text-small)!important;
   color:var(--g3)!important;
 }
 html:is(.phone-app,.tablet-app) #dtl-text-body .txt-title{
@@ -280,7 +280,7 @@ html:is(.phone-app,.tablet-app) #dtl-text-body .txt-title{
   line-height:1.38!important;
 }
 html:is(.phone-app,.tablet-app) #dtl-text-body .txt-cat{
-  font-size:10px!important;
+  font-size:var(--text-small)!important;
 }
 html.phone-app #page-cal .cpgrid-panel,
 html.phone-app #page-cal .cpevs-panel,
@@ -306,35 +306,33 @@ html:is(.phone-app,.tablet-app) .cards-section-outer .sec-header{
   .dc-hero{padding:32px 14px 28px;}
   .dc-hero h1{font-size:clamp(1.6rem,6.5vw,2.2rem);}
   .dc-hero-lead{font-size:.88rem;margin-bottom:24px;}
-  .dc-hero-eyebrow{font-size:8.5px;}
   .dc-hero-stats{grid-template-columns:repeat(2,1fr);}
   .dc-hs:nth-child(5){grid-column:1/3;}
   .dc-nav-inner{padding:0 12px;}
-  .dc-ptab{padding:12px 12px;font-size:10.5px;gap:5px;}
+  .dc-ptab{padding:12px 12px;font-size:var(--text-small);gap:5px;}
   .dc-ptab .dc-ptab-icon{display:none;}
   .dc-section{padding:36px 14px 0;}
   .dc-section:last-of-type{padding-bottom:48px;}
   .dc-h2{font-size:clamp(1.1rem,5.5vw,1.5rem);}
   .dc-p{font-size:.88rem;line-height:1.76;}
-  .dc-label{font-size:9.5px;}
   .dc-cards{grid-template-columns:1fr;}
   .dc-card-stat{padding:12px 14px;}
   .dc-card-n{font-size:1.5rem;}
   .dc-chart-card{padding:16px 14px 12px;margin:16px 0;}
-  .dc-chart-title{font-size:11px;}
-  .dc-chart-desc{font-size:8.5px;}
+  .dc-chart-title{font-size:var(--text-small);}
+  .dc-chart-desc{font-size:var(--text-small);}
   .dc-three-col .dc-chart-card{width:min(280px,85vw);}
   .dc-kw-wrap{overflow-x:auto;}
   .dc-tab-row{gap:4px;}
-  .dc-tab{font-size:9px;padding:3px 8px;}
+  .dc-tab{font-size:var(--text-small);padding:3px 8px;}
   .dc-pill-wrap{padding:12px 14px;}
-  .dc-pill-card-title{font-size:11px;}
-  .dc-pill-card-desc{font-size:8.5px;}
+  .dc-pill-card-title{font-size:var(--text-small);}
+  .dc-pill-card-desc{font-size:var(--text-small);}
   .dc-section-divider{margin:40px auto 0;}
   /* Compare panel */
-  #rpt-compare-btn{bottom:12px;padding:8px 14px;font-size:11px;}
+  #rpt-compare-btn{bottom:12px;padding:8px 14px;font-size:var(--text-small);}
   .cmp-header{padding:10px 16px;}
-  .cmp-mtab{font-size:11px;padding:0 12px;height:32px;}
+  .cmp-mtab{font-size:var(--text-small);padding:0 12px;height:32px;}
   #cmp-fullscreen-btn{width:32px;height:32px;}
   .cmp-body{padding:14px 16px 24px;}
 }
@@ -343,7 +341,7 @@ html:is(.phone-app,.tablet-app) .cards-section-outer .sec-header{
   .dc-hero{padding:24px 12px 22px;}
   .dc-hero h1{font-size:clamp(1.4rem,7vw,1.8rem);}
   .dc-nav-inner{padding:0 8px;}
-  .dc-ptab{padding:10px 9px;font-size:10px;}
+  .dc-ptab{padding:10px 9px;font-size:var(--text-small);}
   .dc-section{padding:28px 12px 0;}
   .dc-h2{font-size:clamp(1rem,6vw,1.35rem);}
 }

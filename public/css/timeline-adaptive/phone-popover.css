@@ -31,7 +31,7 @@ html.embedded-phone .pop-desc{
   overflow:hidden;
 }
 html.embedded-phone .pop-yr{
-  font-size:0.6rem!important;
+  font-size:var(--text-small)!important;
   margin-bottom:6px!important;
 }
 html.embedded-phone .pop-actions{
@@ -46,7 +46,7 @@ html.embedded-phone .pop-gallery-link{
   padding:0 16px!important;
 }
 html.embedded-phone .pop-meta{
-  font-size:0.6rem!important;
+  font-size:var(--text-small)!important;
   gap:8px!important;
   padding-top:10px!important;
 }

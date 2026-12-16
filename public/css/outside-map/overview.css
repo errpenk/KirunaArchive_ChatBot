@@ -18,7 +18,7 @@
       .main-area[data-view="collapsed"] .overview-panel { display: flex; }
 
       .ov-section-title {
-        font-family: var(--mono); font-size: 0.58rem; font-weight: 400; color: var(--g3);
+        font-family: var(--mono); font-size: var(--text-small); font-weight: 400; color: var(--g3);
         letter-spacing: .04em; text-transform: uppercase; margin-bottom: 14px;
         display: flex; align-items: center; gap: 8px;
       }
@@ -58,7 +58,7 @@
       .cat-lg-item {
         display: inline-flex; align-items: center; gap: 7px; padding: 4px 10px;
         border-radius: 999px; background: var(--g6); font-family: var(--mono);
-        font-size: 0.56rem; color: var(--g2); white-space: nowrap; cursor: pointer;
+        font-size: var(--text-small); color: var(--g2); white-space: nowrap; cursor: pointer;
         transition: background .18s var(--ease), color .18s var(--ease), opacity .18s var(--ease);
         user-select: none;
       }
@@ -81,14 +81,14 @@
         will-change: transform; opacity: 0;
       }
       .ov-event-row:hover { background: #efeff2; transform: translateX(4px); border-color: rgba(29,29,31,0.16); }
-      .ov-ev-date { font-family: var(--mono); font-size: 0.62rem; color: var(--g3); }
-      .ov-ev-field { display: inline-flex; align-items: center; gap: 8px; font-family: var(--mono); font-size: 0.56rem; color: var(--g2); text-transform: uppercase; letter-spacing: .04em; min-width: 0; }
+      .ov-ev-date { font-family: var(--mono); font-size: var(--text-small); color: var(--g3); }
+      .ov-ev-field { display: inline-flex; align-items: center; gap: 8px; font-family: var(--mono); font-size: var(--text-small); color: var(--g2); text-transform: uppercase; letter-spacing: .04em; min-width: 0; }
       .ov-ev-field span:last-child { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-      .ov-ev-title { font-size: 0.74rem; color: var(--b); letter-spacing: -.01em; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-width: 0; justify-self: start; }
-      .ov-ev-actor { font-family: var(--mono); font-size: 0.58rem; color: var(--g3); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; min-width: 0; justify-self: end; }
-      .ov-ev-link { font-family: var(--mono); font-size: 0.55rem; color: var(--g2); letter-spacing: .06em; text-transform: uppercase; flex-shrink: 0; justify-self: end; }
+      .ov-ev-title { font-size: var(--text-small); color: var(--b); letter-spacing: -.01em; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-width: 0; justify-self: start; }
+      .ov-ev-actor { font-family: var(--mono); font-size: var(--text-small); color: var(--g3); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; min-width: 0; justify-self: end; }
+      .ov-ev-link { font-family: var(--mono); font-size: var(--text-small); color: var(--g2); letter-spacing: .06em; text-transform: uppercase; flex-shrink: 0; justify-self: end; }
       .ov-ev-gallery {
-        font-family: var(--mono); font-size: 0.55rem; letter-spacing: .04em; text-transform: uppercase;
+        font-family: var(--mono); font-size: var(--text-small); letter-spacing: .04em; text-transform: uppercase;
         flex-shrink: 0; justify-self: end;
         background: var(--g3); color: var(--w);
         border: #515154; border-radius: 6px; padding: 4px 8px;

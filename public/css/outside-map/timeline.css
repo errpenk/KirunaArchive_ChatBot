@@ -12,15 +12,17 @@
         --featured: #bf5af2;
 
         --serif: 'Playfair Display', 'Source Serif 4', -apple-system-ui-serif, 'New York', 'Georgia', serif;
-        --sans: -apple-system, BlinkMacSystemFont, 'SF Pro Text', 'Helvetica Neue', Helvetica, Arial, sans-serif;
-        --mono: var(--sans);
+        --font-text:"Times New Roman",Times,serif;
+        --text-small:12px;
+        --text-compact:11px;
+        --mono: var(--font-text);
 
         --card-w: 320px;
         --card-gap: 20px;
         --ease: cubic-bezier(.4,0,.2,1);
         --ease-spring: cubic-bezier(.22,1,.36,1);
       }
-      * { box-sizing: border-box; font-family: var(--sans); }
+      * { box-sizing: border-box; font-family: var(--font-text); }
 
       body {
         margin: 0;
@@ -36,7 +38,7 @@
 
       /* ── Timeline ────────────────────────────────────── */
       .timeline-wrap {
-        position: relative; flex-shrink: 0; height: 19vh; min-height: 140px;
+        position: relative; flex-shrink: 0; height: clamp(100px, 13vh, 124px);
         display: flex; align-items: center; overflow: hidden;
         border-top: none;
         border-bottom: .5px solid var(--g4);
@@ -45,9 +47,9 @@
       .watermark {
         position: absolute; left: calc(50% + var(--map-tabs-offset, 0px)); top: 0; bottom: 0;
         transform: translateX(-50%);
-        font-family: var(--sans);
+        font-family: var(--font-text);
         font-style: normal;
-        font-size: min(42vw, max(27vh, 190px));
+        font-size: min(42vw, clamp(132px, 17vh, 164px));
         font-weight: 800;
         color: var(--g6);
         pointer-events: none;
@@ -65,7 +67,7 @@
       }
       .yr-lbl {
         position: absolute; transform: translateX(-50%);
-        font-family: var(--mono); font-size: 0.58rem;
+        font-family: var(--mono); font-size: var(--text-compact);
         color: var(--g3); line-height: 1; white-space: nowrap;
         user-select: none;
         transition: color .2s var(--ease), font-weight .2s var(--ease);
@@ -110,17 +112,17 @@
       }
 
       .drag-hint-row {
-        width: max-content; margin: 12px auto 0;
+        width: max-content; margin: 7px auto 0;
         transform: translateX(var(--map-tabs-offset, 0px));
-        display: flex; flex-direction: column; align-items: center; justify-content: center;
-        gap: 6px;
+        display: flex; align-items: center; justify-content: center;
+        gap: 10px;
         opacity: .65;
       }
       .drag-hint-line1 { display: flex; align-items: center; gap: 8px; }
       .drag-hint-line2 { display: flex; align-items: center; gap: 6px; }
       .drag-hint-label {
-        font-family: var(--sans);
-        font-size: 0.62rem;
+        font-family: var(--font-text);
+        font-size: var(--text-small);
         color: var(--g3);
         letter-spacing: -.01em;
       }
@@ -144,8 +146,8 @@
         100% { left: 0; }
       }
       .drag-hint-kbd {
-        font-family: var(--sans);
-        font-size: 0.62rem;
+        font-family: var(--font-text);
+        font-size: var(--text-small);
         color: var(--g3);
         letter-spacing: -.01em;
       }
@@ -155,7 +157,7 @@
         border-radius: 4px;
         padding: 1px 6px;
         font-family: var(--mono);
-        font-size: 0.58rem;
+        font-size: var(--text-small);
         background: var(--g6);
         color: var(--g2);
         margin: 0 2px;

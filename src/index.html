@@ -229,7 +229,6 @@ import { animate, svg, utils } from './vendor/anime.esm.min.js';
       <div class="hero-outer home-section" id="home-hero">
         <div class="hero-inner">
           <div class="hero-text-col">
-            <div class="eyebrow">Geographic Digital Archive · Kiruna, Sweden · {{archive.startYear}}–{{archive.endYear}}</div>
             <h1 class="h1">A City<br>in Motion.</h1>
             <p class="sub">Kiruna is undergoing the largest planned urban relocation in modern history — 3 km northeast, over 30 years. This archive documents every phase from iron ore discovery to the ongoing migration.</p>
             <div class="btn-row">
@@ -238,7 +237,7 @@ import { animate, svg, utils } from './vendor/anime.esm.min.js';
             </div>
           </div>
           <div class="hero-viz-col">
-            <canvas id="kiruna-viz" width="480" height="380" style="width:100%;max-width:480px;cursor:crosshair;"></canvas>
+            <canvas id="kiruna-viz" width="480" height="360" tabindex="0" role="slider" aria-label="Kiruna relocation year" aria-valuemin="1900" aria-valuemax="2025" aria-valuenow="1900"></canvas>
           </div>
         </div>
       </div>
@@ -396,7 +395,7 @@ import { animate, svg, utils } from './vendor/anime.esm.min.js';
           <div class="tlp-hint" id="tlp-hint">Drag to scroll · Click event for details</div>
         </div>
         <div class="tlp-controls">
-          <span style="font-size:11px;color:var(--g3);font-weight:500;margin-right:2px;letter-spacing:-0.01em;">View:</span>
+          <span style="font-size:var(--text-small);color:var(--g3);font-weight:500;margin-right:2px;letter-spacing:-0.01em;">View:</span>
           <div class="tlp-view-toggle">
             <button class="tlp-vbtn on" id="tlpv-combined">
               <svg width="14" height="11" viewBox="0 0 14 11" fill="none" style="flex-shrink:0"><rect x=".5" y=".5" width="13" height="8" rx="1.5" stroke="currentColor" stroke-opacity=".6"/><rect x="2" y="2" width="4" height="4" rx=".75" fill="currentColor" fill-opacity=".5"/><line x1="7.5" y1="3" x2="11.5" y2="3" stroke="currentColor" stroke-opacity=".45" stroke-width="1.2" stroke-linecap="round"/><line x1="7.5" y1="5.2" x2="10" y2="5.2" stroke="currentColor" stroke-opacity=".3" stroke-width="1.2" stroke-linecap="round"/><line x1="1.5" y1="10.2" x2="12.5" y2="10.2" stroke="currentColor" stroke-opacity=".2" stroke-width="1.2" stroke-linecap="round"/></svg>
@@ -463,8 +462,7 @@ import { animate, svg, utils } from './vendor/anime.esm.min.js';
 
       <!-- Hero -->
       <div class="dc-hero">
-        <div id="digital-discourse-target" class="dc-hero-eyebrow">Digital Discourse Analysis · 2014 – 2026</div>
-        <h1>How the world talks<br>about <em>Kiruna</em></h1>
+        <h1 id="digital-discourse-target">How the world talks<br>about <em>Kiruna</em></h1>
         <p class="dc-hero-lead">A sentiment and keyword analysis across X/Twitter and Reddit, spanning twelve years of public conversation. From engineering marvel to contested displacement — {{archive.discourseTotal}} posts, replies, examined by platform, topic and tone.</p>
         <div class="dc-hero-stats">
           <div class="dc-hs"><span class="dc-hs-n">{{archive.xpTotal}}</span><span class="dc-hs-l">X Original Posts</span></div>
@@ -514,8 +512,7 @@ import { animate, svg, utils } from './vendor/anime.esm.min.js';
       ══════════════════════════════════ -->
       <div class="dc-platform-panel on" id="dc-panel-xpost">
 
-        <div class="dc-section dc-rv" id="dc-sec-xpost-overview">
-          <div class="dc-label">Overview</div>
+        <div class="dc-section dc-rv" id="dc-sec-xpost-overview" data-label="Overview">
           <h2 class="dc-h2">{{archive.xpTotal}} posts, 112 voices — mostly in awe</h2>
           <p class="dc-p">X/Twitter's coverage of Kiruna is driven by a small but highly engaged set of accounts. The dominant tone is neutral-to-positive, with posts about the church relocation and engineering feat generating the highest likes and views by a significant margin. Negative posts — centred on rare earth dependency and forced displacement — appear mostly in 2025 as the new impact zone was announced.</p>
           <div class="dc-cards">
@@ -525,8 +522,7 @@ import { animate, svg, utils } from './vendor/anime.esm.min.js';
           </div>
         </div>
 
-        <div class="dc-section dc-rv" id="dc-sec-xpost-sentiment">
-          <div class="dc-label">Sentiment Analysis</div>
+        <div class="dc-section dc-rv" id="dc-sec-xpost-sentiment" data-label="Sentiment Analysis">
           <h2 class="dc-h2">Overwhelmingly neutral, but positivity earns engagement</h2>
           <p class="dc-p">{{archive.xpNeutralPercent}}% of posts are neutral — informational shares and news links. But positive posts average <strong>91.2 likes</strong>, over twice the neutral average of 42.5. The data suggests emotional reactions to Kiruna's story are disproportionately rewarded by the algorithm.</p>
 
@@ -554,8 +550,7 @@ import { animate, svg, utils } from './vendor/anime.esm.min.js';
           </div></div><div class="dc-drag-hint"><div class="dc-drag-hint-track"><div class="dc-drag-hint-thumb"></div></div><span>drag to explore</span></div></div>
         </div>
 
-        <div class="dc-section dc-rv" id="dc-sec-xpost-language">
-          <div class="dc-label">Language</div>
+        <div class="dc-section dc-rv" id="dc-sec-xpost-language" data-label="Language">
           <h2 class="dc-h2">Keywords: relocation dominates, church captures hearts</h2>
           <p class="dc-p">The word "kiruna" appears 171 times — but "relocation" (125) and "church" (58) reveal what aspects of the story capture attention most. Positive posts cluster around heritage and engineering vocabulary; negative posts introduce terms like "dependency", "forced" and "demolished".</p>
 
@@ -591,8 +586,7 @@ import { animate, svg, utils } from './vendor/anime.esm.min.js';
       ══════════════════════════════════ -->
       <div class="dc-platform-panel" id="dc-panel-xreply">
 
-        <div class="dc-section dc-rv" id="dc-sec-xreply-overview">
-          <div class="dc-label">Overview</div>
+        <div class="dc-section dc-rv" id="dc-sec-xreply-overview" data-label="Overview">
           <h2 class="dc-h2">{{archive.xrTotal}} replies across 13 years — curiosity is the dominant mode</h2>
           <p class="dc-p">Reply threads on X show a public in learning mode: the single largest topic tag is <strong>Question_Curiosity</strong> (153 replies), followed by Religious Discussion around the church move. 79% of replies are in English, with 18% in Swedish — reflecting an international audience engaging with a local story.</p>
           <div class="dc-cards">
@@ -602,8 +596,7 @@ import { animate, svg, utils } from './vendor/anime.esm.min.js';
           </div>
         </div>
 
-        <div class="dc-section dc-rv" id="dc-sec-xreply-sentiment">
-          <div class="dc-label">Sentiment Analysis</div>
+        <div class="dc-section dc-rv" id="dc-sec-xreply-sentiment" data-label="Sentiment Analysis">
           <h2 class="dc-h2">Mostly neutral — but negativity attracts the most likes</h2>
           <p class="dc-p">An unusual inversion: negative replies average <strong>13.5 likes</strong> vs 4.5 for positive ones. Neutral replies dominate at {{archive.xrNeutralPercent}}%, but the small negative cohort ({{archive.xrNegativePercent}}%) is highly visible. The 2025 spike across all sentiment categories mirrors the real-world peak in coverage following the church move.</p>
 
@@ -631,8 +624,7 @@ import { animate, svg, utils } from './vendor/anime.esm.min.js';
           </div></div><div class="dc-drag-hint"><div class="dc-drag-hint-track"><div class="dc-drag-hint-thumb"></div></div><span>drag to explore</span></div></div>
         </div>
 
-        <div class="dc-section dc-rv" id="dc-sec-xreply-topics">
-          <div class="dc-label">Topic Analysis</div>
+        <div class="dc-section dc-rv" id="dc-sec-xreply-topics" data-label="Topic Analysis">
           <h2 class="dc-h2">What people actually ask about: questions, religion, mining</h2>
           <p class="dc-p">The topic breakdown reveals the layers of public fascination. Curiosity questions ("How much does it cost?", "How far did it move?") dominate, but close behind is religious discourse prompted by moving the 1912 church — a moment that resonated globally. Mining and mineral topics attract the most complex sentiment mix.</p>
 
@@ -661,8 +653,7 @@ import { animate, svg, utils } from './vendor/anime.esm.min.js';
           </div>
         </div>
 
-        <div class="dc-section dc-rv" id="dc-sec-xreply-language">
-          <div class="dc-label">Language</div>
+        <div class="dc-section dc-rv" id="dc-sec-xreply-language" data-label="Language">
           <h2 class="dc-h2">Church, movement and wonder — English reply vocabulary</h2>
           <p class="dc-p">The church is the dominant single noun (43 mentions) — far more than "mine" (25) or "sweden" (20). The positive vocabulary is saturated with superlatives: "amazing", "love", "beautiful". The negative set is strikingly thin but concentrated on tragedy, loss and the weight of memory.</p>
 
@@ -699,8 +690,7 @@ import { animate, svg, utils } from './vendor/anime.esm.min.js';
       ══════════════════════════════════ -->
       <div class="dc-platform-panel" id="dc-panel-rpost">
 
-        <div class="dc-section dc-rv" id="dc-sec-rpost-overview">
-          <div class="dc-label">Overview</div>
+        <div class="dc-section dc-rv" id="dc-sec-rpost-overview" data-label="Overview">
           <h2 class="dc-h2">{{archive.rpTotal}} posts, 38 subreddits — relocation stories drive discussion</h2>
           <p class="dc-p">Reddit's Kiruna coverage is more distributed than X — spread across 38 distinct subreddits from r/europe to r/megalophobia. City and church relocation narratives account for 53% of all posts, followed by place, photo and travel content. The platform skews toward neutral framing with occasional spikes of awe or concern.</p>
           <div class="dc-cards">
@@ -710,8 +700,7 @@ import { animate, svg, utils } from './vendor/anime.esm.min.js';
           </div>
         </div>
 
-        <div class="dc-section dc-rv" id="dc-sec-rpost-sentiment">
-          <div class="dc-label">Sentiment Analysis</div>
+        <div class="dc-section dc-rv" id="dc-sec-rpost-sentiment" data-label="Sentiment Analysis">
           <h2 class="dc-h2">82% neutral titles — emotional posts generate equal reply counts</h2>
           <p class="dc-p">Reddit post titles are overwhelmingly neutral ({{archive.rpNeutralPercent}}%) — most are factual links or image shares. Yet positive and neutral posts generate statistically similar reply volumes (54.9 vs 54.6), while negative posts attract fewer replies (12.0), suggesting the community engages with fact-sharing more than with critical framings.</p>
 
@@ -739,8 +728,7 @@ import { animate, svg, utils } from './vendor/anime.esm.min.js';
           </div></div><div class="dc-drag-hint"><div class="dc-drag-hint-track"><div class="dc-drag-hint-thumb"></div></div><span>drag to explore</span></div></div>
         </div>
 
-        <div class="dc-section dc-rv" id="dc-sec-rpost-communities">
-          <div class="dc-label">Communities</div>
+        <div class="dc-section dc-rv" id="dc-sec-rpost-communities" data-label="Communities">
           <h2 class="dc-h2">r/europe and r/pics lead — visual content spreads furthest</h2>
           <p class="dc-p">The top subreddits reveal how differently Kiruna is framed across communities: r/europe reads it as urban policy, r/pics sees a striking image, r/urbanplanning dissects the logistics. Visual subreddits (r/pics, r/CityPorn) generate comparable engagement to explicitly political ones.</p>
 
@@ -760,8 +748,7 @@ import { animate, svg, utils } from './vendor/anime.esm.min.js';
           </div>
         </div>
 
-        <div class="dc-section dc-rv" id="dc-sec-rpost-language">
-          <div class="dc-label">Language</div>
+        <div class="dc-section dc-rv" id="dc-sec-rpost-language" data-label="Language">
           <h2 class="dc-h2">Titles: kiruna, sweden, church — and then the mine</h2>
           <p class="dc-p">Reddit title language is direct and geographically anchored. "Kiruna" (99), "sweden" (86) and "church" (44) dominate across all categories. Positive titles use words of surprise and beauty; negative titles reach for verbs of destruction — "torn", "swallowed", "destroyed".</p>
 
@@ -797,8 +784,7 @@ import { animate, svg, utils } from './vendor/anime.esm.min.js';
       ══════════════════════════════════ -->
       <div class="dc-platform-panel" id="dc-panel-rreply">
 
-        <div class="dc-section dc-rv" id="dc-sec-rreply-overview">
-          <div class="dc-label">Overview</div>
+        <div class="dc-section dc-rv" id="dc-sec-rreply-overview" data-label="Overview">
           <h2 class="dc-h2">{{archive.rrTotal}} replies, 8 topic clusters — relocation divides opinion</h2>
           <p class="dc-p">Reddit replies offer the deepest window into public opinion on Kiruna. Unlike posts or X replies, reply threads allow extended discussion — and the data shows a community far more divided than surface-level post titles suggest. Relocation threads attract the most negative compound scores; tourism and Sami culture discussions are the most positive.</p>
           <div class="dc-cards">
@@ -808,8 +794,7 @@ import { animate, svg, utils } from './vendor/anime.esm.min.js';
           </div>
         </div>
 
-        <div class="dc-section dc-rv" id="dc-sec-rreply-sentiment">
-          <div class="dc-label">Sentiment Analysis</div>
+        <div class="dc-section dc-rv" id="dc-sec-rreply-sentiment" data-label="Sentiment Analysis">
           <h2 class="dc-h2">Nearly a quarter negative — the most contested platform</h2>
           <p class="dc-p">Reddit replies show the most balanced sentiment of any dataset: {{archive.rrPositivePercent}}% positive, {{archive.rrNeutralPercent}}% neutral, and <strong>{{archive.rrNegativePercent}}% negative</strong> — far higher than X posts (7.8%) or X replies (2.5%). An unexpected finding: negative replies average the <em>highest</em> likes (25.1), suggesting critical views resonate strongly with the upvoting community.</p>
 
@@ -842,8 +827,7 @@ import { animate, svg, utils } from './vendor/anime.esm.min.js';
           </div>
         </div>
 
-        <div class="dc-section dc-rv" id="dc-sec-rreply-topics">
-          <div class="dc-label">Topic Analysis</div>
+        <div class="dc-section dc-rv" id="dc-sec-rreply-topics" data-label="Topic Analysis">
           <h2 class="dc-h2">Eight topics, eight different Kirunas</h2>
           <p class="dc-p">Replies cluster into eight distinct topic groups, each revealing a different dimension of the public's engagement with Kiruna: the relocation itself, the mining and industrial context, the Arctic climate and nature, Sami cultural identity, tourism, aerospace (Esrange), and life in northern Sweden. Each topic carries its own emotional signature.</p>
 
@@ -866,8 +850,7 @@ import { animate, svg, utils } from './vendor/anime.esm.min.js';
           </div>
         </div>
 
-        <div class="dc-section dc-rv" id="dc-sec-rreply-language">
-          <div class="dc-label">Language</div>
+        <div class="dc-section dc-rv" id="dc-sec-rreply-language" data-label="Language">
           <h2 class="dc-h2">Positive wonder, negative displacement — a vocabulary split</h2>
           <p class="dc-p">The keyword analysis confirms the sentiment findings. Positive replies reach for beauty and tourism ("beautiful", "northern lights", "visited"); negative replies are overwhelmingly about the relocation mechanics and the lithium/brine controversy ("forced", "destroy", "extraction"). The neutral vocabulary is more structural and administrative.</p>
 
@@ -911,12 +894,11 @@ import { animate, svg, utils } from './vendor/anime.esm.min.js';
         <div class="chat-page-hero">
           <div class="chat-page-copy">
             <div class="chat-page-toolbar"></div>
-            <div class="chat-page-eyebrow">CHAT · COMPREHENSIVE SEARCH BOT</div>
             <h1 class="chat-page-title">Chat</h1>
           </div>
           <section class="chat-page-guide" aria-label="Chat guide" data-step="1">
             <div class="guide-header">
-              <button type="button" class="guide-label" aria-label="Pause guide"><b>01</b> / 04</button>
+              <button type="button" class="guide-toggle" aria-label="Pause guide"></button>
               <div class="guide-controls">
                 <button type="button" aria-label="Step 1, search the archive" aria-current="step"></button>
                 <button type="button" aria-label="Step 2, open a source"></button>

@@ -53,8 +53,8 @@ html.embedded-tablet #shell.outside-active #gesture-hint,
 html.embedded-tablet #gesture-hint .gh-row:first-child{display:none;}
 .gh-row{
   display:flex;align-items:center;gap:9px;
-  font-family:-apple-system,BlinkMacSystemFont,'Helvetica Neue',sans-serif;
-  font-size:0.62rem;color:rgba(29,29,31,.45);letter-spacing:-.01em;
+  font-family:var(--font-text);
+  font-size:var(--text-small);color:rgba(29,29,31,.45);letter-spacing:-.01em;
 }
 .gh-track{
   display:inline-block;position:relative;

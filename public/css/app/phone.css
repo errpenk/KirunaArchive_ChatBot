@@ -70,7 +70,7 @@ html.phone-app .ntab{
   border-radius:14px;
   justify-content:center;
   text-align:center;
-  font-size:10.5px;
+  font-size:var(--text-compact);
   font-weight:600;
   color:#636366;
   overflow:hidden;
@@ -159,7 +159,7 @@ html.phone-app .stat-n{
   font-size:21px;
 }
 html.phone-app .stat-l{
-  font-size:9px;
+  font-size:var(--text-small);
   letter-spacing:.09em;
 }
 html.phone-app .htl-section-outer{
@@ -464,6 +464,6 @@ html.phone-app #rpt-compare-btn{
     flex:0 0 auto;
     min-width:max-content;
     padding:0 10px;
-    font-size:10px;
+    font-size:var(--text-compact);
   }
 }

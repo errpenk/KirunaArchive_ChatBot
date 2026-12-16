@@ -49,7 +49,7 @@
   }
   html:not(.embedded-tablet) .cpevs-panel.cpe-fullscreen .cpe-head{
     padding:8px 0 14px!important;
-    border-bottom:1px solid rgba(29,29,31,.1)!important;
+    border-bottom:none!important;
   }
   html:not(.embedded-tablet) .cpevs-panel.cpe-fullscreen .cpe-list{
     flex:1 1 auto!important;
@@ -111,7 +111,7 @@
   }
   html.embedded-tablet .cpevs-panel.cpe-fullscreen .cpe-head{
     padding:8px 0 14px!important;
-    border-bottom:1px solid rgba(29,29,31,.1)!important;
+    border-bottom:none!important;
   }
   html.embedded-tablet .cpevs-panel.cpe-fullscreen .cpe-list{
     flex:1 1 auto!important;

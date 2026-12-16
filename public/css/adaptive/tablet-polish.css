@@ -122,10 +122,7 @@ html.tablet-app #page-discourse .dc-card-stat{
   box-shadow:none!important;
 }
 html.tablet-app #page-discourse .dc-hs{
-  padding:12px 18px!important;
-}
-html.tablet-app #page-discourse .dc-hero-stats > .dc-hs + .dc-hs{
-  border-left:1px solid var(--db)!important;
+  padding:12px 4px!important;
 }
 html.tablet-app #page-discourse .dc-hs:nth-child(5){
   grid-column:auto!important;

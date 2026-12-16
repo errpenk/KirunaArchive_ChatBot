@@ -14,9 +14,8 @@
         : []
     );
     rail.innerHTML=links.length
-      ? '<div class="chat-source-rail-list">'+links.map(({turnId,index,source},position)=>
+      ? '<div class="chat-source-rail-list">'+links.map(({turnId,index,source})=>
           '<button class="chat-source-rail-link" type="button" data-turn-id="'+escapeHtml(turnId)+'" data-source-index="'+index+'" title="'+escapeHtml(source.title||'Archive source')+'">'+
-            '<span class="chat-source-rail-number">'+String(position+1).padStart(2,'0')+'</span>'+
             '<span class="chat-source-rail-text">'+escapeHtml(source.title||'Archive source')+'</span>'+
           '</button>'
         ).join('')+'</div>'
@@ -50,7 +49,7 @@
 
   function syncAllRailStates(){
     syncRailActive(els.widgetThread, els.widgetRail);
-    syncRailActive(els.pageThread, els.pageRail);
+    refreshRailLayout(els.pageThread, els.pageRail);
   }
 
   function syncRailActive(thread, rail){
@@ -62,15 +61,29 @@
     let activeId=state.activeTurnId;
     if(!activeId&&rail===els.pageRail){
       const focus=thread.getBoundingClientRect().top+Math.max(24,thread.clientHeight*0.2);
-      const nearest=[...thread.querySelectorAll('.chat-turn.user')].reduce((best,turn)=>{
+      const questions=[...thread.querySelectorAll('.chat-turn.user')];
+      const atEnd=thread.scrollTop+thread.clientHeight>=thread.scrollHeight-2;
+      // Keep the current question active throughout a long reply.
+      let current=questions[0];
+      for(const turn of questions){
         const bubble=turn.querySelector('.chat-bubble')||turn;
-        const rect=bubble.getBoundingClientRect();
-        const distance=Math.abs(rect.top+rect.height/2-focus);
-        return !best||distance<best.distance?{id:turn.dataset.turnId,distance}:best;
-      },null);
-      activeId=nearest?.id||null;
+        if(!atEnd&&bubble.getBoundingClientRect().top>focus+2) break;
+        current=turn;
+      }
+      activeId=current?.dataset.turnId||null;
     }
     setRailActive(rail,activeId);
+  }
+
+  function pinQuestionPair(positions,scrollTop,height){
+    const index=positions.findIndex(item=>item?.btn.classList.contains('active'));
+    if(index<0||height<32) return;
+    const current=positions[index], previous=positions[index-1];
+    // Leave room for both 30px hit targets, even when the question scrolls away.
+    const top=scrollTop+16, bottom=scrollTop+height-16;
+    const gap=previous&&height>=64?Math.min(36,height-32):0;
+    current.center=clamp(current.center,top+gap,bottom);
+    if(gap) previous.center=clamp(previous.center,top,current.center-gap);
   }
 
   function refreshRailLayout(thread, rail){
@@ -94,25 +107,16 @@
     const positions=[...rail.querySelectorAll('.chat-node-btn')].map(btn=>{
       const turn=findTurnEl(thread, btn.getAttribute('data-turn-id'));
       if(!turn) return null;
-      let center;
-      if(rail===els.pageRail){
-        const bubble=turn.querySelector('.chat-bubble')||turn;
-        const rect=bubble.getBoundingClientRect();
-        center=rect.top+rect.height/2-threadTop+thread.scrollTop;
-        if(btn.classList.contains('active')){
-          const pinned=clamp(center,thread.scrollTop+16,thread.scrollTop+railHeight-16);
-          return {btn,center:pinned,pinned:pinned!==center};
-        }
-      }else{
-        const bubble=turn.querySelector('.chat-bubble')||turn;
-        const bubbleRect=bubble.getBoundingClientRect();
-        center=bubbleRect.top+(bubbleRect.height/2)-railRect.top;
-      }
-      return {btn,center:rail===els.pageRail?center:clamp(center,12,Math.max(12,railHeight-12)),pinned:false};
+      const bubble=turn.querySelector('.chat-bubble')||turn;
+      const rect=bubble.getBoundingClientRect();
+      const rawCenter=rect.top+rect.height/2-(rail===els.pageRail?threadTop-thread.scrollTop:railRect.top);
+      const center=rail===els.pageRail?rawCenter:clamp(rawCenter,12,Math.max(12,railHeight-12));
+      return {btn,center,rawCenter};
     });
+    if(rail===els.pageRail) pinQuestionPair(positions,thread.scrollTop,railHeight);
     positions.forEach(position=>{
       if(!position) return;
-      position.btn.classList.toggle('is-pinned',position.pinned);
+      position.btn.classList.toggle('is-pinned',rail===els.pageRail&&position.center!==position.rawCenter);
       position.btn.style.top=position.center+'px';
     });
     if(rail!==els.pageRail) syncRailActive(thread,rail);

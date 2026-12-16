@@ -18,18 +18,18 @@ html.embedded-tablet .txt-col{
   width:156px!important;
 }
 html.embedded-tablet .txt-label{
-  width:78px!important;
-  max-width:78px!important;
+  width:94px!important;
+  max-width:94px!important;
 }
 html.embedded-tablet .txt-yr{
-  font-size:10px!important;
+  font-size:var(--text-small)!important;
 }
 html.embedded-tablet .txt-title{
   display:-webkit-box!important;
   -webkit-line-clamp:3!important;
   -webkit-box-orient:vertical!important;
   overflow:hidden!important;
-  font-size:7.2px!important;
+  font-size:var(--text-compact)!important;
   line-height:1.14!important;
   word-break:break-word!important;
 }

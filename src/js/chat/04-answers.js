@@ -14,21 +14,20 @@
     return window.location.protocol!=='file:'&&window.location.origin!=='null'&&navigator.onLine!==false;
   }
 
-  // shortcut: capabilities are cached for this page load; refresh after changing API settings.
-  let liveChatApiCheck=null;
+  // Cache positive checks only. A timeout during startup should not disable AI for the session.
+  let liveChatApiAvailable=false;
   async function hasLiveChatApi(){
     if(!canReachChatApi()) return false;
-    if(!liveChatApiCheck) liveChatApiCheck=(async()=>{
-      const controller=new AbortController();
-      const timer=setTimeout(()=>controller.abort(),1500);
-      try{
-        const response=await fetch(new URL('api/health',document.baseURI).pathname,{signal:controller.signal});
-        const health=response.ok?await response.json():null;
-        return health?.hasArkKey===true&&health?.hasArkModel===true;
-      }catch(e){return false;}
-      finally{clearTimeout(timer);}
-    })();
-    return liveChatApiCheck;
+    if(liveChatApiAvailable) return true;
+    const controller=new AbortController();
+    const timer=setTimeout(()=>controller.abort(),4000);
+    try{
+      const response=await fetch(new URL('api/health',document.baseURI).pathname,{signal:controller.signal,cache:'no-store'});
+      const health=response.ok?await response.json():null;
+      liveChatApiAvailable=health?.hasArkKey===true&&health?.hasArkModel===true;
+      return liveChatApiAvailable;
+    }catch(e){return false;}
+    finally{clearTimeout(timer);}
   }
 
   function trimSourcesForTurn(sources,limit){

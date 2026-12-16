@@ -100,23 +100,23 @@
       .card-head-top { display: flex; justify-content: space-between; align-items: center; }
       .card-head-left { display: flex; align-items: center; gap: 9px; }
       .card-field-dot { background: var(--field-color); width: 8px; height: 8px; border-radius: 50%; flex-shrink: 0; transition: transform .3s var(--ease-spring); }
-      .card-mo-day { font-family: var(--mono); font-size: 0.6rem; color: #000; letter-spacing: .02em; }
-      .card-index { font-family: var(--mono); font-size: 0.58rem; color: var(--g4); letter-spacing: .04em; }
+      .card-mo-day { font-family: var(--mono); font-size: var(--text-small); color: #000; letter-spacing: .02em; }
+      .card-index { font-family: var(--mono); font-size: var(--text-small); color: var(--g4); letter-spacing: .04em; }
       .card-body { position: relative; padding: 16px 22px 22px; display: flex; flex-direction: column; }
       .card-pills { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 12px; }
-      .pill { display: inline-flex; align-items: center; font-size: 0.62rem; font-weight: 600; letter-spacing: -.01em; padding: 3px 9px; border-radius: 100px; line-height: 1.5; }
+      .pill { display: inline-flex; align-items: center; font-size: var(--text-small); font-weight: 600; letter-spacing: -.01em; padding: 3px 9px; border-radius: 100px; line-height: 1.5; }
       .pill-field { background: var(--field-color); color: var(--w); font-weight: 500; }
       .pill-label { background: transparent; border: .5px solid var(--g4); color: var(--g3); }
       .card-title { font-size: 0.95rem; font-weight: 600; letter-spacing: -.015em; line-height: 1.32; color: var(--b); margin-bottom: 12px; }
       .card-actor {
-        display: inline-flex; align-items: center; gap: 6px; font-family: var(--mono); font-size: 0.64rem;
+        display: inline-flex; align-items: center; gap: 6px; font-family: var(--mono); font-size: var(--text-small);
         color: var(--g2); background: var(--g6); border: .5px solid var(--g5); padding: 4px 10px; border-radius: 100px; width: fit-content; max-width: 100%; margin-bottom: 14px;
       }
       .card-actor::before { content: ""; flex-shrink: 0; width: 5px; height: 5px; border-radius: 50%; background: var(--g3); }
       .card-actor span { white-space: normal; word-break: break-word; }
 
       .card-desc {
-        font-family: var(--sans); font-style: normal; font-weight: 300; font-size: 0.82rem; line-height: 1.6;
+        font-family: var(--font-text); font-style: normal; font-weight: 300; font-size: 0.82rem; line-height: 1.6;
         color: var(--g2); letter-spacing: -.005em; overflow-wrap: anywhere;
       }
       .card-no-desc { flex: 1; min-height: 10px; }
@@ -147,7 +147,7 @@
         padding: 28px;
       }
       .card-back-title {
-        font-family: var(--sans); font-size: 0.78rem; font-weight: 500;
+        font-family: var(--font-text); font-size: 0.78rem; font-weight: 500;
         color: var(--g2); text-align: center; line-height: 1.45;
         max-width: 200px;
       }
@@ -161,7 +161,7 @@
         width: 100%; padding: 10px;
         background: #fff; color: #1d1d1f;
         border: 1.5px solid #1d1d1f; border-radius: 10px;
-        font-family: var(--sans); font-size: 0.78rem; font-weight: 600;
+        font-family: var(--font-text); font-size: 0.78rem; font-weight: 600;
         cursor: pointer; letter-spacing: -.01em;
         transition: background .18s, color .18s, transform .12s cubic-bezier(.22,1,.36,1);
         flex-shrink: 0;
@@ -172,7 +172,7 @@
 
       .card-info-row {
         display: flex; align-items: center; justify-content: space-between; margin-top: 14px; padding-top: 12px;
-        border-top: .5px solid var(--g5); font-family: var(--mono); font-size: 0.6rem; color: var(--g3); letter-spacing: -.005em;
+        border-top: .5px solid var(--g5); font-family: var(--mono); font-size: var(--text-small); color: var(--g3); letter-spacing: -.005em;
       }
       .card-map { display: inline-flex; align-items: center; gap: 5px; }
       .card-map-ring { width: 8px; height: 8px; border-radius: 50%; border: 1.5px solid var(--g4); }

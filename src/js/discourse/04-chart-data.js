@@ -98,8 +98,8 @@
       <div style="display:flex;align-items:center;gap:10px;padding:5px 0;cursor:default;opacity:0;transform:translateX(-10px);
         transition:opacity .32s ease ${delay}ms,transform .32s cubic-bezier(.22,1,.36,1) ${delay}ms"
         class="xr-vt-row">
-        <span style="width:16px;font-size:9px;color:#b8c0c8;text-align:right;font-family:var(--sans);flex-shrink:0">${i+1}</span>
-        <span style="width:138px;font-size:10.5px;color:#3a4250;font-weight:500;flex-shrink:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap" title="${window.KirunaText.escape(item.t)}">${item.t.replace(/_/g,' ')}</span>
+        <span style="width:16px;font-size:var(--text-small);color:#b8c0c8;text-align:right;font-family:var(--font-text);flex-shrink:0">${i+1}</span>
+        <span style="width:138px;font-size:var(--text-small);color:#3a4250;font-weight:500;flex-shrink:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap" title="${window.KirunaText.escape(item.t)}">${item.t.replace(/_/g,' ')}</span>
         <div style="flex:1;position:relative;height:2px;background:#f0f1f3;border-radius:1px">
           <div style="position:absolute;left:0;top:0;height:2px;border-radius:1px;
             background:rgba(93,122,150,${alpha});width:0;
@@ -112,7 +112,7 @@
             left:0;transition:left .7s cubic-bezier(.22,1,.36,1) ${delay+80}ms"
             class="xr-vt-dot" data-w="${pct}"></div>
         </div>
-        <span style="width:36px;font-size:9.5px;color:#96a0aa;text-align:right;font-family:var(--sans);flex-shrink:0">${item.v}</span>
+        <span style="width:36px;font-size:var(--text-small);color:#96a0aa;text-align:right;font-family:var(--font-text);flex-shrink:0">${item.v}</span>
       </div>`;
     }).join('');
 
@@ -183,7 +183,7 @@
     }]},
     options:{responsive:true,maintainAspectRatio:false,cutout:'60%',
       plugins:{
-        legend:{display:true,position:'bottom',labels:{boxWidth:8,boxHeight:8,borderRadius:2,font:{size:10},color:textC,padding:14,usePointStyle:true,pointStyle:'rectRounded'}},
+        legend:{display:true,position:'bottom',labels:{boxWidth:8,boxHeight:8,borderRadius:2,font:{size:12},color:textC,padding:14,usePointStyle:true,pointStyle:'rectRounded'}},
         tooltip:{callbacks:{label:c=>` ${c.raw} posts`}}
       }}
   });
@@ -241,7 +241,7 @@
       ...hBarOpts(),
       scales:{
         x:{ grid:{color:gridC, drawBorder:false}, border:{display:false}, min:-0.4, max:0.6, ticks:{color:textC} },
-        y:{ grid:{display:false}, ticks:{font:{size:10},color:textC} }
+        y:{ grid:{display:false}, ticks:{font:{size:12},color:textC} }
       }
     }
   });

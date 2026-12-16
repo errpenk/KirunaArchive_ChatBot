@@ -3,11 +3,20 @@
     return searchArchiveIndex(question,localArchiveIndex,MAX_SOURCE_CARDS).map(archiveSourceFromHit);
   }
 
+  function showArchiveFallback(question,turnId){
+    const sources=searchLocalArchive(question).filter(isLocatableArchiveSource);
+    if(!sources.length){
+      offerEngineSearch(question,turnId);
+      return;
+    }
+    updateTurn(turnId,{pending:false,text:buildLocalAnswer(question,sources),sources});
+  }
+
   function buildLocalAnswer(question,sources){
     return localizeForQuestion(question,{
-      zh:'站内资料摘录（保留原文），可点击来源定位：',
-      it:'Estratti dall\'archivio (testo originale). Apri le fonti per localizzarli:',
-      en:'Archive excerpts (original text). Open the sources to locate them:'
+      zh:'本次未使用 AI。以下是站内资料原文，可点击来源定位。',
+      it:'AI non utilizzata. Estratti originali dell’archivio.',
+      en:'Original archive excerpts. AI was unavailable for this reply.'
     })+'\n\n'+archiveExcerpts(question,sources);
   }
 

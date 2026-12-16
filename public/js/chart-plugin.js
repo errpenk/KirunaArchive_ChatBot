@@ -22,7 +22,7 @@ const _donutCentrePlugin = {
 
     /* ── geometry: stack number + label, true vertical centre ── */
     const numSize   = Math.round(Math.min(width, height) * 0.185);
-    const lblSize   = Math.max(9, Math.round(Math.min(width, height) * 0.075));
+    const lblSize   = Math.max(11, Math.round(Math.min(width, height) * 0.075));
     const gap       = Math.round(lblSize * 0.55);   /* space between num and label */
     const blockH    = numSize + gap + lblSize;       /* total text-block height     */
     const numY      = cy - blockH / 2 + numSize * 0.72;
@@ -37,10 +37,10 @@ const _donutCentrePlugin = {
     ctx.fillStyle = '#1c2028';
     ctx.fillText(pct + '%', cx, numY);
 
-    /* ── label underneath — system sans, subdued ── */
+    /* ── label underneath ── */
     /* Truncate long labels to fit inside the ring */
     const maxW = Math.min(width, height) * 0.56;
-    ctx.font      = `400 ${lblSize}px -apple-system,BlinkMacSystemFont,"SF Pro Text","Helvetica Neue",sans-serif`;
+    ctx.font      = `400 ${lblSize}px ${Chart.defaults.font.family}`;
     ctx.fillStyle = '#96a0aa';
     /* Word-wrap if label is too wide */
     let displayLabel = label;

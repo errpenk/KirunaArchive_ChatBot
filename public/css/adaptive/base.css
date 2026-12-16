@@ -176,7 +176,7 @@ html.phone-app .cp-yr-label{
   font-size:13px;
 }
 html.phone-app .cp-ev-tag{
-  font-size:9px;
+  font-size:var(--text-small);
   line-height:1.2;
 }
 
@@ -312,7 +312,7 @@ html.phone-app .popup-btn-row{
   #rr-sent-table th,
   #rr-sent-table td{
     padding:7px 6px;
-    font-size:10px;
+    font-size:var(--text-small);
   }
   #xr-tag-sent-table td:last-child > div,
   #rr-sent-table td:last-child > div{
@@ -324,11 +324,11 @@ html.phone-app .popup-btn-row{
   }
   .xr-vt-row > span:nth-child(2){
     width:92px !important;
-    font-size:9.5px !important;
+    font-size:var(--text-small) !important;
   }
   .xr-vt-row > span:last-child{
     width:30px !important;
-    font-size:9px !important;
+    font-size:var(--text-small) !important;
   }
 }
 

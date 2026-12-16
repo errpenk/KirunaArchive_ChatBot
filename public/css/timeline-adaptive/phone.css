@@ -28,18 +28,18 @@ html.embedded-phone .txt-col{
   width:136px!important;
 }
 html.embedded-phone .txt-label{
-  width:60px!important;
-  max-width:60px!important;
+  width:86px!important;
+  max-width:86px!important;
 }
 html.embedded-phone .txt-yr{
-  font-size:9px!important;
+  font-size:var(--text-small)!important;
 }
 html.embedded-phone .txt-title{
   display:-webkit-box!important;
   -webkit-line-clamp:3!important;
   -webkit-box-orient:vertical!important;
   overflow:hidden!important;
-  font-size:6.6px!important;
+  font-size:var(--text-compact)!important;
   line-height:1.1!important;
   letter-spacing:-.02em!important;
   word-break:break-word!important;
@@ -141,7 +141,7 @@ html.embedded-phone .cpe-head{
   gap:12px!important;
   padding:14px 16px 10px!important;
   border-right:none!important;
-  border-bottom:.5px solid var(--g5)!important;
+  border-bottom:none!important;
   min-width:0!important;
 }
 html.embedded-phone .cpe-head-copy{
@@ -204,7 +204,7 @@ html.embedded-phone .cpevs-panel.cpe-fullscreen.cpe-fullscreen-closing{
 }
 html.embedded-phone .cpevs-panel.cpe-fullscreen .cpe-head{
   padding:8px 0 14px!important;
-  border-bottom:1px solid rgba(29,29,31,.1)!important;
+  border-bottom:none!important;
 }
 html.embedded-phone .cpevs-panel.cpe-fullscreen .cpe-list{
   flex:1 1 auto!important;
@@ -223,7 +223,7 @@ html.embedded-phone .cpe-yr{
   line-height:1.06!important;
 }
 html.embedded-phone .cpe-count{
-  font-size:10px!important;
+  font-size:var(--text-small)!important;
 }
 html.embedded-phone .cpe-list{
   flex:1 1 auto!important;
@@ -263,15 +263,15 @@ html.embedded-phone .cpe-ev-d{
   height:5px!important;
 }
 html.embedded-phone .cpe-ev-title{
-  font-size:11.2px!important;
+  font-size:var(--text-small)!important;
   line-height:1.28!important;
 }
 html.embedded-phone .cpe-ev-meta{
-  font-size:9.3px!important;
+  font-size:var(--text-small)!important;
   line-height:1.32!important;
 }
 html.embedded-phone .cpe-ev-desc{
-  font-size:9.8px!important;
+  font-size:var(--text-small)!important;
   line-height:1.44!important;
   display:block!important;
   -webkit-line-clamp:unset!important;
@@ -284,11 +284,11 @@ html.embedded-phone .cpe-ev.cpe-compact{
   padding-bottom:9px!important;
 }
 html.embedded-phone .cpe-ev.cpe-compact .cpe-ev-title{
-  font-size:10.6px!important;
+  font-size:var(--text-small)!important;
   line-height:1.24!important;
 }
 html.embedded-phone .cpe-ev.cpe-compact .cpe-ev-desc{
-  font-size:9.2px!important;
+  font-size:var(--text-small)!important;
   line-height:1.38!important;
 }
 html.embedded-phone .cpe-ev.cpe-dense{
@@ -296,14 +296,14 @@ html.embedded-phone .cpe-ev.cpe-dense{
   padding-bottom:8px!important;
 }
 html.embedded-phone .cpe-ev.cpe-dense .cpe-ev-title{
-  font-size:10px!important;
+  font-size:var(--text-small)!important;
   line-height:1.18!important;
 }
 html.embedded-phone .cpe-ev.cpe-dense .cpe-ev-meta{
-  font-size:8.8px!important;
+  font-size:var(--text-small)!important;
 }
 html.embedded-phone .cpe-ev.cpe-dense .cpe-ev-desc{
-  font-size:8.8px!important;
+  font-size:var(--text-small)!important;
   line-height:1.32!important;
   display:block!important;
   -webkit-line-clamp:unset!important;

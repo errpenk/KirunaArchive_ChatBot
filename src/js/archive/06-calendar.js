@@ -59,7 +59,7 @@ function renderSidebarCal(dir){
 function renderCalEvList(evs,sel){
   const c=document.getElementById('cal-evs');
   if(!evs.length){
-    c.innerHTML='<div class="cal-ev-head" style="color:var(--g3);font-size:10px;padding:14px 0">No events recorded for this year</div>';
+    c.innerHTML='<div class="cal-ev-head" style="color:var(--g3);font-size:var(--text-small);padding:14px 0">No events recorded for this year</div>';
     scheduleResponsiveCollisionHides();
     return;
   }
@@ -209,7 +209,7 @@ function renderCalPage(dir){
 
       // ── Featured star
       const hasFeat=evs.some(e=>e.featured);
-      const featMark=hasFeat?`<span style="font-size:8px;color:#bf5af2;margin-left:3px;vertical-align:top;line-height:1.8">★</span>`:'';
+      const featMark=hasFeat?`<span style="font-size:var(--text-small);color:#bf5af2;margin-left:3px;vertical-align:top;line-height:1.8">★</span>`:'';
 
       // ── Colored dots
       let dotsHtml='';

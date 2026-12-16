@@ -44,7 +44,7 @@
       }
       .yb-stat-lbl {
         font-family: var(--mono);
-        font-size: 0.58rem;
+        font-size: var(--text-small);
         color: var(--g3);
       }
       .yb-right { display: flex; align-items: center; gap: 14px; }
@@ -53,8 +53,8 @@
         border: .5px solid var(--g4);
         border-radius: 980px;
         padding: 6px 14px 6px 10px;
-        font-family: var(--sans);
-        font-size: 0.7rem;
+        font-family: var(--font-text);
+        font-size: var(--text-small);
         font-weight: 500;
         color: var(--b);
         background: var(--w);
@@ -99,7 +99,7 @@
         border-radius: 980px;
         padding: 6px 14px;
         font-family: var(--mono);
-        font-size: 0.62rem;
+        font-size: var(--text-small);
         color: var(--g2);
         background: var(--w);
         cursor: pointer;

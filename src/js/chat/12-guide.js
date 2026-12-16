@@ -5,8 +5,7 @@
   if(guide){
     const steps=Array.from(guide.querySelectorAll('.guide-step'));
     const controls=Array.from(guide.querySelectorAll('.guide-controls button'));
-    const toggle=guide.querySelector('.guide-label');
-    const counter=guide.querySelector('.guide-label b');
+    const toggle=guide.querySelector('.guide-toggle');
     const motion=window.matchMedia('(prefers-reduced-motion: reduce)');
     let current=0;
 
@@ -24,7 +23,6 @@
       controls[current].removeAttribute('aria-current');
       current=index;
       guide.dataset.step=String(index+1);
-      counter.textContent=String(index+1).padStart(2,'0');
       controls[index].setAttribute('aria-current','step');
       steps[index].hidden=false;
     }

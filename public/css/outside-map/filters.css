@@ -7,7 +7,7 @@
       .density-wrap.dragging { cursor: grabbing; }
       .density-wrap:focus { outline: none; }
       .density-header { display: flex; justify-content: flex-start; align-items: center; margin-bottom: 4px; padding: 0 50px; }
-      .density-title { font-family: var(--sans); font-size: 0.62rem; font-weight: 600; color: var(--g2); letter-spacing: -.005em; text-transform: uppercase; }
+      .density-title { font-family: var(--font-text); font-size: var(--text-small); font-weight: 600; color: var(--g2); letter-spacing: -.005em; text-transform: uppercase; }
       /* Bubble chart */
       .density-chart {
         display: flex; align-items: center; justify-content: space-between;
@@ -37,7 +37,7 @@
       .density-bubble-wrap.active .density-bubble { animation: bubblePop .5s var(--ease-spring) both; }
       .density-tooltip {
         position: absolute; bottom: calc(100% + 6px); left: 50%; transform: translateX(-50%);
-        background: var(--b); color: var(--w); font-family: var(--mono); font-size: 0.58rem;
+        background: var(--b); color: var(--w); font-family: var(--mono); font-size: var(--text-small);
         padding: 4px 8px; border-radius: 6px; white-space: nowrap; opacity: 0; pointer-events: none; transition: opacity .2s var(--ease); z-index: 10;
       }
       .density-bubble-wrap:hover .density-tooltip { opacity: 1; }
@@ -53,7 +53,7 @@
         display: inline-flex; align-items: center; gap: 10px;
         border: .5px solid var(--g4); border-radius: 980px;
         padding: 6px 14px 6px 10px;
-        font-family: var(--sans); font-size: 0.7rem; font-weight: 500; justify-content:flex-start;
+        font-family: var(--font-text); font-size: var(--text-small); font-weight: 500; justify-content:flex-start;
         color: var(--b); background: var(--w); cursor: pointer;
         transition: border-color .2s var(--ease), background .2s var(--ease);
         white-space: nowrap;
@@ -93,7 +93,7 @@
       .yf-option {
         display: flex; align-items: center; gap: 9px;
         padding: 7px 10px; border-radius: 9px;
-        font-family: var(--mono); font-size: 0.62rem; color: var(--b);
+        font-family: var(--mono); font-size: var(--text-small); color: var(--b);
         cursor: pointer; transition: background .14s var(--ease);
         letter-spacing: -.01em;
       }

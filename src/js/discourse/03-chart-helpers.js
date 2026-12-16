@@ -166,13 +166,13 @@
         fill="white" stroke="${color}" stroke-width="1.2" stroke-opacity="${(+op*0.65).toFixed(2)}"
         opacity="0" class="spoke-badge" data-delay="${(+delay+100).toFixed(0)}" data-op="${op}"/>`;
       spokes += `<text x="${bx.toFixed(1)}" y="${(by+4).toFixed(1)}"
-        font-size="9.5" font-family="-apple-system,monospace" text-anchor="middle"
+        font-size="11" font-family="var(--font-text)" text-anchor="middle"
         fill="${color}" opacity="0"
         class="spoke-badge" data-delay="${(+delay+100).toFixed(0)}" data-op="${Math.min(1,+op+0.2).toFixed(2)}">${item.c}</text>`;
 
       // Label text — fades in last
       labels += `<text x="${lx.toFixed(1)}" y="${ly.toFixed(1)}"
-        font-size="11.5" font-family="-apple-system,BlinkMacSystemFont,sans-serif"
+        font-size="12" font-family="var(--font-text)"
         text-anchor="${anchor}" dominant-baseline="middle"
         fill="#5a6270" opacity="0"
         class="spoke-label" data-delay="${(+delay+180).toFixed(0)}" data-op="${Math.min(1,+op+0.15).toFixed(2)}">${window.KirunaText.escape(item.w)}</text>`;
@@ -231,7 +231,7 @@
       const t   = item.c / max;
       const h   = Math.round(20 + t*18);
       const px  = Math.round(9  + t*9);
-      const fs  = Math.round(10 + t*4);
+      const fs  = Math.round(12 + t*2);
       const op  = (0.22 + t*0.78).toFixed(2);
       const br  = Math.round(h/2);
       return `<span title="${window.KirunaText.escape(item.w)}: ${item.c}"
@@ -244,7 +244,7 @@
         onmouseover="this.style.opacity=1;this.style.transform='scale(1)'"
         onmouseout="this.style.opacity=this.dataset.op;this.style.transform='scale(1)'">
         <span style="font-size:${fs}px;color:#fff;font-weight:500;letter-spacing:-.01em;line-height:1;opacity:1">${window.KirunaText.escape(item.w)}</span>
-        <span style="font-size:8px;color:#fff;font-family:var(--sans);line-height:1;opacity:.78">${item.c}</span>
+        <span style="font-size:var(--text-small);color:#fff;font-family:var(--font-text);line-height:1;opacity:.78">${item.c}</span>
       </span>`;
     }).join('');
 
@@ -299,7 +299,7 @@
           <div class="dc-wf-bubble" style="width:${sz}px;height:${sz}px;background:${col};opacity:${alpha};">
             <span class="dc-wf-bubble-count" style="font-size:${fs}px;">${item.c}</span>
           </div>
-          <span class="dc-wf-bubble-word" style="max-width:${wordW}px;font-size:11px;">${window.KirunaText.escape(item.w)}</span>
+          <span class="dc-wf-bubble-word" style="max-width:${wordW}px;font-size:var(--text-small);">${window.KirunaText.escape(item.w)}</span>
         </div>`;
       });
       html += '</div>';

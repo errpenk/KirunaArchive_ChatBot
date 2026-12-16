@@ -4,16 +4,27 @@
 const canvas = document.getElementById('kiruna-viz');
 if(!canvas) return;
 const ctx = canvas.getContext('2d');
+const labelFont = getComputedStyle(canvas).fontFamily;
 const LW = 480, LH = 360;
 
+// Crop only empty margins on phones. Drawing and pointer input share this view.
+let compact=false, viewX=0, viewY=0, viewW=LW, viewH=LH, minLabel=0;
 function resize(){
-  const dpr = window.devicePixelRatio||1;
-  const cssW = canvas.offsetWidth||LW;
-  const cssH = Math.round(cssW*LH/LW);
-  canvas.style.height = cssH+'px';
-  canvas.width  = Math.round(cssW*dpr);
-  canvas.height = Math.round(cssH*dpr);
-  ctx.setTransform(canvas.width/LW, 0, 0, canvas.height/LH, 0, 0);
+  const cssW=canvas.clientWidth;
+  if(!cssW) return;
+  compact=getComputedStyle(canvas).getPropertyValue('--compact-diagram').trim()==='1';
+  viewX=compact?24:0;
+  viewY=compact?82:0;
+  viewW=LW-2*viewX;
+  viewH=LH-viewY;
+  minLabel=compact?11*viewW/cssW:0;
+  const dpr=window.devicePixelRatio||1;
+  const cssH=Math.round(cssW*viewH/viewW);
+  canvas.style.height=cssH+'px';
+  canvas.width=Math.round(cssW*dpr);
+  canvas.height=Math.round(cssH*dpr);
+  const sx=canvas.width/viewW, sy=canvas.height/viewH;
+  ctx.setTransform(sx,0,0,sy,-viewX*sx,-viewY*sy);
 }
 
 // ── Layout ──────────────────────────────
@@ -29,8 +40,8 @@ const CITY_R   = 26;           // city square half-side
 let progress   = 0;            // 0 → 1
 let targetP    = 0;
 let tick       = 0;
-let dragging   = false;
-let dragStartX = 0, dragStartP = 0;
+let drag = null;
+let ignoreDragClick = false;
 let nudgePulse = 0;            // drives hint arrow animation
 let hintDone   = false;
 
@@ -42,7 +53,7 @@ function lerp(a,b,t){ return a+(b-a)*t; }
 
 // ── Draw helpers ────────────────────────
 function setFont(size, weight='400'){
-  ctx.font = `${weight} ${size}px -apple-system,BlinkMacSystemFont,"Helvetica Neue",sans-serif`;
+  ctx.font = `${weight} ${Math.max(size,minLabel)}px ${labelFont}`;
 }
 
 function roundRect(x,y,w,h,r){
@@ -114,13 +125,13 @@ function drawMine(p){
   ctx.stroke();
 
   // Mine label (below)
-  setFont(9,'600');
+  setFont(12,'600');
   ctx.fillStyle = '#1d1d1f';
   ctx.textAlign = 'center';
   ctx.fillText('MINE', MINE_X, BASE_Y+28);
-  setFont(8);
+  setFont(11);
   ctx.fillStyle = '#86868b';
-  ctx.fillText('Kiirunavaara', MINE_X, BASE_Y+39);
+  ctx.fillText('Kiirunavaara', MINE_X, BASE_Y+(compact?47:42));
   ctx.textAlign = 'left';
 }
 
@@ -171,7 +182,7 @@ function drawDistanceLabel(p, cx){
   ctx.stroke();
 
   // Distance text pill
-  setFont(9,'600');
+  setFont(12,'600');
   const label = totalKm+' km east';
   const tw = ctx.measureText(label).width;
   ctx.fillStyle = '#ffffff';
@@ -245,43 +256,33 @@ function drawCity(p, cx){
   ctx.restore();
 
   // City label
-  setFont(9,'600');
+  setFont(12,'600');
   ctx.fillStyle = '#1d1d1f';
   ctx.textAlign = 'center';
   const label = arrived ? 'New Centre' : 'Kiruna';
   ctx.fillText(label, cx, BASE_Y+28);
   if(arrived){
-    setFont(8);
+    setFont(11);
     ctx.fillStyle = '#86868b';
-    ctx.fillText('since 2025', cx, BASE_Y+39);
+    ctx.fillText('since 2025', cx, BASE_Y+(compact?47:42));
   }
   ctx.textAlign = 'left';
 }
 
 function drawYearCounter(p){
   const yr = getYear(p);
+  if(canvas.getAttribute('aria-valuenow')!==String(yr)) canvas.setAttribute('aria-valuenow',yr);
   setFont(44,'300');
   ctx.fillStyle = '#1d1d1f';
   ctx.textAlign = 'center';
   ctx.fillText(yr, LW/2, BASE_Y+88);
 
   // Sub-label
-  setFont(9);
+  setFont(12);
   ctx.fillStyle = '#86868b';
   const phase = p < 0.33 ? 'Industrial Era' : p < 0.72 ? 'Growth Era' : 'Relocation Era';
-  ctx.fillText(phase.toUpperCase(), LW/2, BASE_Y+104);
+  ctx.fillText(phase.toUpperCase(), LW/2, BASE_Y+(compact?109:104));
   ctx.textAlign = 'left';
-}
-
-function drawTopLabel(){
-  setFont(9,'600');
-  ctx.fillStyle = '#1d1d1f';
-  ctx.letterSpacing = '0.1em';
-  ctx.fillText('A CITY IN MOTION — KIRUNA, SWEDEN', 40, 32);
-  ctx.letterSpacing = '';
-  setFont(8);
-  ctx.fillStyle = '#86868b';
-  ctx.fillText('1900 → 2025 inauguration  ·  2035 full programme', 40, 46);
 }
 
 function drawHintArrow(p){
@@ -311,10 +312,10 @@ function drawHintArrow(p){
   ctx.lineTo(ax+7, ay+5);
   ctx.fill();
 
-  setFont(8,'600');
+  setFont(11,'600');
   ctx.fillStyle = '#1d1d1f';
   ctx.textAlign = 'left';
-  ctx.fillText('DRAG  OR  CLICK', ax+22, ay+3);
+  ctx.fillText(compact?'DRAG OR TAP':'DRAG  OR  CLICK', ax+22, ay+3);
   ctx.textAlign = 'left';
   ctx.restore();
 }
@@ -334,13 +335,12 @@ function drawProgressBar(p){
 
 // ── Main loop ───────────────────────────
 function draw(){
-  if(!dragging) progress += (targetP-progress)*0.055;
+  if(!drag) progress += (targetP-progress)*0.055;
   const p = Math.max(0,Math.min(1,progress));
   const cx = cityX(p);
   if(p>0.04) hintDone=true;
 
   drawBackground();
-  drawTopLabel();
   drawGroundLine(p);
   drawConnectingLine(p, cx);
   drawDistanceLabel(p, cx);
@@ -355,80 +355,61 @@ function draw(){
 }
 
 // ── Events ──────────────────────────────
-function toLX(e){
+function point(e){
   const r=canvas.getBoundingClientRect();
-  return (( e.touches?e.touches[0].clientX:e.clientX )-r.left)*LW/r.width;
+  return {x:viewX+(e.clientX-r.left)*viewW/r.width,y:viewY+(e.clientY-r.top)*viewH/r.height};
 }
-function onLY(e){
-  const r=canvas.getBoundingClientRect();
-  return (( e.touches?e.touches[0].clientY:e.clientY )-r.top)*LH/r.height;
-}
+function limit(p){return Math.max(0,Math.min(1,p));}
+function onBar(y){return Math.abs(y-(LH-20))<=(compact?24:9);}
 
-function isOnProgressBar(lx,ly){
-  const bx=40,by=LH-26,bw=LW-80,bh=12;
-  return lx>=bx&&lx<=bx+bw&&ly>=by&&ly<=by+bh;
-}
-function progressFromX(lx){
-  return Math.max(0,Math.min(1,(lx-40)/(LW-80)));
-}
-function isOnCity(lx, p){
-  const cx=cityX(p);
-  return lx>=cx-CITY_R-10&&lx<=cx+CITY_R+10;
-}
-
-canvas.addEventListener('mousedown',e=>{
-  const lx=toLX(e), ly=onLY(e);
-  if(isOnProgressBar(lx,ly)){
-    dragging=true; dragStartX=lx; dragStartP=progressFromX(lx);
-    progress=targetP=dragStartP;
-  } else if(isOnCity(lx,progress)){
-    dragging=true; dragStartX=lx; dragStartP=progress;
-  }
+canvas.addEventListener('pointerdown',e=>{
+  if(!e.isPrimary||e.button!==0) return;
+  const {x,y}=point(e);
+  ignoreDragClick=false;
+  drag={id:e.pointerId,x,start:progress,bar:onBar(y),moved:false};
+  canvas.setPointerCapture(e.pointerId);
 });
-window.addEventListener('mousemove',e=>{
-  if(!dragging) return;
-  const lx=toLX(e);
-  const dx=lx-dragStartX;
-  const range=CITY_X1-CITY_X0;
-  if(isOnProgressBar(dragStartX,onLY(e))||true){
-    progress=targetP=Math.max(0,Math.min(1,dragStartP+dx/range));
+function move(e){
+  const {x,y}=point(e);
+  if(!drag){
+    if(e.pointerType==='mouse') canvas.style.cursor=onBar(y)||Math.abs(x-cityX(progress))<CITY_R+10?'grab':'pointer';
+    return;
   }
+  if(e.pointerId!==drag.id) return;
+  const dx=x-drag.x;
+  if(!drag.moved&&Math.abs(dx)<5) return;
+  drag.moved=true;
+  progress=targetP=limit(drag.bar?(x-40)/(LW-80):drag.start+dx/(CITY_X1-CITY_X0));
+}
+canvas.addEventListener('pointermove',move);
+canvas.addEventListener('pointerup',e=>{
+  if(e.pointerId!==drag?.id) return;
+  move(e);
+  ignoreDragClick=drag.moved;
+  drag=null;
 });
-window.addEventListener('mouseup',()=>{ dragging=false; });
-
+// WebKit can deliver a tap as a click without preceding pointer events.
 canvas.addEventListener('click',e=>{
-  if(dragging) return;
-  const lx=toLX(e), ly=onLY(e);
-  if(isOnProgressBar(lx,ly)){
-    targetP=progressFromX(lx);
-  } else {
-    /* Advance 12% forward — stop at end, never loop back */
-    targetP=Math.min(1,progress+0.12);
-  }
+  if(ignoreDragClick){ignoreDragClick=false;return;}
+  const {x,y}=point(e);
+  targetP=limit(onBar(y)?(x-40)/(LW-80):progress+0.12);
 });
-
-canvas.addEventListener('touchstart',e=>{ e.preventDefault();
-  const lx=toLX(e),ly=onLY(e);
-  dragging=true; dragStartX=lx; dragStartP=progress;
-},{passive:false});
-canvas.addEventListener('touchmove',e=>{ e.preventDefault();
-  if(!dragging)return;
-  const lx=toLX(e);
-  progress=targetP=Math.max(0,Math.min(1,dragStartP+(lx-dragStartX)/(CITY_X1-CITY_X0)));
-},{passive:false});
-canvas.addEventListener('touchend',()=>{ dragging=false; });
-
-// Cursor
-canvas.addEventListener('mousemove',e=>{
-  const lx=toLX(e),ly=onLY(e);
-  if(isOnCity(lx,progress)||isOnProgressBar(lx,ly))
-    canvas.style.cursor='grab';
-  else canvas.style.cursor='pointer';
+canvas.addEventListener('lostpointercapture',e=>{
+  if(e.pointerId===drag?.id) drag=null;
+});
+canvas.addEventListener('keydown',e=>{
+  const step=1/125;
+  const positions={Home:0,End:1,ArrowRight:targetP+step,ArrowUp:targetP+step,
+    ArrowLeft:targetP-step,ArrowDown:targetP-step};
+  if(!Object.hasOwn(positions,e.key)) return;
+  e.preventDefault();
+  progress=targetP=limit(positions[e.key]);
 });
 
 // Boot
 resize();
 window.addEventListener('resize',resize,{passive:true});
+if(window.ResizeObserver) new ResizeObserver(resize).observe(canvas.parentElement);
 const ph=document.getElementById('page-home');
 if(ph){ new MutationObserver(()=>{if(!ph.classList.contains('off'))resize();}).observe(ph,{attributes:true,attributeFilter:['class']}); }
 requestAnimationFrame(draw);

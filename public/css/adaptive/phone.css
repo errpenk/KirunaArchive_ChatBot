@@ -53,7 +53,7 @@ html.phone-app #page-discourse .dc-card-n{
 }
 html.phone-app #page-discourse .dc-hs-l,
 html.phone-app #page-discourse .dc-card-l{
-  font-size:8.5px!important;
+  font-size:var(--text-compact)!important;
   line-height:1.45!important;
 }
 html.phone-app #page-discourse .dc-three-col-wrap{
@@ -397,9 +397,9 @@ html.phone-app #page-discourse .dc-card-n.green {
 /* Labels: small all-caps, centered, gray */
 html.phone-app #page-discourse .dc-hs-l,
 html.phone-app #page-discourse .dc-card-l {
-  font-size:9px!important;
-  color:var(--g3,#888)!important;
-  letter-spacing:.07em!important;
+  font-size:var(--text-small)!important;
+  color:#696970!important;
+  letter-spacing:.04em!important;
   text-transform:uppercase!important;
   text-align:center!important;
   line-height:1.5!important;
