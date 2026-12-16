@@ -66,6 +66,13 @@
       </div>`;
     }).join('');
 
+    const grid = `<div class="cmp-viz-grid">${html}</div>`;
+    if(document.documentElement.classList.contains('phone-app')){
+      fsBody.innerHTML = grid;
+      fsBody.scrollTop = 0;
+      return;
+    }
+
     const SLIDE_PX = 28;
     /* Capture current fsInner height */
     const oldH = fsInner ? fsInner.offsetHeight : 0;
@@ -78,7 +85,7 @@
     fsBody.style.opacity = '0';
     fsBody.style.transform = `translateX(${dir * SLIDE_PX}px)`;
     requestAnimationFrame(()=>{
-      fsBody.innerHTML = `<div class="cmp-viz-grid">${html}</div>`;
+      fsBody.innerHTML = grid;
 
       /* Animate height of inner container */
       if(fsInner && oldH && prevKey){

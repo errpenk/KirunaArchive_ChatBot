@@ -93,7 +93,7 @@ html.phone-app #page-home .hero-outer{
 }
 html.phone-app #page-home .hero-inner{
   padding:20px 14px 16px!important;
-  grid-template-columns:1fr!important;
+  grid-template-columns:minmax(0,1fr)!important;
   gap:0!important;
 }
 @media(max-width:640px), (max-height:540px) and (pointer:coarse){
@@ -119,11 +119,14 @@ html.phone-app #page-home .sub{
   margin-bottom:18px!important;
 }
 html.phone-app #page-home .btn-row{
-  flex-wrap:wrap;gap:8px;
+  flex-flow:row nowrap;justify-content:center;gap:8px;
 }
-html.phone-app #page-home .btn-dark,
+html.phone-app #page-home .btn-row button{
+  min-height:38px;padding:0 6px;font-size:13px;
+  border-radius:999px!important;
+}
 html.phone-app #page-home .btn-outline{
-  padding:9px 16px!important;font-size:13px!important;
+  border-color:var(--g4);background:transparent;
 }
 /* Give the longer second label room and share the last row between three cells. */
 html.phone-app #page-home .stats-inner{
@@ -355,10 +358,6 @@ html.tablet-app #nav{
 }
 
 /* ── Prevent text overflow on small screens ── */
-html.phone-app .ntab{
-  font-size:var(--text-compact)!important;
-  padding:0 clamp(4px,1.5vw,8px)!important;
-}
 html.phone-app .nav-tabs{
   justify-content:space-evenly!important;
   overflow-x:hidden!important;

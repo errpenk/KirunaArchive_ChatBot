@@ -113,6 +113,28 @@ function renderCmpBody(key, prevKey){
     </div>`;
   }).join('');
 
+  function replaceContent(){
+    const tpl = document.createElement('div');
+    tpl.innerHTML = `<div class="cmp-viz-grid">${html}</div>`;
+    body.replaceChildren(...tpl.childNodes);
+    body.querySelectorAll('.cmp-viz-bar[data-w]').forEach(b=>{ b.style.width = b.dataset.w + '%'; });
+    body.querySelectorAll('.cmp-pill[data-cmp-pill-delay]').forEach(pill=>{
+      pill.style.opacity = pill.dataset.cmpPillOp;
+      pill.style.transform = 'none';
+    });
+    body.querySelectorAll('.cmp-viz-card').forEach(card=>{
+      card.style.opacity = '1';
+      card.style.transform = 'none';
+    });
+  }
+
+  // Phone panels use a stable viewport height. Swap before the next paint.
+  if(document.documentElement.classList.contains('phone-app')){
+    replaceContent();
+    body.scrollTop = 0;
+    return;
+  }
+
   const SLIDE_PX = 28;
   const panel = document.getElementById('rpt-compare-panel');
 
@@ -129,18 +151,7 @@ function renderCmpBody(key, prevKey){
   body.style.transform = `translateX(${dir * SLIDE_PX}px)`;
 
   requestAnimationFrame(()=>{
-    const tpl = document.createElement('div');
-    tpl.innerHTML = `<div class="cmp-viz-grid">${html}</div>`;
-    body.replaceChildren(...tpl.childNodes);
-    body.querySelectorAll('.cmp-viz-bar[data-w]').forEach(b=>{ b.style.width = b.dataset.w + '%'; });
-    body.querySelectorAll('.cmp-pill[data-cmp-pill-delay]').forEach(pill=>{
-      pill.style.opacity = pill.dataset.cmpPillOp;
-      pill.style.transform = 'none';
-    });
-    body.querySelectorAll('.cmp-viz-card').forEach(card=>{
-      card.style.opacity = '1';
-      card.style.transform = 'none';
-    });
+    replaceContent();
 
     // Measure new natural height and animate panel to it
     if(panel && oldH){

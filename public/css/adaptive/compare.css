@@ -1,6 +1,24 @@
-/* Phone compare tweaks only: remove the bounce-like cue and module-tab shadows. */
+/* Keep the tabs anchored as the two modules have different content heights. */
 html.phone-app #rpt-compare-panel{
-  transition:transform .24s ease, box-shadow .24s ease, opacity .2s ease!important;
+  height:72vh;
+  height:72svh;
+  transform:none;
+  pointer-events:none;
+  transition:opacity .18s ease, box-shadow .24s ease;
+}
+html.phone-app #rpt-compare-panel.open{pointer-events:auto}
+html.phone-app #cmp-fullscreen-inner{
+  height:90vh;
+  height:90svh;
+  transform:none;
+  transition:opacity .2s ease;
+}
+html.phone-app #cmp-fullscreen-overlay.cmp-fs-closing #cmp-fullscreen-inner{transform:none}
+html.phone-app .cmp-header{padding:12px 14px;gap:8px}
+html.phone-app #cmp-fs-header{grid-template-columns:1fr auto;gap:6px;padding:12px}
+@media(max-width:370px){
+  html.phone-app .cmp-mtab{padding-inline:10px}
+  html.phone-app #cmp-fs-close{margin-left:0}
 }
 html.phone-app #cmp-fullscreen-btn,
 html.phone-app #cmp-fullscreen-btn:hover,
@@ -210,13 +228,4 @@ html.tablet-app #rpt-compare-btn{
   gap:7px!important;
   font-size:13px!important;
 
-}
-html.phone-app #rpt-compare-panel{
-  transform:translateY(0)!important;
-  pointer-events:none!important;
-  transition:opacity .18s ease, box-shadow .24s ease!important;
-}
-html.phone-app #rpt-compare-panel.open{
-  transform:translateY(0)!important;
-  pointer-events:auto!important;
 }

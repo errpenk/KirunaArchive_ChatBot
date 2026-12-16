@@ -166,7 +166,7 @@ html.phone-app .ntab{
   border-radius:0!important;
   justify-content:center!important;
   text-align:center!important;
-  font-size:var(--text-compact)!important;
+  font-size:12px!important;
   font-weight:600!important;
   color:#636366!important;
   position:relative!important;
