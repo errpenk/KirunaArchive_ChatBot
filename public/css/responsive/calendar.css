@@ -202,32 +202,11 @@ html.phone-app #page-cal .cpevs-panel{
   border-radius:0!important;
 }
 
-html.phone-app #chat-panel{
-  left:50%!important;
-  top:50%!important;
-  width:85vw!important;
-  max-width:85vw!important;
-  height:85dvh!important;
-  max-height:85dvh!important;
-  border-radius:20px!important;
-  transform:translate(-50%,-50%) scale(.08)!important;
-  transform-origin:center center!important;
-}
-
 html.phone-app #chat-panel .chat-link-btn{
   border:1px solid rgba(29,29,31,.22)!important;
   border-radius:999px!important;
   background:#fff!important;
   box-shadow:inset 0 0 0 1px rgba(255,255,255,.62)!important;
-}
-
-html.phone-app #chat-panel.open{
-  transform:translate(-50%,-50%) scale(1)!important;
-}
-
-html.phone-app #chat-panel.closing{
-  transform:translate(-50%,-50%) scale(.08)!important;
-  transform-origin:center center!important;
 }
 
 html.phone-app #chat-panel{

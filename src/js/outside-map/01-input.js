@@ -195,13 +195,17 @@
       vp.addEventListener("scroll", checkCardViewportStates, {passive: true});
     }
 
+    function scrollOneCard(direction) {
+      const vp = document.getElementById("cards-vp");
+      const card = vp.querySelector(".event-card");
+      if (!card) return;
+      const step = card.offsetWidth + parseFloat(getComputedStyle(vp).columnGap);
+      vp.scrollBy({ left: direction * step, behavior: "smooth" });
+    }
+
     function initCardNav() {
-      document.getElementById("nav-left").addEventListener("click", () => {
-        document.getElementById("cards-vp").scrollBy({ left: -340, behavior: "smooth" });
-      });
-      document.getElementById("nav-right").addEventListener("click", () => {
-        document.getElementById("cards-vp").scrollBy({ left: 340, behavior: "smooth" });
-      });
+      document.getElementById("nav-left").addEventListener("click", () => scrollOneCard(-1));
+      document.getElementById("nav-right").addEventListener("click", () => scrollOneCard(1));
     }
 
     // New Dual Side Mask & Arrow Sync

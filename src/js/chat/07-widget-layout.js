@@ -22,11 +22,6 @@
     };
   }
 
-  function getFocusedChatInput(){
-    const active=document.activeElement;
-    return active===els.widgetInput||active===els.pageInput ? active : null;
-  }
-
   function syncPageChatViewport(){
     const page=document.getElementById('page-chat');
     const content=document.getElementById('content');
@@ -114,89 +109,24 @@
 
   function positionPanel(){
     const viewport=getVisualViewportMetrics();
-    const adaptive=isAdaptiveTouchChatLayout();
-    const keyboardLikelyOpen=adaptive && !!getFocusedChatInput() && (window.innerHeight-viewport.height>120);
-    const edgeInset=adaptive ? 10 : 16;
-    const panelWidth=adaptive
-      ? Math.min(420,Math.max(280,viewport.width-edgeInset*2))
-      : Math.min(420,Math.max(280,window.innerWidth-32));
-    const panelHeight=adaptive
-      ? Math.max(280,Math.min(620,viewport.height-edgeInset*2))
-      : Math.min(620,Math.max(360,viewport.height-48));
-    const fabRect=els.fab.getBoundingClientRect();
-    let left;
-    let top;
-    if(adaptive&&keyboardLikelyOpen){
-      left=viewport.left+Math.max(edgeInset,(viewport.width-panelWidth)/2);
-      top=viewport.top+edgeInset;
-    }else{
-      left=fabRect.right+14;
-      if(left+panelWidth>viewport.right-edgeInset){
-        left=fabRect.left-panelWidth-14;
-      }
-      if(left<viewport.left+edgeInset){
-        left=Math.max(viewport.left+edgeInset,viewport.right-panelWidth-edgeInset);
-      }
-      top=fabRect.top-24;
-      if(top+panelHeight>viewport.bottom-edgeInset){
-        top=viewport.bottom-panelHeight-edgeInset;
-      }
-      top=Math.max(viewport.top+edgeInset,top);
-    }
-    els.panel.style.setProperty('--chat-floating-visible-height',panelHeight+'px');
-    els.panel.style.width=panelWidth+'px';
-    els.panel.style.height=panelHeight+'px';
-    els.panel.style.left=left+'px';
-    els.panel.style.top=top+'px';
+    const phone=document.documentElement.classList.contains('phone-app');
+    const inset=isAdaptiveTouchChatLayout()?10:16;
+    // Keep the bottom edge above the soft keyboard, independent of the draggable launcher.
+    const width=phone ? viewport.width*.85 : Math.min(420,viewport.width-2*inset);
+    const height=phone ? viewport.height*.85 : Math.min(620,viewport.height-2*inset);
+    els.panel.style.width=width+'px';
+    els.panel.style.height=height+'px';
+    els.panel.style.left=(viewport.left+inset)+'px';
+    els.panel.style.top=(viewport.bottom-inset-height)+'px';
     scheduleChatEmptyOverlapState();
-  }
-
-  let panelCloseAnimTimer=null;
-
-  function clearPanelClosingState(){
-    clearTimeout(panelCloseAnimTimer);
-    panelCloseAnimTimer=null;
-    els.panel.classList.remove('closing');
-    els.panel.style.removeProperty('--chat-close-origin-x');
-    els.panel.style.removeProperty('--chat-close-origin-y');
-  }
-
-  function preparePanelOpenAnimation(){
-    const fabRect=els.fab.getBoundingClientRect();
-    const panelLeft=parseFloat(els.panel.style.left)||els.panel.offsetLeft||0;
-    const panelTop=parseFloat(els.panel.style.top)||els.panel.offsetTop||0;
-    if(!els.panel.offsetWidth||!els.panel.offsetHeight||!fabRect.width||!fabRect.height) return false;
-    const originX=(fabRect.left+fabRect.width/2)-panelLeft;
-    const originY=(fabRect.top+fabRect.height/2)-panelTop;
-    els.panel.style.setProperty('--chat-open-origin-x',originX+'px');
-    els.panel.style.setProperty('--chat-open-origin-y',originY+'px');
-    void els.panel.offsetWidth;
-    return true;
-  }
-
-  function preparePanelCloseAnimation(){
-    if(document.body.classList.contains('on-chat')) return false;
-    const panelRect=els.panel.getBoundingClientRect();
-    const fabRect=els.fab.getBoundingClientRect();
-    if(!panelRect.width||!panelRect.height||!fabRect.width||!fabRect.height) return false;
-    const originX=(fabRect.left+fabRect.width/2)-panelRect.left;
-    const originY=(fabRect.top+fabRect.height/2)-panelRect.top;
-    els.panel.style.setProperty('--chat-close-origin-x',originX+'px');
-    els.panel.style.setProperty('--chat-close-origin-y',originY+'px');
-    els.panel.classList.add('closing');
-    void els.panel.offsetWidth;
-    panelCloseAnimTimer=setTimeout(clearPanelClosingState,340);
-    return true;
   }
 
   function openPanel(){
     dismissWelcome();
-    clearPanelClosingState();
     state.panelOpen=true;
     document.documentElement.classList.add('chat-widget-open');
     acknowledgeChatFabNotice();
     positionPanel();
-    preparePanelOpenAnimation();
     els.panel.classList.add('open');
     if(!els.fab.classList.contains('open')) els.fab.classList.add('open');
     els.panel.setAttribute('aria-hidden','false');
@@ -209,14 +139,12 @@
   }
 
   function closePanel(){
-    const shouldAnimate=state.panelOpen&&preparePanelCloseAnimation();
     state.panelOpen=false;
     document.documentElement.classList.remove('chat-widget-open');
     els.panel.classList.remove('open');
     els.fab.classList.remove('open');
     els.panel.classList.remove('chat-empty-overlap-hidden');
     els.panel.setAttribute('aria-hidden','true');
-    if(!shouldAnimate) clearPanelClosingState();
     syncChatViewportLayout({scroll:false});
   }
 

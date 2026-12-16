@@ -32,9 +32,8 @@
 
       // ── Cards zone: left/right scroll cards viewport ──
       if (_kbZone === "cards" && S.view === "expanded") {
-        const vp = document.getElementById("cards-vp");
-        if (key === "ArrowRight") { vp.scrollBy({ left: 340, behavior: "smooth" }); e.preventDefault(); }
-        else if (key === "ArrowLeft") { vp.scrollBy({ left: -340, behavior: "smooth" }); e.preventDefault(); }
+        if (key === "ArrowRight") { scrollOneCard(1); e.preventDefault(); }
+        else if (key === "ArrowLeft") { scrollOneCard(-1); e.preventDefault(); }
         return;
       }
 
@@ -99,6 +98,7 @@
       const vp = document.getElementById("cards-vp");
       container.addEventListener("wheel", e => {
         if (S.view !== "expanded") return;
+        if (document.documentElement.classList.contains("embedded-phone")) return;
         const front = e.target.closest(".card-front");
         // Keep vertical trackpad and wheel motion inside a long card, even at its edges.
         if (front && front.scrollHeight > front.clientHeight && Math.abs(e.deltaY) > Math.abs(e.deltaX)) return;

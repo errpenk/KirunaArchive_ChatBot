@@ -138,9 +138,6 @@ html:is(.phone-app,.tablet-app) #page-chat .chat-page-shell{
 html:is(.phone-app,.tablet-app) #page-chat .chat-page-compose{
   padding-bottom:max(12px, calc(10px + env(safe-area-inset-bottom)))!important;
 }
-html:is(.phone-app,.tablet-app) #chat-panel{
-  max-height:var(--chat-floating-visible-height,calc(100vh - 24px))!important;
-}
 html:is(.phone-app,.tablet-app) #chat-panel .chat-widget-compose{
   margin-bottom:max(12px, env(safe-area-inset-bottom))!important;
 }

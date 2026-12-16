@@ -15,7 +15,7 @@
   /* Hidden state */
   opacity:0;pointer-events:none;
   transform:scale(.08);
-  transform-origin:var(--chat-open-origin-x,50%) var(--chat-open-origin-y,100%);
+  transform-origin:left bottom;
   /* Smooth transition for both enter AND exit */
   transition:opacity .22s cubic-bezier(.4,0,.2,1),
              transform .34s cubic-bezier(.22,1,.36,1),
@@ -31,23 +31,6 @@
              transform .36s cubic-bezier(.22,1,.36,1),
              visibility 0s linear 0s;
 }
-#chat-panel.closing{
-  opacity:0;pointer-events:none;
-  transform:scale(.08);
-  transform-origin:var(--chat-close-origin-x,50%) var(--chat-close-origin-y,100%);
-  visibility:visible;
-  transition:opacity .22s cubic-bezier(.4,0,.2,1),
-             transform .3s cubic-bezier(.32,.72,0,1),
-             visibility 0s linear .32s;
-}
-
-/* ── Smooth compose expand / collapse for mobile ── */
-
-
-/* Compose-expand: panel snaps to full screen with animation */
-
-/* Compose-collapsing: going back to float — geometry comes from JS inline styles */
-
 
 /* Retain the existing override weight after removing the retired compose-state exclusions. */
 html.phone-app.phone-app.phone-app #page-chat .chat-page-hero{
