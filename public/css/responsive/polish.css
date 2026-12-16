@@ -78,7 +78,7 @@
 
 /* ── Phone-app class: portrait phone specific ── */
 html.phone-app{
-  --text-compact:12px;
+  --text-compact:10px;
   /* Prevent horizontal overflow everywhere */
   overflow-x:hidden;
 }

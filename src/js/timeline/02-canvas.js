@@ -109,35 +109,20 @@ function yearToSeq(year){
   return EVS.length - 1;
 }
 
-function clampCenter(){
-  const axisSpan = getTimelineAxisSpan();
+function boundedPosition(pos,span){
+  const axis=getTimelineAxisSpan();
+  if(span>=axis) return axis/2;
+  return Math.max(span/2,Math.min(axis-span/2,pos));
+}
+
+function clampCenter(pos=yearToTimelinePos(centerYear)){
   if(!EVS.length){
-    centerYear = (YR_MIN + YR_MAX) / 2;
-    centerSeq = 0;
+    centerYear=(YR_MIN+YR_MAX)/2;
+    centerSeq=0;
     return;
   }
-
-  if(ypv >= axisSpan){
-    centerSeq = timelinePosToSeq(axisSpan / 2);
-    centerYear = seqToYear(centerSeq);
-    return;
-  }
-
-  // Work entirely in timeline-position space to avoid year<->pos round-trip
-  // distortion. halfSpan = how many pos-units are visible on each side of center.
-  const halfSpan = ypv / 2;
-
-  // Left: first event is at pos=0, so center must be >= halfSpan
-  const minPos = halfSpan;
-  // Right: right viewport edge must not exceed axisSpan (=2035 boundary),
-  // so center <= axisSpan - halfSpan.  This is the ONLY place that sets
-  // the right limit — no special-casing by mode or last-event position.
-  const maxPos = Math.max(axisSpan - halfSpan, minPos);
-
-  const rawPos = yearToTimelinePos(centerYear);
-  const clampedPos = Math.max(minPos, Math.min(maxPos, rawPos));
-  centerSeq = timelinePosToSeq(clampedPos);
-  centerYear = seqToYear(centerSeq);
+  centerSeq=timelinePosToSeq(boundedPosition(pos,ypv));
+  centerYear=seqToYear(centerSeq);
 }
 
 function clamp01(value){
@@ -213,38 +198,12 @@ function isEntryWithinViewport(x, halfWidth, bleed = 12){
 }
 
 function assignVisibleLanes(entries, maxLanes, minGap){
-  const laneEnds = new Array(maxLanes).fill(-Infinity);
-  const sorted = [...entries].sort((a,b) => a.x - b.x || a.index - b.index);
-
-  sorted.forEach(entry => {
-    entry.lane = -1;
-    for(let lane = 0; lane < laneEnds.length; lane++){
-      if(entry.x - laneEnds[lane] >= minGap){
-        entry.lane = lane;
-        laneEnds[lane] = entry.x;
-        return;
-      }
-    }
-
-    const relaxedLane = laneEnds.findIndex(lastX => entry.x - lastX >= minGap * 0.72);
-    if(relaxedLane !== -1){
-      entry.lane = relaxedLane;
-      laneEnds[relaxedLane] = entry.x;
-      return;
-    }
-
-    let fallbackLane = 0;
-    let bestDistance = -Infinity;
-    laneEnds.forEach((lastX, lane) => {
-      const distance = entry.x - lastX;
-      if(distance > bestDistance){
-        bestDistance = distance;
-        fallbackLane = lane;
-      }
-    });
-    entry.lane = fallbackLane;
-    laneEnds[fallbackLane] = entry.x;
-  });
+  // Include offscreen entries so panning never changes an event's lane.
+  const ends = new Array(maxLanes).fill(-Infinity);
+  for(const entry of entries){
+    entry.lane = ends.findIndex(x=>entry.x-x >= minGap-0.01);
+    if(entry.lane >= 0) ends[entry.lane] = entry.x;
+  }
 }
 
 function dedupeGuideLines(entries, minGap){
@@ -257,16 +216,8 @@ function dedupeGuideLines(entries, minGap){
     });
 }
 
-function animatePanByYears(deltaYears, duration = 180){
-  // deltaYears is really "delta in pos units" (ypv-scaled steps).
-  // Compute the target pos directly, then convert to year just for animateTo's API.
-  const targetPos = seqToTimelinePos(centerSeq) + deltaYears;
-  // Clamp targetPos to axis bounds before converting, so animateTo doesn't
-  // overshoot and get clamped back (which would kill the animation progress).
-  const axisSpan = getTimelineAxisSpan();
-  const halfSpan = ypv / 2;
-  const safePos = Math.max(halfSpan, Math.min(axisSpan - halfSpan, targetPos));
-  animateTo(timelinePosToYear(safePos), ypv, duration);
+function animatePanByPosition(delta, duration = 180){
+  animateToPosition(seqToTimelinePos(centerSeq)+delta,ypv,duration);
 }
 
 function getTimelineViewportEntries(mode = getMode(), bleed = 0){
@@ -280,7 +231,7 @@ function getTimelineViewportEntries(mode = getMode(), bleed = 0){
         ev,
         index,
         pos: seqToTimelinePos(index),
-        x: yearToX(evFractionalYear(ev))
+        x: eventX(index)
       }))
       .filter(entry => isEntryWithinViewport(entry.x, cardHalf, yearBleed))
       .sort((a,b) => a.index - b.index);

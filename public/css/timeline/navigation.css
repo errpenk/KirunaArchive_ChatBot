@@ -22,6 +22,7 @@
              background .15s ease,
              opacity .18s ease;
   pointer-events:auto;
+  touch-action:manipulation;
   user-select:none;
   line-height:1;
 }
@@ -34,7 +35,7 @@
 .stage-nav-btn:active{transform:scale(.96)}
 .stage-nav-btn:disabled{opacity:.28;cursor:default;pointer-events:none}
 /* Hide nav arrows in calendar mode */
-#shell.calendar-mode .stage-nav{opacity:0!important;pointer-events:none!important}
+#shell.calendar-mode .stage-nav,#shell.calendar-mode .stage-nav-btn{opacity:0!important;pointer-events:none!important}
 
 /* ── Gesture hint: phone overview only ── */
 #gesture-hint{

@@ -302,40 +302,10 @@ function updateChatBackButton(){
     backBtn.hidden=true;
   }
 }
-function setTimelineNavOffset(offset){
-  const next=Number.isFinite(offset)?offset:0;
-  document.documentElement.style.setProperty('--timeline-nav-offset',next.toFixed(2)+'px');
-}
 function refreshTimeline2HeaderAlignment(){
-  try{
-    const tlFrame=document.getElementById('timeline2-frame');
-    const tlWindow=tlFrame?.contentWindow||null;
-    const html=document.documentElement;
-    if(
-      !tlWindow||
-      activePage!=='timeline2'||
-      html.classList.contains('phone-app')||
-      html.classList.contains('tablet-app')
-    ){
-      setTimelineNavOffset(0);
-      tlWindow?.alignHeaderCenterToParentTabs?.();
-      return;
-    }
-    setTimelineNavOffset(0);
-    tlWindow?.alignHeaderCenterToParentTabs?.();
-  }catch(e){}
+  document.getElementById('timeline2-frame')?.contentWindow?.alignHeaderCenterToParentTabs?.();
 }
 window.refreshTimeline2HeaderAlignment=refreshTimeline2HeaderAlignment;
-function runTimeline2NavAlignment(){
-  updateNavTabsCentering();
-  requestAnimationFrame(()=>{
-    refreshTimeline2HeaderAlignment();
-    _alignMapTabsCenter();
-  });
-}
-function scheduleTimeline2NavAlignment(){
-  [0,80,180,360,720].forEach(delay=>setTimeout(runTimeline2NavAlignment,delay));
-}
 
 let _timelineViewSwapToken=0;
 function switchTimelineView(targetView, opts={}){

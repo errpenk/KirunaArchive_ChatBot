@@ -93,11 +93,8 @@ function showPage(p,fromPage){
     try{
       const tlFrame=document.getElementById('timeline2-frame');
       tlFrame?.contentWindow?.forceTimelineLayout?.();
-      tlFrame?.contentWindow?.alignHeaderCenterToParentTabs?.();
     }catch(e){}
-    scheduleTimeline2NavAlignment();
   } else {
-    setTimelineNavOffset(0);
     const tl2BackBtn=document.getElementById('timeline2-back-btn');
     if(tl2BackBtn) tl2BackBtn.style.display='none';
   }

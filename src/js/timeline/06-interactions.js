@@ -23,8 +23,7 @@ function moveModeBySteps(stepDelta, clientX, duration = 430){
 
   const stageRect = stage.getBoundingClientRect();
   const anchorClientX = clientX ?? (stageRect.left + stageW / 2);
-  const focusYear = xToYear(anchorClientX);
-  const focusPos = yearToTimelinePos(focusYear);
+  const focusPos = xToTimelinePos(anchorClientX);
   const targetLevelIndex = MODE_SWITCH_LEVELS[targetSequenceIndex];
   const targetYpv = LEVELS[targetLevelIndex].ypv;
   const edgePad = getStageEdgePad();
@@ -32,27 +31,25 @@ function moveModeBySteps(stepDelta, clientX, duration = 430){
   const localX = Math.max(edgePad, Math.min(stageW - edgePad, anchorClientX - stageRect.left));
   const frac = clamp01((localX - edgePad) / usableWidth);
   const targetCenterPos = focusPos - (frac - 0.5) * targetYpv;
-  animateTo(timelinePosToYear(targetCenterPos), targetYpv, duration);
+  animateToPosition(targetCenterPos, targetYpv, duration);
   return true;
 }
 
 function applyEmbeddedPinchZoom(scale, clientX, baseYpv = ypv){
   const safeScale = Math.max(Number(scale) || 1, 0.2);
   const currentYpv = Number(baseYpv) > 0 ? Number(baseYpv) : (Number(ypv) || 72);
-  const nextYpv = Math.max(1, Math.min(72, currentYpv / safeScale));
+  const nextYpv = Math.max(1, Math.min(LEVELS[0].ypv, currentYpv / safeScale));
   const stageRect = stage.getBoundingClientRect();
   const anchorClientX = Number.isFinite(clientX) ? clientX : (stageRect.left + stageRect.width / 2);
   const edgePad = getStageEdgePad();
   const stageWidth = Math.max(stageRect.width || stage.clientWidth || 0, 1);
   const usableWidth = Math.max(stageWidth - edgePad * 2, 1);
-  const focusYear = xToYear(anchorClientX);
-  const focusPos = yearToTimelinePos(focusYear);
+  const focusPos = xToTimelinePos(anchorClientX);
   const localX = Math.max(edgePad, Math.min(stageWidth - edgePad, anchorClientX - stageRect.left));
   const frac = clamp01((localX - edgePad) / usableWidth);
   const targetCenterPos = focusPos - (frac - 0.5) * nextYpv;
   ypv = nextYpv;
-  centerYear = timelinePosToYear(targetCenterPos);
-  clampCenter();
+  clampCenter(targetCenterPos);
   layoutDrag();
   updateHud();
   return nextYpv;
@@ -89,8 +86,7 @@ function handleTimelinePagePan(delta){
   if(Math.abs(delta) < 0.01) return;
   const usableWidth = Math.max(stageW - getStageEdgePad() * 2, 1);
   const centerPos = seqToTimelinePos(centerSeq);
-  centerYear = timelinePosToYear(centerPos + (delta / usableWidth) * ypv * TIMELINE_WHEEL_PAN_MULTIPLIER);
-  clampCenter();
+  clampCenter(centerPos + (delta / usableWidth) * ypv * TIMELINE_WHEEL_PAN_MULTIPLIER);
   layout();
 }
 
@@ -109,8 +105,7 @@ function handleRibbonWheelPan(delta){
   const innerWidth = Math.max(1, rect.width - RIBBON_EDGE_PAD * 2);
   const centerPos = seqToTimelinePos(centerSeq);
   const deltaPos = (delta / innerWidth) * getTimelineAxisSpan() * RIBBON_WHEEL_PAN_MULTIPLIER;
-  centerYear = timelinePosToYear(centerPos + deltaPos);
-  clampCenter();
+  clampCenter(centerPos + deltaPos);
   layout();
 }
 
@@ -204,7 +199,7 @@ function stopStageDrag(pointerId = null){
 
 stage.addEventListener('pointerdown', e=>{
   if(e.button !== 0) return;
-  if(e.target.closest('#cal-overlay')) return;
+  if(e.target.closest('#cal-overlay, .stage-nav')) return;
   resetWheelGestureLock();
   dragPointerId = e.pointerId;
   dragPointerType = e.pointerType || 'mouse';
@@ -271,13 +266,17 @@ stage.addEventListener('pointermove', e=>{
   // In year mode we intentionally amplify drag travel so a single continuous
   // pull can scrub across the whole archive instead of only one viewport.
   const newPos = dragStartCenterPos - (dx / usableWidth) * dragTravelSpan * DRAG_RESISTANCE;
-  centerYear = timelinePosToYear(newPos);
-  clampCenter();
+  clampCenter(newPos);
   layoutDrag();
 });
 
-stage.addEventListener('pointerup', e => { stopStageDrag(e.pointerId); layout(); });
-stage.addEventListener('pointercancel', e => { stopStageDrag(e.pointerId); layout(); });
+function finishStageDrag(e){
+  if(e.pointerId !== dragPointerId) return;
+  stopStageDrag(e.pointerId);
+  layout();
+}
+stage.addEventListener('pointerup', finishStageDrag);
+stage.addEventListener('pointercancel', finishStageDrag);
 
 // Ribbon click/drag = jump
 let ribbonDragging = false;
@@ -326,8 +325,7 @@ ribbonViewport.addEventListener('mousedown', e => {
 window.addEventListener('mousemove', e=>{
   if(ribbonViewportDragging){
     const deltaPos = getRibbonViewportDragDeltaPos(e.clientX - ribbonViewportDragStartX);
-    centerYear = timelinePosToYear(ribbonViewportDragStartPos + deltaPos);
-    clampCenter();
+    clampCenter(ribbonViewportDragStartPos + deltaPos);
     layout();
     return;
   }
@@ -342,8 +340,7 @@ window.addEventListener('mouseup', ()=>{
   setLinkedHover(null);
 });
 function ribbonJumpTo(e){
-  centerYear = ribbonXToYear(e.clientX);
-  clampCenter();
+  clampCenter(ribbonXToPos(e.clientX));
   layout();
 }
 
@@ -357,7 +354,7 @@ zoomBtns.forEach(b=>{
       year:lvl===2?cpBlock(centerYear).start:lvl===0?null:route?.year===null?null:Math.round(centerYear),event:null
     });
     // Smooth tween to target zoom level
-    animateTo(centerYear, LEVELS[lvl].ypv, 500);
+    animateToPosition(seqToTimelinePos(centerSeq), LEVELS[lvl].ypv, 500);
     hideHint();
   });
 });

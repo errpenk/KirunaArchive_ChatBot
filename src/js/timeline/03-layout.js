@@ -35,10 +35,10 @@ function layoutTimelineMode(){
 
   canvas.querySelectorAll('.txt-col').forEach(col => {
     const index = Number(col.dataset.index);
-    const x = yearToX(evFractionalYear(EVS[index]));
-    const labelHalf = 64;
+    const x = eventX(index);
+    const labelHalf = Math.max(60,overviewLayout.gap / 2);
     const viewportVisible = isEntryWithinViewport(x, labelHalf, 18);
-    const fullyVisible = x >= labelHalf + 10 && x <= stageW - labelHalf - 10;
+    const fullyVisible = x >= labelHalf && x <= stageW - labelHalf;
     txtEntries.push({
       col,
       index,
@@ -59,7 +59,7 @@ function layoutTimelineMode(){
 
   canvas.querySelectorAll('.dtl-col').forEach(col => {
     const index = Number(col.dataset.index);
-    const x = yearToX(evFractionalYear(EVS[index]));
+    const x = eventX(index);
     const cardHalf = 86;
     const viewportVisible = isEntryWithinViewport(x, cardHalf, 18);
     const fullyVisible = x >= cardHalf + 12 && x <= stageW - cardHalf - 12;
@@ -79,11 +79,11 @@ function layoutTimelineMode(){
   });
 
   if(isOverview){
-    assignVisibleLanes(txtEntries.filter(entry => entry.viewportVisible && entry.above), OVERVIEW_LABEL_MAX_LANES, OVERVIEW_LABEL_MIN_GAP);
-    assignVisibleLanes(txtEntries.filter(entry => entry.viewportVisible && !entry.above), OVERVIEW_LABEL_MAX_LANES, OVERVIEW_LABEL_MIN_GAP);
+    assignVisibleLanes(txtEntries.filter(entry => entry.above), overviewLayout.lanes, overviewLayout.gap);
+    assignVisibleLanes(txtEntries.filter(entry => !entry.above), overviewLayout.lanes, overviewLayout.gap);
     const visibleOverviewEntries = txtEntries.filter(entry => entry.viewportVisible && entry.lane >= 0);
     visibleOverviewEntries.forEach(entry => {
-      entry.showLabel = true;
+      entry.showLabel = entry.fullyVisible;
     });
     dedupeGuideLines(visibleOverviewEntries, TIMELINE_GUIDE_MIN_GAP);
   }
@@ -93,10 +93,10 @@ function layoutTimelineMode(){
   }
 
   txtEntries.forEach(entry => {
-    const {col, x, viewportVisible, dot, connector, label, guide, lane, above} = entry;
-    const canShow = textOpacity > 0.02 && viewportVisible && (!isOverview || (lane >= 0 && entry.showLabel));
-    const laneOffset = isOverview ? lane * OVERVIEW_LABEL_LANE_STEP : 0;
-    const baseOffset = isOverview ? OVERVIEW_LABEL_BASE_OFFSET : 22;
+    const {col, x, dot, connector, label, guide, lane, above} = entry;
+    const canShow = isOverview && entry.showLabel;
+    const laneOffset = isOverview ? Math.max(0,lane) * overviewLayout.step : 0;
+    const baseOffset = isOverview ? overviewLayout.offset : 22;
 
     col.style.left = x + 'px';
     col.classList.toggle('show', canShow);
@@ -297,12 +297,13 @@ function stageNavPan(dir){
   if(mode === 'year'){
     const target = getStageNavPageTarget(dir, mode);
     if(target){
-      animateTo(timelinePosToYear(target.centerPos), ypv, 320);
+      animateToPosition(target.centerPos, ypv, 320);
       return;
     }
   }
-  // Pan by ~40% of the visible window
-  animatePanByYears(dir * ypv * 0.4, 320);
+  if(mode !== 'overview') return;
+  hideHint();
+  animatePanByPosition(dir * ypv * 0.4, 320);
 }
 
 stageNavBtnL.addEventListener('click', e => { e.stopPropagation(); stageNavPan(-1); });

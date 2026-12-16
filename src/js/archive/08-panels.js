@@ -396,7 +396,7 @@ function alignTlpControls(){
   const headerEl = document.querySelector('.tlp-header');
   if(adaptiveTimeline){
     if(headerEl) headerEl.style.paddingRight='';
-    _alignMapTabsCenter();
+    refreshTimeline2HeaderAlignment();
     return;
   }
   const search = document.querySelector('.nav-search-wrap');
@@ -407,33 +407,9 @@ function alignTlpControls(){
   const controlsWidth = controls.getBoundingClientRect().width;
   const paddingRight = headerRect.right - searchLeft - controlsWidth;
   headerEl.style.paddingRight = Math.max(0, paddingRight) + 'px';
-  _alignMapTabsCenter();
+  refreshTimeline2HeaderAlignment();
 }
 
-function _alignMapTabsCenter(){
-  try{
-    syncMainNavCenterVar();
-    const navTabsCenterX = getMainNavTabsCenterX();
-    const frame = document.getElementById('timeline2-frame');
-    const frameRect = frame?.getBoundingClientRect();
-    const tlDoc = frame?.contentDocument || frame?.contentWindow?.document;
-    if(!tlDoc) return;
-    const hdr = tlDoc.getElementById('hdr');
-    const hdrCenter = tlDoc.querySelector('.hdr-center');
-    if(!hdr||!hdrCenter) return;
-    if(document.documentElement.classList.contains('phone-app') || document.documentElement.classList.contains('tablet-app')){
-      hdrCenter.style.setProperty('--parent-nav-offset', '0px');
-      tlDoc.documentElement.style.setProperty('--parent-nav-offset', '0px');
-      return;
-    }
-    const hdrRect = hdr.getBoundingClientRect();
-    const hdrCenterX = (frameRect?.left||0) + hdrRect.left + hdrRect.width / 2;
-    const offset = navTabsCenterX - hdrCenterX;
-    hdrCenter.style.setProperty('--parent-nav-offset', offset + 'px');
-    tlDoc.documentElement.style.setProperty('--parent-nav-offset', offset + 'px');
-    frame?.contentWindow?.alignHeaderCenterToParentTabs?.();
-  }catch(e){}
-}
 window.addEventListener('resize', alignTlpControls);
 document.addEventListener('DOMContentLoaded', alignTlpControls);
 setTimeout(alignTlpControls, 100);
@@ -443,10 +419,8 @@ setTimeout(alignTlpControls, 100);
   const frame=document.getElementById('timeline2-frame');
   if(!frame) return;
   frame.addEventListener('load',()=>{
-    setTimeout(_alignMapTabsCenter, 80);
-    setTimeout(_alignMapTabsCenter, 300);
-    scheduleTimeline2NavAlignment();
-    setTimeout(()=>window.applyAdaptiveAppMode?.(), 120);
+    window.applyAdaptiveAppMode?.();
+    updateNavTabsCentering();
   });
 })();
 
@@ -490,10 +464,7 @@ document.getElementById('chat-page-back-btn').addEventListener('click',()=>{
   if(_chatOriginPage) showPage(_chatOriginPage,'chat');
   else showPage('home');
 });
-window.addEventListener('resize',refreshTimeline2HeaderAlignment,{passive:true});
-window.addEventListener('resize',scheduleTimeline2NavAlignment,{passive:true});
-setTimeout(refreshTimeline2HeaderAlignment,120);
-setTimeout(scheduleTimeline2NavAlignment,160);
+document.fonts?.ready.then(updateNavTabsCentering);
 
 
 buildHTL();buildCards();

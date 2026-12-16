@@ -41,10 +41,8 @@ const RIBBON_EDGE_PAD = 18;
 const TIMELINE_MIN_EVENT_GAP = 3.15;
 const TIMELINE_MAX_EVENT_GAP = 9.2;
 const DEFAULT_OVERVIEW_CENTER = YR_MIN;
-const OVERVIEW_LABEL_BASE_OFFSET = 44;
-const OVERVIEW_LABEL_LANE_STEP = 72;
-const OVERVIEW_LABEL_MAX_LANES = 3;
-const OVERVIEW_LABEL_MIN_GAP = 118;
+const OVERVIEW_MAX_SPAN = LEVELS[0].ypv;
+const overviewLayout = {lanes:3,step:72,gap:118,offset:44};
 const TIMELINE_GUIDE_MIN_GAP = 8;
 const MODE_SCROLL_STEP_THRESHOLD = 14;
 const TIMELINE_WHEEL_PAN_MULTIPLIER = 0.96;
@@ -300,8 +298,32 @@ function getOutsideHudState(){
 }
 
 function measure(){
-  const stageRect = stage.getBoundingClientRect();
-  stageW = stageRect.width;
+  stageW = stage.clientWidth;
+  const labels = Array.from(canvas.querySelectorAll('.txt-label'));
+  if(stageW && labels.length){
+    const touch = document.documentElement.matches('.embedded-phone,.embedded-tablet');
+    const height = Math.max(...labels.map(label=>label.offsetHeight));
+    const width = Math.max(...labels.map(label=>label.offsetWidth));
+    const offset = touch ? 32 : 44;
+    const clearance = touch && stage.clientHeight > 420 ? 65 : 10;
+    const step = height + 12;
+    const lanes = Math.max(1,Math.min(3,Math.floor((stage.clientHeight/2-offset-clearance+12)/step)));
+    const gap = width + 12;
+    Object.assign(overviewLayout,{lanes,step,gap,offset});
+
+    // Alternate above/below. Each lane needs room for a full label and a gutter.
+    const usable = stageW - 2*getStageEdgePad('overview');
+    const pitch = Math.max(gap/(2*lanes), touch?20:0);
+    const limit = Math.floor(usable * TIMELINE_MIN_EVENT_GAP / pitch);
+    const previous = LEVELS[0].ypv;
+    LEVELS[0].ypv = Math.max(12,Math.min(OVERVIEW_MAX_SPAN,limit));
+    if(previous !== LEVELS[0].ypv){
+      const pos=seqToTimelinePos(centerSeq);
+      const atStart=pos<=ypv/2+.01, atEnd=pos>=getTimelineAxisSpan()-ypv/2-.01;
+      ypv=ypv===previous?LEVELS[0].ypv:Math.min(ypv,LEVELS[0].ypv);
+      clampCenter(atStart?0:atEnd?getTimelineAxisSpan():pos);
+    }
+  }
   const ribbonRect = ribbonTrack.getBoundingClientRect();
   if(ribbonRect.width > 0){
     railWidth = ribbonRect.width;
@@ -310,31 +332,30 @@ function measure(){
   }
 }
 
-function getStageEdgePad(){
-  const mode = getMode();
+function getStageEdgePad(mode=getMode()){
   if(mode === 'year') return Math.max(78, Math.min(136, stageW * 0.16));
-  if(mode === 'overview') return Math.max(54, Math.min(112, stageW * 0.14));
+  if(mode === 'overview') return Math.max(62, Math.min(112, stageW * 0.14));
   return Math.max(36, Math.min(72, stageW * 0.1));
 }
 
-/* Map a (fractional) year → x pixel inside canvas */
-function yearToX(yr){
+/* Multiple events in the same year have distinct positions on the axis. */
+function eventX(index){
   const edgePad = getStageEdgePad();
   const usableWidth = Math.max(stageW - edgePad * 2, 1);
   const centerPos = seqToTimelinePos(centerSeq);
-  const pos = yearToTimelinePos(yr);
+  const pos = seqToTimelinePos(index);
   const startPos = centerPos - ypv / 2;
   return edgePad + ((pos - startPos) / Math.max(ypv, 0.0001)) * usableWidth;
 }
 
-function xToYear(clientX){
+function xToTimelinePos(clientX){
   const stageRect = stage.getBoundingClientRect();
   const edgePad = getStageEdgePad();
   const usableWidth = Math.max(stageW - edgePad * 2, 1);
   const localX = Math.max(edgePad, Math.min(stageW - edgePad, clientX - stageRect.left));
   const startPos = seqToTimelinePos(centerSeq) - ypv / 2;
   const pos = startPos + ((localX - edgePad) / usableWidth) * ypv;
-  return timelinePosToYear(pos);
+  return pos;
 }
 
 function getRibbonOrderedEvents(){
@@ -376,12 +397,12 @@ function ribbonPctForId(id){
   return ribbonBasePctById.get(id) ?? 50;
 }
 
-function ribbonXToYear(clientX){
+function ribbonXToPos(clientX){
   const rect = ribbonTrack.getBoundingClientRect();
   const localX = Math.max(0, Math.min(rect.width, clientX - rect.left));
   const innerWidth = Math.max(1, rect.width - RIBBON_EDGE_PAD * 2);
   const t = clamp01((localX - RIBBON_EDGE_PAD) / innerWidth);
-  return timelinePosToYear(t * getTimelineAxisSpan());
+  return t * getTimelineAxisSpan();
 }
 
 /* Timeline hit-testing stays anchored to the visible year label. */
@@ -465,10 +486,6 @@ function yearToTimelinePos(year){
   return seqToTimelinePos(yearToSeq(year));
 }
 
-function timelinePosToYear(pos){
-  return seqToYear(timelinePosToSeq(pos));
-}
-
 let lastTimelineActivationId = null;
 let lastTimelineActivationAt = 0;
 let popoverReturnView = null;
@@ -482,8 +499,8 @@ function activateTimelineEvent(ev, e){
   lastTimelineActivationId = ev.id;
   lastTimelineActivationAt = now;
   if(getMode() === 'overview'){
-    popoverReturnView = {centerYear, ypv};
-    animateTo(evFractionalYear(ev), LEVELS[1].ypv, 500, () => openPopover(ev));
+    popoverReturnView = {centerYear, ypv, pos:seqToTimelinePos(centerSeq)};
+    animateToPosition(seqToTimelinePos(EVS.indexOf(ev)), LEVELS[1].ypv, 500, () => openPopover(ev));
   } else {
     openPopover(ev);
   }

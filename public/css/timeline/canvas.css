@@ -92,11 +92,13 @@
   transition:transform .18s cubic-bezier(.22,1,.36,1),opacity .18s ease;
 }
 .txt-title{
+  overflow-wrap:anywhere;max-width:100%;
   font-size:var(--text-compact);font-weight:500;line-height:1.22;
   letter-spacing:-.01em;color:var(--b);margin-top:2px;
   transition:transform .18s cubic-bezier(.22,1,.36,1),opacity .18s ease;
 }
 .txt-cat{
+  max-width:100%;
   font-size:var(--text-small);color:var(--g3);margin-top:1px;
   transition:transform .18s cubic-bezier(.22,1,.36,1),color .18s ease,opacity .18s ease;
 }

@@ -103,7 +103,7 @@ function closePopover(restoreOverview = (getMode() !== 'calendar')){
   pop.classList.remove('show');
   fitPopoverCard();
   if(restoreOverview){
-    animateTo(returnView.centerYear, returnView.ypv, 500);
+    animateToPosition(returnView.pos ?? yearToTimelinePos(returnView.centerYear), returnView.ypv, 500);
   }
   popoverReturnView = null;
 }
@@ -158,17 +158,15 @@ window.addEventListener('orientationchange', ()=>setTimeout(schedulePopoverFit, 
 
 // ─── Event hopping (keyboard ← →) ───
 function focusEvent(ev, animate){
-  const targetYear = evFractionalYear(ev);
+  const eventPos = seqToTimelinePos(EVS.indexOf(ev));
   const targetYpv = ypv;
 
   if(animate){
-    animateTo(targetYear, targetYpv, 500, () => {
+    animateToPosition(eventPos, targetYpv, 500, () => {
       flashEvent(ev.id);
     });
   } else {
-    centerYear = targetYear;
-    ypv = targetYpv;
-    clampCenter(); layout();
+    clampCenter(eventPos); layout();
     flashEvent(ev.id);
   }
 }
@@ -200,55 +198,34 @@ function flashEvent(id){
   }
 }
 
-// Smooth tween for centerYear + ypv.
-// Interpolates in timeline-position space (not year space) to avoid
-// non-linear distortion near the axis boundaries.
+// Keep the animation on the event axis. A year is not a unique position.
 let tweenRAF = null;
 function animateTo(targetYear, targetYpv, duration, done){
+  animateToPosition(yearToTimelinePos(targetYear),targetYpv,duration,done);
+}
+
+function animateToPosition(pos, targetYpv, duration, done){
   if(tweenRAF) cancelAnimationFrame(tweenRAF);
-  // Snapshot starting pos (not year) so interpolation is linear in pos space
   const startPos = seqToTimelinePos(centerSeq);
   const startYpv = ypv;
   const t0 = performance.now();
-  const easeOut = t => 1 - Math.pow(1 - t, 3);
-
-  // Pre-compute target pos: set ypv to target first so clamp uses correct halfSpan
-  const savedYpv = ypv;
-  ypv = targetYpv;
-  centerYear = targetYear;
-  clampCenter();
-  const targetPos = seqToTimelinePos(centerSeq);
-  ypv = savedYpv;
-  // Restore centerYear/centerSeq to current values so nothing jumps yet
-  const savedSeq = timelinePosToSeq(startPos);
-  centerSeq = savedSeq;
-  centerYear = seqToYear(centerSeq);
-
   function tick(now){
-    const t = Math.min(1, (now - t0) / duration);
-    const e = easeOut(t);
-    ypv = startYpv + (targetYpv - startYpv) * e;
-    const pos = startPos + (targetPos - startPos) * e;
-    centerSeq = timelinePosToSeq(pos);
-    centerYear = seqToYear(centerSeq);
-    clampCenter(); layout();
-    if(t < 1){ tweenRAF = requestAnimationFrame(tick); }
-    else { tweenRAF = null; if(done) done(); }
+    const t = clamp01((now-t0)/duration);
+    const e = 1-Math.pow(1-t,3);
+    const span = Math.min(targetYpv,LEVELS[0].ypv);
+    ypv = Math.min(lerp(startYpv,span,e), LEVELS[0].ypv);
+    clampCenter(lerp(startPos,boundedPosition(pos,span),e));
+    layout();
+    if(t<1) tweenRAF=requestAnimationFrame(tick);
+    else { tweenRAF=null; if(done) done(); }
   }
-  tweenRAF = requestAnimationFrame(tick);
+  tweenRAF=requestAnimationFrame(tick);
 }
 
 function hopToNextEvent(dir){
-  const sorted = [...EVS].sort((a,b) => evFractionalYear(a) - evFractionalYear(b));
-  if(dir > 0){
-    const next = sorted.find(e => evFractionalYear(e) > centerYear + 0.01);
-    if(next) focusEvent(next, true);
-    else focusEvent(sorted[0], true);
-  } else {
-    const prev = [...sorted].reverse().find(e => evFractionalYear(e) < centerYear - 0.01);
-    if(prev) focusEvent(prev, true);
-    else focusEvent(sorted[sorted.length - 1], true);
-  }
+  if(!EVS.length) return;
+  const index = dir>0 ? Math.floor(centerSeq+.001)+1 : Math.ceil(centerSeq-.001)-1;
+  focusEvent(EVS[(index+EVS.length)%EVS.length],true);
 }
 
 // Keyboard: arrows pan the timeline like the full archive timeline.
@@ -261,7 +238,7 @@ window.addEventListener('keydown', e=>{
     } else if(e.altKey || e.metaKey){
       hopToNextEvent(-1);
     } else {
-      animatePanByYears(-ypv * 0.15);
+      animatePanByPosition(-ypv * 0.15);
     }
     hideHint();
   } else if(e.key === 'ArrowRight'){
@@ -270,7 +247,7 @@ window.addEventListener('keydown', e=>{
     } else if(e.altKey || e.metaKey){
       hopToNextEvent(1);
     } else {
-      animatePanByYears(ypv * 0.15);
+      animatePanByPosition(ypv * 0.15);
     }
     hideHint();
   } else if(e.key === '+' || e.key === '='){
@@ -339,7 +316,6 @@ function alignHeaderCenterToParentTabs(){
   const setParentOffset=(value)=>{
     const next=Number.isFinite(value)?value:0;
     document.documentElement.style.setProperty('--parent-nav-offset',next.toFixed(2)+'px');
-    document.querySelector('.hdr-center')?.style.setProperty('--parent-nav-offset',next.toFixed(2)+'px');
     alignOutsideTimelineGuide();
   };
   if(document.documentElement.classList.contains('embedded-phone') || document.documentElement.classList.contains('embedded-tablet')){
@@ -377,7 +353,7 @@ window.syncTimelineAdaptiveUi = function(){
 };
 
 // Resize
-window.addEventListener('resize', ()=>{ measure(); layout(); syncEmbeddedAppMode(); alignHeaderCenterToParentTabs(); });
+window.addEventListener('resize', ()=>{ syncEmbeddedAppMode(); window.forceTimelineLayout(); });
 
 window.applyExternalViewState = function(view = 'overview', year = null){
   const normalizedView = String(view || 'overview').trim().toLowerCase();
@@ -445,7 +421,7 @@ window._selectAndOpenPopover = function(id){
   if(!ev) return;
   // Step 1: centre timeline on this event's year, animate in
   if(typeof animateTo === 'function'){
-    animateTo(ev.year, LEVELS[1].ypv, 600, null);
+    animateToPosition(seqToTimelinePos(EVS.indexOf(ev)), LEVELS[1].ypv, 600);
   }
   // Step 2: flash dot + dim others
   setTimeout(()=>{
@@ -459,6 +435,7 @@ window._selectAndOpenPopover = function(id){
 
 // ─── Init ───
 buildTimelineAxis();
+buildCanvas();
 measure();
 if(initialViewState.year !== null){
   centerYear = initialViewState.year;
@@ -469,8 +446,8 @@ if(initialViewState.level !== null){
   ypv = LEVELS[initialViewState.level].ypv;
 }
 clampCenter();
-buildCanvas();
 buildRibbon();
+document.fonts?.ready.then(()=>window.forceTimelineLayout());
 layout();
 alignHeaderCenterToParentTabs();
 if(initialViewState.level !== null || initialViewState.year !== null){

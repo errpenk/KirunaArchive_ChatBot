@@ -121,6 +121,11 @@
   min-height:0;
   transition:opacity .3s ease, padding .42s cubic-bezier(.22,1,.36,1);
 }
+/* Keep room for all four guide steps while giving the thread more height. */
+@media(min-width:981px) and (min-height:651px){
+  html:not(.phone-app,.tablet-app) #page-chat .chat-page-shell:not(.board-expanded){padding-top:32px}
+  html:not(.phone-app,.tablet-app) .chat-page-hero{padding-bottom:6px}
+}
 .chat-page-shell.board-expanded .chat-page-hero{
   opacity:0;
   padding-bottom:0;

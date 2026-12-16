@@ -17,6 +17,7 @@ html.phone-app #page-cal{
   overflow:hidden!important;
 }
 
+html.phone-app #page-cal .cpe-ev-title{font-weight:700!important}
 html.phone-app #page-cal .cph{
   flex:0 0 auto!important;
 }

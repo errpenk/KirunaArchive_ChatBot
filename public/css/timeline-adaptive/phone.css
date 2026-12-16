@@ -1,4 +1,4 @@
-html.embedded-phone{--text-compact:12px}
+html.embedded-phone{--text-compact:10px}
 html.embedded-phone,
 html.embedded-phone body,
 html.embedded-phone *{
@@ -19,6 +19,9 @@ html.embedded-phone .hdr-center{
   transform:translateX(0)!important;
   margin:0 auto!important;
 }
+html.embedded-phone .zoom-btn,
+html.embedded-phone .map-tab,
+html.embedded-phone .cpe-ev-title{font-weight:700!important}
 html.embedded-phone .zoom-btn{
   padding:7px 8px!important;
 }
@@ -41,9 +44,13 @@ html.embedded-phone .txt-title{
   -webkit-box-orient:vertical!important;
   overflow:hidden!important;
   font-size:var(--text-compact)!important;
-  line-height:1.1!important;
+  line-height:1.2!important;
   letter-spacing:-.02em!important;
   word-break:break-word!important;
+}
+@media(max-height:420px){
+  html.embedded-phone #gesture-hint{display:none}
+  html.embedded-phone .txt-title{-webkit-line-clamp:2!important}
 }
 html.embedded-phone .txt-cat{
   display:none!important;

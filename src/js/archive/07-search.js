@@ -142,14 +142,14 @@ function updateNavTabsCentering(){
     navTabsEl.style.removeProperty('--nav-tabs-left');
     navTabsEl.style.removeProperty('--nav-tabs-max-width');
     syncMainNavCenterVar();
-    requestAnimationFrame(()=>_alignMapTabsCenter());
+    refreshTimeline2HeaderAlignment();
     return;
   }
   if(!isSearchEventsVisible()||!navLogoEl){
     navTabsEl.style.removeProperty('--nav-tabs-left');
     navTabsEl.style.removeProperty('--nav-tabs-max-width');
     syncMainNavCenterVar();
-    requestAnimationFrame(()=>_alignMapTabsCenter());
+    refreshTimeline2HeaderAlignment();
     return;
   }
   const navRect=navEl.getBoundingClientRect();
@@ -160,14 +160,14 @@ function updateNavTabsCentering(){
     navTabsEl.style.removeProperty('--nav-tabs-left');
     navTabsEl.style.removeProperty('--nav-tabs-max-width');
     syncMainNavCenterVar();
-    requestAnimationFrame(()=>_alignMapTabsCenter());
+    refreshTimeline2HeaderAlignment();
     return;
   }
   const center=((logoRect.right+searchRect.left)/2)-navRect.left;
   navTabsEl.style.setProperty('--nav-tabs-left',center.toFixed(2)+'px');
   navTabsEl.style.setProperty('--nav-tabs-max-width',Math.max(220,gapWidth-18).toFixed(2)+'px');
   syncMainNavCenterVar();
-  requestAnimationFrame(()=>_alignMapTabsCenter());
+  refreshTimeline2HeaderAlignment();
 }
 function getMainNavTabsCenterX(){
   if(!navTabsEl) return window.innerWidth/2;
@@ -235,16 +235,12 @@ function updateNavSecondaryToolsVisibility(){
       requestAnimationFrame(()=>window.refreshDiscourseNavLayout(false));
     }
   }
-  if(typeof window.refreshTimeline2HeaderAlignment==='function'){
-    requestAnimationFrame(()=>window.refreshTimeline2HeaderAlignment());
-  }
   updateNavTabsCentering();
 }
 function scheduleNavSecondaryToolsVisibility(){
   if(scheduleNavSecondaryToolsVisibility._raf) cancelAnimationFrame(scheduleNavSecondaryToolsVisibility._raf);
   scheduleNavSecondaryToolsVisibility._raf=requestAnimationFrame(()=>{
     updateNavSecondaryToolsVisibility();
-    updateNavTabsCentering();
     scheduleResponsiveCollisionHides();
     scheduleNavSecondaryToolsVisibility._raf=0;
   });
