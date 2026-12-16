@@ -1,3 +1,4 @@
+html.embedded-phone{--text-compact:12px}
 html.embedded-phone,
 html.embedded-phone body,
 html.embedded-phone *{
@@ -47,6 +48,15 @@ html.embedded-phone .txt-title{
 html.embedded-phone .txt-cat{
   display:none!important;
 }
+html.embedded-phone #shell{grid-template-columns:minmax(0,1fr)}
+html.embedded-phone #cpdays{grid-template-columns:repeat(7,minmax(0,1fr))}
+html.embedded-phone .cph-nav{grid-template-columns:56px minmax(0,1fr) 56px;gap:8px}
+@media(max-width:359px){
+  html.embedded-phone .cph{padding-inline:10px}
+  html.embedded-phone .map-tab{padding-inline:7px!important}
+  html.embedded-phone .zoom-btn{padding-inline:6px!important}
+  html.embedded-phone .cp-feat-star{margin-left:1px}
+}
 html.embedded-phone .cp-day,
 html.embedded-phone .cp-day-empty{
   min-height:0!important;
@@ -57,7 +67,7 @@ html.embedded-phone .cpbody{
   gap:10px!important;
   height:calc(100svh - 52px)!important;
   min-height:0!important;
-  padding:10px 12px calc(24px + env(safe-area-inset-bottom))!important;
+  padding:10px 0 calc(24px + env(safe-area-inset-bottom))!important;
   overflow:hidden!important;
 }
 html.embedded-phone .cpgrid-panel,
@@ -72,6 +82,8 @@ html.embedded-phone .cpevs-panel{
 }
 html.embedded-phone .cpgrid-panel{
   order:1!important;
+  width:calc(100% - 24px)!important;
+  margin-inline:12px;
   flex:0 0 auto!important;
 }
 html.embedded-phone .cpevs-panel{
@@ -120,7 +132,7 @@ html.embedded-phone .cpevs-panel::after{
   z-index:6!important;
 }
 html.embedded-phone .cp-day{
-  padding:8px 5px 4px!important;
+  padding:8px clamp(3px, calc(5vw - 13px), 5px) 4px!important;
   gap:1px!important;
 }
 html.embedded-phone .cp-yr-label{
@@ -263,15 +275,15 @@ html.embedded-phone .cpe-ev-d{
   height:5px!important;
 }
 html.embedded-phone .cpe-ev-title{
-  font-size:var(--text-small)!important;
+  font-size:15px!important;
   line-height:1.28!important;
 }
 html.embedded-phone .cpe-ev-meta{
-  font-size:var(--text-small)!important;
+  font-size:13px!important;
   line-height:1.32!important;
 }
 html.embedded-phone .cpe-ev-desc{
-  font-size:var(--text-small)!important;
+  font-size:14px!important;
   line-height:1.44!important;
   display:block!important;
   -webkit-line-clamp:unset!important;
@@ -283,31 +295,7 @@ html.embedded-phone .cpe-ev.cpe-compact{
   padding-top:9px!important;
   padding-bottom:9px!important;
 }
-html.embedded-phone .cpe-ev.cpe-compact .cpe-ev-title{
-  font-size:var(--text-small)!important;
-  line-height:1.24!important;
-}
-html.embedded-phone .cpe-ev.cpe-compact .cpe-ev-desc{
-  font-size:var(--text-small)!important;
-  line-height:1.38!important;
-}
 html.embedded-phone .cpe-ev.cpe-dense{
   padding-top:8px!important;
   padding-bottom:8px!important;
-}
-html.embedded-phone .cpe-ev.cpe-dense .cpe-ev-title{
-  font-size:var(--text-small)!important;
-  line-height:1.18!important;
-}
-html.embedded-phone .cpe-ev.cpe-dense .cpe-ev-meta{
-  font-size:var(--text-small)!important;
-}
-html.embedded-phone .cpe-ev.cpe-dense .cpe-ev-desc{
-  font-size:var(--text-small)!important;
-  line-height:1.32!important;
-  display:block!important;
-  -webkit-line-clamp:unset!important;
-  -webkit-box-orient:initial!important;
-  overflow:visible!important;
-  white-space:normal!important;
 }

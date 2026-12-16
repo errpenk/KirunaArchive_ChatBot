@@ -166,7 +166,7 @@
         fill="white" stroke="${color}" stroke-width="1.2" stroke-opacity="${(+op*0.65).toFixed(2)}"
         opacity="0" class="spoke-badge" data-delay="${(+delay+100).toFixed(0)}" data-op="${op}"/>`;
       spokes += `<text x="${bx.toFixed(1)}" y="${(by+4).toFixed(1)}"
-        font-size="11" font-family="var(--font-text)" text-anchor="middle"
+        font-size="12" font-family="var(--font-text)" text-anchor="middle"
         fill="${color}" opacity="0"
         class="spoke-badge" data-delay="${(+delay+100).toFixed(0)}" data-op="${Math.min(1,+op+0.2).toFixed(2)}">${item.c}</text>`;
 
@@ -290,7 +290,7 @@
       top.forEach((item, bi)=>{
         const t = item.c / max;
         const sz = Math.round(56 + t * 62);   /* smaller range: 56–118px so 6 fit in one row */
-        const fs = Math.max(11, Math.round(sz * 0.22));
+        const fs = Math.max(12, Math.round(sz * 0.22));
         const alpha = (0.28 + t * 0.72).toFixed(2);
         const wordW = Math.max(sz + 4, 64);
         html += `<div class="dc-wf-bubble-item" title="${window.KirunaText.escape(item.w)}: ${item.c} mentions"

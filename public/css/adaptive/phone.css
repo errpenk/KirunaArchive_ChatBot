@@ -11,9 +11,9 @@ html.phone-app .cards-section-outer .section-inner{
   box-shadow:none!important;
   padding:18px 0 0!important;
 }
-html.phone-app .card{
-  background:var(--g6)!important;
-  border:1px solid rgba(15,23,42,.08)!important;
+html.phone-app #page-home .card{
+  background:transparent!important;
+  border:none!important;
   box-shadow:none!important;
 }
 html.phone-app #page-discourse .dc-hero-stats,

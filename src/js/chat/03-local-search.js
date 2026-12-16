@@ -49,7 +49,7 @@
       text:lead+'\n\n'+prompt,
       sources:[],
       actions:[
-        {kind:'engine-search-choice',value:localizeForQuestion(question,{zh:'是',it:'Sì',en:'Yes'}),style:'primary',label:localizeForQuestion(question,{zh:'是，使用 Google 搜索 ↗',it:'Sì, cerca su Google ↗',en:'Yes, search Google ↗'})},
+        {kind:'engine-search-choice',value:localizeForQuestion(question,{zh:'是',it:'Sì',en:'Yes'}),style:'primary',external:true,label:localizeForQuestion(question,{zh:'是，使用 Google 搜索',it:'Sì, cerca su Google',en:'Yes, search Google'})},
         {kind:'engine-search-choice',value:localizeForQuestion(question,{zh:'否',en:'No'}),label:localizeForQuestion(question,{zh:'不用了',it:'No, grazie',en:'No, thanks'})}
       ]
     });

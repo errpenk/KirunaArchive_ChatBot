@@ -9,6 +9,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,700;1,400&family=Source+Serif+4:ital,opsz,wght@0,8..60,300;0,8..60,400;0,8..60,600;1,8..60,300&display=swap" rel="stylesheet">
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<link rel="stylesheet" href="./css/arrows.css">
 <link rel="stylesheet" href="./css/main.css?v=20261025-2">
 <link rel="stylesheet" href="./css/archive/base.css">
 <link rel="stylesheet" href="./css/archive/views.css">
@@ -217,7 +218,7 @@ import { animate, svg, utils } from './vendor/anime.esm.min.js';
         </template>
         <div class="search-results-dropdown" id="search-dropdown"></div>
       </div>
-      <a href="https://kiruna.se/" target="_blank" class="nbadge">kiruna.se ↗</a>
+      <a href="https://kiruna.se/" target="_blank" class="nbadge">kiruna.se <span class="icon-out" aria-hidden="true"></span></a>
       <button class="nbadge filled" id="btn-explore">Explore Map →</button>
     </div>
   </div>
@@ -325,7 +326,7 @@ import { animate, svg, utils } from './vendor/anime.esm.min.js';
             <div class="cal-nav">
               <button class="cal-btn" id="cal-prev">‹</button>
               <button class="cal-btn" id="cal-next">›</button>
-              <button class="cal-expand" id="cal-expand">Full ↗</button>
+              <button class="cal-expand" id="cal-expand">Full <span class="icon-out" aria-hidden="true"></span></button>
             </div>
           </div>
           <div class="cal-grid-wrap">
@@ -924,7 +925,7 @@ import { animate, svg, utils } from './vendor/anime.esm.min.js';
             <div class="guide-step" hidden>
               <h2>Return to chat</h2>
               <p>Use the back arrow to continue the conversation.</p>
-              <div class="guide-example guide-return"><span>↩</span> Back to chat</div>
+              <div class="guide-example guide-return"><span class="icon-return" aria-hidden="true"></span> Back to chat</div>
             </div>
           </section>
         </div>
@@ -1114,7 +1115,7 @@ import { animate, svg, utils } from './vendor/anime.esm.min.js';
     </div>
   </div>
 </div>
-<button id="chat-source-return-btn" type="button" hidden aria-label="Back to chat" title="Back to chat"><span class="chat-source-return-desktop back-geom-symbol" aria-hidden="true">↩</span><svg class="chat-source-return-touch" width="14" height="14" viewBox="0 0 14 14" fill="none" xmlns="http://www.w3.org/2000/svg" style="display:block;flex-shrink:0" aria-hidden="true"><path d="M8.5 2.5L4 7L8.5 11.5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+<button id="chat-source-return-btn" type="button" hidden aria-label="Back to chat" title="Back to chat"><span class="chat-source-return-desktop back-geom-symbol icon-return" aria-hidden="true"></span><svg class="chat-source-return-touch" width="14" height="14" viewBox="0 0 14 14" fill="none" xmlns="http://www.w3.org/2000/svg" style="display:block;flex-shrink:0" aria-hidden="true"><path d="M8.5 2.5L4 7L8.5 11.5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
 <script src="./js/adaptive-ui.js"></script>
 <link rel="stylesheet" href="./css/chat/base.css">
 <link rel="stylesheet" href="./css/chat/fab.css">
@@ -1163,6 +1164,7 @@ import { animate, svg, utils } from './vendor/anime.esm.min.js';
 <link rel="stylesheet" href="./css/responsive/calendar.css">
 <link rel="stylesheet" href="./css/responsive/device.css">
 <link rel="stylesheet" href="./css/responsive/calendar-final.css">
+<link rel="stylesheet" href="./css/calendar-grid.css">
 
 <script src="./js/generated/gallery.js"></script>
 <script>

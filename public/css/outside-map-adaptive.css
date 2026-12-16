@@ -73,6 +73,7 @@ html.embedded-phone .ov-ev-gallery{
   display:none!important;
 }
 html.embedded-phone{
+  --text-compact:12px;
   --card-w:min(84vw,318px)!important;
   --card-gap:14px!important;
 }

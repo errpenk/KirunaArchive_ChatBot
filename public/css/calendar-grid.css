@@ -1,0 +1,65 @@
+/* The standalone calendar and Inside Map use the same five rows of years.
+   Reserve the year and event dots before fitting title previews. */
+html:not(.phone-app):not(.embedded-phone) #cal-grid-wrap{
+  container:calendar / size;
+  min-height:0;
+  overflow-y:auto;
+}
+html:not(.phone-app):not(.embedded-phone) #cpdays{
+  grid-template-columns:repeat(7,minmax(0,1fr));
+  grid-auto-rows:minmax(44px,1fr);
+  min-height:0;
+}
+html:not(.phone-app):not(.embedded-phone) #cpdays .cp-day{
+  min-width:0;
+  min-height:0;
+  padding:8px 8px 6px;
+  gap:2px;
+}
+#cpdays .cp-yr-label{
+  flex:none;
+  margin-bottom:0;
+  line-height:1;
+  white-space:nowrap;
+}
+#cpdays .cp-yr-label span{line-height:1!important;vertical-align:baseline!important}
+#cpdays .cp-dots{
+  flex:none;
+  padding-top:2px;
+}
+#cpdays .cp-more{
+  flex:none;
+  line-height:14px;
+  margin-top:0;
+}
+#cpdays .cp-ev-tag{
+  flex:0 1 auto;
+  min-height:0;
+  padding:0;
+  line-height:14px;
+  overflow:hidden;
+  white-space:nowrap;
+  text-overflow:ellipsis;
+}
+:where(html:not(.phone-app,.tablet-app,.embedded-phone,.embedded-tablet)) #cpdays .cp-ev-tag{
+  display:-webkit-box!important;
+  white-space:normal;
+  -webkit-box-orient:vertical;
+  -webkit-line-clamp:var(--preview-lines,1);
+}
+@container calendar (min-height:455px){
+  #cpdays .cp-ev-tag:only-of-type{--preview-lines:2}
+}
+@container calendar (min-height:530px){
+  #cpdays .cp-day:not(:has(.cp-more)){--preview-lines:2}
+}
+@container calendar (min-height:605px){
+  #cpdays{--preview-lines:2}
+}
+@container calendar (max-height:454px){
+  #cpdays .cp-more{position:absolute;top:9px;right:8px}
+}
+@container calendar (max-height:354px){
+  #cpdays .cp-day .cp-ev-tag,#cpdays .cp-more{display:none!important}
+  #cpdays .cp-dots{padding-top:0!important;padding-bottom:0!important}
+}

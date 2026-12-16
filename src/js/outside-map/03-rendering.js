@@ -106,7 +106,7 @@
           <div class="ov-ev-field"><span class="ov-ev-field-dot" style="background:${FIELD_META[d.field].color}"></span><span>${window.KirunaText.escape(d.field)}</span></div>
           <div class="ov-ev-title">${window.KirunaText.escape(d.title)}</div>
           <span class="ov-ev-actor">${window.KirunaText.escape(d.actor)}</span><span class="ov-ev-link">Open</span>
-          <button class="ov-ev-gallery" data-outside-idx="${d.idx}">View in Gallery ↗</button>`;
+          <button class="ov-ev-gallery" data-outside-idx="${d.idx}">View in Gallery <span class="icon-out" aria-hidden="true"></span></button>`;
         if (animated) {
           const delay = Math.min(i, 12) * 0.045;
           row.style.animation = `rowEnter .42s var(--ease-spring) ${delay}s both`;
@@ -203,7 +203,7 @@
               <button class="card-back-close" title="Close">✕</button>
               <div class="card-back-img" style="${outsideImageBackground(doc.idx)}"></div>
               <div class="card-back-title">${window.KirunaText.escape(doc.title)}</div>
-              <button class="card-back-btn">View in Gallery ↗</button>
+              <button class="card-back-btn">View in Gallery <span class="icon-out" aria-hidden="true"></span></button>
             </div>
           </div>`;
 

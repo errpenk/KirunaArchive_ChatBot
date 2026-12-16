@@ -32,7 +32,7 @@
         '<span class="chat-source-meta">'+escapeHtml(metaParts.join(' · '))+'</span>'+
         '<span class="chat-source-title">'+escapeHtml(source.title)+'</span>'+
         snippet+
-        '<span class="chat-source-link">Open source ↗</span>'+
+        '<span class="chat-source-link">Open source <span class="icon-out" aria-hidden="true"></span></span>'+
       '</a>';
     }
     return '<button class="chat-source-card chat-source-card-static chat-source-jump" type="button" data-turn-id="'+escapeHtml(turnId||'')+'" data-source-index="'+escapeHtml(sourceIndex)+'">'+

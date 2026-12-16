@@ -55,7 +55,7 @@ html.embedded-tablet #cal-grid-wrap{
 }
 html.embedded-tablet .cp-day,
 html.embedded-tablet .cp-day-empty{
-  min-height:82px!important;
+  min-height:0!important;
 }
 html.embedded-tablet .cp-day{
   padding:9px 7px 6px!important;

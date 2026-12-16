@@ -28,8 +28,8 @@
           <div class="glb-title" id="glb-title"></div>
           <div class="glb-meta" id="glb-meta"></div>
           <div class="glb-actions">
-            <button class="glb-action-btn" id="glb-btn-time">View on Time ↗</button>
-            <button class="glb-action-btn glb-action-btn-sec" id="glb-btn-map">View on Map ↗</button>
+            <button class="glb-action-btn" id="glb-btn-time">View on Time <span class="icon-out" aria-hidden="true"></span></button>
+            <button class="glb-action-btn glb-action-btn-sec" id="glb-btn-map">View on Map <span class="icon-out" aria-hidden="true"></span></button>
           </div>
         </div>
       </div>

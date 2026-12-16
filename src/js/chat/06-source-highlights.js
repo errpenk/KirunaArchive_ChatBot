@@ -288,7 +288,8 @@
   function renderTurnActions(turn){
     if(turn.role!=='assistant'||turn.pending||!Array.isArray(turn.actions)||!turn.actions.length) return '';
     return '<div class="chat-turn-actions">'+turn.actions.map((action,index)=>
-      '<button class="chat-turn-action'+(action.style==='primary'?' primary':'')+'" type="button" data-turn-id="'+escapeHtml(turn.id)+'" data-action-index="'+escapeHtml(index)+'"'+(action.disabled?' disabled':'')+'>'+escapeHtml(action.label||'Action')+'</button>'
+      '<button class="chat-turn-action'+(action.style==='primary'?' primary':'')+'" type="button" data-turn-id="'+escapeHtml(turn.id)+'" data-action-index="'+escapeHtml(index)+'"'+(action.disabled?' disabled':'')+'>'+escapeHtml(action.label||'Action')+
+      (action.external?' <span class="icon-out" aria-hidden="true"></span>':'')+'</button>'
     ).join('')+'</div>';
   }
 
@@ -296,14 +297,8 @@
     if(!turnEl) return;
     turnEl.querySelectorAll('.chat-turn-actions').forEach(el=>el.remove());
     if(turn.role!=='assistant'||turn.pending||!Array.isArray(turn.actions)||!turn.actions.length) return;
-    const actions=document.createElement('div');
-    actions.className='chat-turn-actions';
-    actions.innerHTML=turn.actions.map((action,index)=>
-      '<button class="chat-turn-action'+(action.style==='primary'?' primary':'')+'" type="button" data-turn-id="'+escapeHtml(turn.id)+'" data-action-index="'+escapeHtml(index)+'"'+(action.disabled?' disabled':'')+'>'+escapeHtml(action.label||'Action')+'</button>'
-    ).join('');
     const sourceGrid=turnEl.querySelector('.chat-source-grid');
-    if(sourceGrid) turnEl.insertBefore(actions,sourceGrid);
-    else turnEl.appendChild(actions);
+    (sourceGrid||turnEl).insertAdjacentHTML(sourceGrid?'beforebegin':'beforeend',renderTurnActions(turn));
   }
 
   function syncTurnSources(turnEl,turn){

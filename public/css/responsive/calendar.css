@@ -146,7 +146,7 @@ html.phone-app .nav-tabs{
   max-width:none!important;
   flex:1 1 100%!important;
   display:grid!important;
-  grid-template-columns:repeat(6,minmax(0,1fr))!important;
+  grid-template-columns:repeat(4,1fr) 1.4fr 1fr!important;
   justify-content:stretch!important;
   gap:4px!important;
   padding:4px!important;
@@ -162,11 +162,11 @@ html.phone-app .nav-tabs{
 
 html.phone-app .ntab{
   height:36px!important;
-  padding:0 6px!important;
+  padding:0 1px!important;
   border-radius:0!important;
   justify-content:center!important;
   text-align:center!important;
-  font-size:11px!important;
+  font-size:var(--text-compact)!important;
   font-weight:600!important;
   color:#636366!important;
   position:relative!important;

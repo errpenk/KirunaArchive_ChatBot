@@ -153,6 +153,7 @@
 .chat-source-rail-empty,.chat-source-rail-link:hover,.chat-source-rail-link:focus-visible{
   background:#f0f0f2;
 }
+html:not(.phone-app):not(.tablet-app) .chat-source-rail-empty{background:#f8f8fa}
 /* No box-shadow on thread */
 .chat-thread{
   min-height:0;overflow-y:auto;border:.5px solid rgba(29,29,31,.1);border-radius:20px;

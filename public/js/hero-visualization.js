@@ -17,7 +17,7 @@ function resize(){
   viewY=compact?82:0;
   viewW=LW-2*viewX;
   viewH=LH-viewY;
-  minLabel=compact?11*viewW/cssW:0;
+  minLabel=compact?12*viewW/cssW:0;
   const dpr=window.devicePixelRatio||1;
   const cssH=Math.round(cssW*viewH/viewW);
   canvas.style.height=cssH+'px';

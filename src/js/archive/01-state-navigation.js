@@ -268,7 +268,7 @@ function animateTimelinePanelSwap(panel){
 
 /* ── Back symbols shared by navigation pills ── */
 const _BACK_ARROW_SVG = '<svg width="14" height="14" viewBox="0 0 14 14" fill="none" xmlns="http://www.w3.org/2000/svg" style="display:inline-block;vertical-align:middle;flex-shrink:0"><path d="M8.5 2.5L4 7L8.5 11.5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>';
-const _CHAT_RETURN_SYMBOL = '<span class="back-geom-symbol" aria-hidden="true">↩</span>';
+const _CHAT_RETURN_SYMBOL = '<span class="back-geom-symbol icon-return" aria-hidden="true"></span>';
 function _usesTouchBackUi(){
   return document.documentElement.classList.contains('phone-app')
     || document.documentElement.classList.contains('tablet-app');

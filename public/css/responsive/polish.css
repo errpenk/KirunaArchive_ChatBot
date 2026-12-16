@@ -78,6 +78,7 @@
 
 /* ── Phone-app class: portrait phone specific ── */
 html.phone-app{
+  --text-compact:12px;
   /* Prevent horizontal overflow everywhere */
   overflow-x:hidden;
 }
@@ -144,7 +145,7 @@ html.phone-app #page-home .stat-l{
   max-width:100%;
   overflow-wrap:anywhere;
 }
-@media(max-width:359px){
+@media(max-width:389px){
   html.phone-app #page-home .stat-l{text-transform:none}
 }
 html.phone-app #page-home .stat-n{
@@ -170,12 +171,12 @@ html.phone-app #page-home .card-yr{
   align-self:center!important;
   font-size:26px!important;
   writing-mode:vertical-rl!important;transform:rotate(180deg)!important;
-  letter-spacing:-.04em!important;border-right:.5px solid var(--g5)!important;
+  letter-spacing:-.04em!important;border-right:none!important;
   padding-right:10px!important;margin-bottom:0!important;
 }
 html.phone-app #page-home .card-era{ grid-column:2!important;grid-row:1!important; }
-html.phone-app #page-home .card-title{ grid-column:2!important;grid-row:2!important;font-size:12px!important; }
-html.phone-app #page-home .card-desc{ grid-column:2!important;grid-row:3!important;font-size:var(--text-small)!important; }
+html.phone-app #page-home .card-title{ grid-column:2!important;grid-row:2!important;font-size:15px!important; }
+html.phone-app #page-home .card-desc{ grid-column:2!important;grid-row:3!important;font-size:14px!important;line-height:1.45;color:#65656a; }
 html.phone-app #page-home .card-arr{ display:none!important; }
 
 /* ── Archive (Map) on phones ── */
